@@ -1,4 +1,4 @@
-const VER='v35';
+const VER='v36';
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
@@ -21,9 +21,9 @@ const SRC={
 };
 // LAB SETTING (instructor): where a tight, dry trainer levels off after valve-off, in microns, picked at random in this range for each job.
 // The pump pulls a dry trainer to roughly 60 to 70 percent of that number, so the normal rise after a leveled-off valve-off is about
-// 50 to 110 microns on the VP87 and 40 to 90 on the JB. Not yet checked against the lab trainers. Keep the top under about 290 so a tight, dry trainer still passes.
-// LAB SETTING (instructor): a pull that stalls again within this fraction of the stall before the break (0.9 = within 10 percent) is treated as "suspect a leak: valve off and watch the hold" instead of another break.
-// LAB SETTING (instructor): true offers students the fourth hold call, "Can't tell yet: break once and compare the stalls", on a hold that started above 300 or failed. false hides it.
+// 50 to 110 microns on the VP87 and 40 to 90 on the JB. Confirmed by the instructor 2026-12-19 (a dry trainer that rises about 100 microns after valve-off and then holds steady is realistic). Keep the top under about 290 so a tight, dry trainer still passes.
+// LAB SETTING (instructor): a pull that stalls again within this fraction of the stall before the break (0.9 = within 10 percent) is treated as "suspect a leak: valve off and watch the hold" instead of another break. Confirmed by the instructor 2026-12-19.
+// LAB SETTING (instructor): true offers students the fourth hold call, "Can't tell yet: break once and compare the stalls", on a hold that started above 300 or failed. false hides it. Kept on by the instructor 2026-12-19.
 const LAB={dryLevelsOff:[140,285],stuckRatio:.9,unsureCall:true};
 const ATMU=760000,TS=1,TARGET=300,HOLD=300,K={kc:3e-5,h:.9,lc:.03,h2:12,p2a:LAB.dryLevelsOff[0],p2b:LAB.dryLevelsOff[1],nk:1,nl:1.3,mf:1e6};
 const $=id=>document.getElementById(id);
