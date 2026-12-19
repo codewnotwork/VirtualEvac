@@ -10,7 +10,7 @@ module.exports=function(codePath){
   setFontWeight(){return this}}
  class Sheet{constructor(n){this.name=n;this.d=[]}appendRow(r){r.forEach(x=>{if(typeof x==='string'&&/^=/.test(x))throw new Error('formula injection: '+x)});this.d.push(r.slice());return this}
   trim(){while(this.d.length&&this.d[this.d.length-1].every(x=>x===''||x==null))this.d.pop()}
-  getLastRow(){this.trim();return this.d.length}getMaxc(){return Math.max(1,...this.d.map(r=>r.length))}
+  getLastRow(){this.trim();return this.d.length}getLastColumn(){let m=0;this.d.forEach(r=>r.forEach((x,j)=>{if(x!==''&&x!=null)m=Math.max(m,j+1)}));return m}getMaxc(){return Math.max(1,...this.d.map(r=>r.length))}
   getDataRange(){this.trim();return new Range(this,1,1,Math.max(1,this.d.length),this.getMaxc())}
   getRange(r,c,nr=1,nc=1){return new Range(this,r,c,nr,nc)}setFrozenRows(){}}
  const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>{order.push(n);return sheets[n]=new Sheet(n)},getUrl:()=>'https://docs.google.com/spreadsheets/d/FAKE/edit',getId:()=>'FAKE'};

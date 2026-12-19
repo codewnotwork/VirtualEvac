@@ -2,7 +2,8 @@
 /** @OnlyCurrentDoc */
 
 /**
- * Evacuation Bench: class leaderboard and usage log, as a small web service (game v35 and later).
+ * Evacuation Bench: class leaderboard, Checkoff record and usage log, as a small web service (game v35 and later;
+ * the Checkoffs tab, Missed items and Class weak spots need game v37).
  *
  * The game itself is hosted on GitHub Pages. This script only saves runs and serves the board.
  * The game sends every request here as a POST with a plain-text JSON body: {"fn": "...", "args": [...]}.
@@ -18,8 +19,10 @@
  *   Runs     one row for every finished Practice or Guided level run (Levels 2 to 10)
  *   Log      one row for every usage event: opened the game, started a level, checklist
  *            steps reached, left the tab, came back, quit a job, finished, joined
+ *   Checkoffs  one row for every finished Checkoff (Level 11). Instructor only: never on the board.
  *   Classes  the class codes students can join (leave it empty to accept any code)
  *   Archive  runs moved out by "Reset this section"
+ *   Checkoff archive  Checkoffs moved out by "Reset this section"
  *
  * To hide a name by hand, type yes in the Hidden column of their Runs rows.
  */
@@ -56,12 +59,16 @@ var BOARD_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 var HEAD = {
   Runs: ['Posted', 'Class', 'Name', 'Name key', 'Level', 'Level name', 'Mode', 'Trainer', 'Score', 'Accuracy %',
     'Right', 'Graded', 'Critical error', 'Hints', 'Undos', 'Time (s)', 'Time', 'Par (s)', 'Time penalty',
-    'Device', 'Session', 'Version', 'Hidden'],
+    'Device', 'Session', 'Version', 'Hidden', 'Missed items'],
+  Checkoffs: ['Posted', 'Class', 'Name', 'Name key', 'Score', 'Accuracy %', 'Right', 'Graded', 'Passed', 'Critical error',
+    'Missed items', 'Pump', 'Setup', 'Trainer', 'Tool fault', 'Fault found', 'Time (s)', 'Time', 'Device', 'Session', 'Version'],
   Log: ['Time', 'Class', 'Name', 'Device', 'Session', 'Event', 'Level', 'Mode', 'Job time (s)', 'Detail', 'Version'],
   Classes: ['Class code', 'Added', 'Last reset', 'Note'],
-  Archive: null // Runs columns plus "Archived"
+  Archive: null, // the first 23 Runs columns, then "Archived", then "Missed items" (added in v37, so older Archive tabs line up)
+  'Checkoff archive': null
 };
-HEAD.Archive = HEAD.Runs.concat(['Archived']);
+HEAD.Archive = HEAD.Runs.slice(0, 23).concat(['Archived', 'Missed items']);
+HEAD['Checkoff archive'] = HEAD.Checkoffs.concat(['Archived']);
 var R = {}; HEAD.Runs.forEach(function (h, i) { R[h] = i; });
 
 // ---------------- web app ----------------
@@ -70,6 +77,7 @@ var R = {}; HEAD.Runs.forEach(function (h, i) { R[h] = i; });
 var API = {
   joinClass: function (a) { return joinClass(a[0], a[1]); },
   postRun: function (a) { return postRun(a[0]); },
+  postCheckoff: function (a) { return postCheckoff(a[0]); },
   logEvents: function (a) { return logEvents(a[0]); },
   getBoard: function (a) { return getBoard(a[0]); },
   adminInfo: function (a) { return adminInfo(a[0]); },
@@ -78,7 +86,8 @@ var API = {
   adminHidden: function (a) { return adminHidden(a[0], a[1]); },
   adminReset: function (a) { return adminReset(a[0], a[1]); },
   adminAddClass: function (a) { return adminAddClass(a[0], a[1]); },
-  adminUsage: function (a) { return adminUsage(a[0], a[1]); }
+  adminUsage: function (a) { return adminUsage(a[0], a[1]); },
+  adminWeak: function (a) { return adminWeak(a[0], a[1]); }
 };
 
 /** The game calls this. Body: {"fn": "getBoard", "args": ["HVA111"]}. Reply: {"result": ...} or {"error": "..."}. */
@@ -112,7 +121,7 @@ function setup() {
   Object.keys(HEAD).forEach(function (n) { sheet_(n); });
   PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
   var code = PropertiesService.getScriptProperties().getProperty('INSTRUCTOR_CODE');
-  Logger.log('Tabs ready: Runs, Log, Classes, Archive.' + (code ? '' : ' Next: add INSTRUCTOR_CODE in Project Settings > Script Properties.'));
+  Logger.log('Tabs ready: Runs, Checkoffs, Log, Classes, Archive, Checkoff archive.' + (code ? '' : ' Next: add INSTRUCTOR_CODE in Project Settings > Script Properties.'));
   return 'ok';
 }
 
@@ -148,13 +157,30 @@ function postRun(r) {
   var s = score_(run), key = nameKey_(name);
   var row = [new Date(), code, name, key, level, LEVEL_NAMES[level], run.guided ? 'Guided' : 'Practice', cleanText_(r.trainer, 80),
     s.score, s.acc, run.right, run.graded, run.crit ? cleanText_(run.crit, 200) : '', run.hints, run.undos, run.sec, clock_(run.sec),
-    s.par, s.pen, cleanText_(r.dev, 16), cleanText_(r.sid, 16), cleanText_(r.ver, 8), ''];
+    s.par, s.pen, cleanText_(r.dev, 16), cleanText_(r.sid, 16), cleanText_(r.ver, 8), '', cleanText_(r.missed, 1000)];
   withLock_(function () { sheet_('Runs').appendRow(row); });
   CacheService.getScriptCache().remove('board:' + code);
   var b = board_(code), list = b.levels[level] || [], rank = 0, best = null;
   for (var i = 0; i < list.length; i++) if (list[i].key === key) { rank = i + 1; best = list[i]; break; }
   return { ok: true, score: s.score, acc: s.acc, pen: s.pen, par: s.par, rank: rank, of: list.length,
     best: best ? best.score : s.score, newBest: !!best && best.score === s.score && best.sec === run.sec, level: level };
+}
+
+/** Saves one finished Checkoff (Level 11) to the Checkoffs tab. Instructor only: it never shows on the board. Every attempt is kept. */
+function postCheckoff(r) {
+  r = r || {};
+  var name = cleanName_(r.name), code = cleanCode_(r.cls);
+  if (!name || !code) return { ok: false, msg: 'Join the class board first.' };
+  var codes = classCodes_();
+  if (codes.length && codes.indexOf(code) < 0) return { ok: false, msg: 'That class code isn\'t on the list.' };
+  var right = clampInt_(r.right, 0, 99), graded = clampInt_(r.graded, 1, 99), sec = clampInt_(r.sec, 1, 360000);
+  if (right > graded) right = graded;
+  var acc = Math.round(100 * right / graded), crit = cleanText_(r.crit, 200), score = crit ? Math.min(acc, CRIT_CAP) : acc;
+  var row = [new Date(), code, name, nameKey_(name), score, acc, right, graded, r.passed ? 'Yes' : 'No', crit,
+    cleanText_(r.missed, 1000), cleanText_(r.pump, 12), cleanText_(r.setup, 4), cleanText_(r.trainer, 40),
+    cleanText_(r.toolFault, 60), cleanText_(r.faultFound, 12), sec, clock_(sec), cleanText_(r.dev, 16), cleanText_(r.sid, 16), cleanText_(r.ver, 8)];
+  withLock_(function () { sheet_('Checkoffs').appendRow(row); });
+  return { ok: true, score: score };
 }
 
 /** Saves a batch of usage events from one device. */
@@ -260,8 +286,9 @@ function adminReset(pass, code) {
   withLock_(function () {
     var sh = sheet_('Runs'), v = sh.getDataRange().getValues(), keep = [], arch = [], now = new Date();
     for (var i = 1; i < v.length; i++) {
-      if (String(v[i][R['Class']]) === code) arch.push(v[i].concat([now])); else keep.push(v[i]);
+      if (String(v[i][R['Class']]) === code) arch.push(v[i].slice(0, 23).concat([now, v[i][23] == null ? '' : v[i][23]])); else keep.push(v[i]);
     }
+    moveCheckoffs_(code, now);
     moved = arch.length;
     if (!moved) return;
     var a = sheet_('Archive');
@@ -274,6 +301,43 @@ function adminReset(pass, code) {
   PropertiesService.getScriptProperties().setProperty('RESET_' + code, String(Date.now()));
   CacheService.getScriptCache().remove('board:' + code);
   return { ok: true, moved: moved };
+}
+
+function moveCheckoffs_(code, now) {
+  var sh = sheet_('Checkoffs'), v = sh.getDataRange().getValues(), keep = [], arch = [];
+  for (var i = 1; i < v.length; i++) { if (String(v[i][1]) === code) arch.push(v[i].concat([now])); else keep.push(v[i]); }
+  if (!arch.length) return;
+  var a = sheet_('Checkoff archive');
+  a.getRange(a.getLastRow() + 1, 1, arch.length, arch[0].length).setValues(arch);
+  sh.getRange(2, 1, v.length - 1, v[0].length).clearContent();
+  if (keep.length) sh.getRange(2, 1, keep.length, keep[0].length).setValues(keep);
+}
+
+/**
+ * The items a class misses most, from every practice run (Runs) and Checkoff (Checkoffs) in the section,
+ * hidden rows included. For each item: how many students missed it at least once, out of the students who played.
+ */
+function adminWeak(pass, code) {
+  var bad = checkPass_(pass); if (bad) return bad;
+  code = cleanCode_(code); if (!code) return { ok: false, msg: 'No class code.' };
+  var items = {}, players = {}, runs = 0, withMissed = 0;
+  function add(r, nameCol, keyCol, missedCol, src) {
+    if (String(r[1]) !== code) return;
+    var key = String(r[keyCol]); players[key] = 1; runs++;
+    var m = String(r[missedCol] || ''); if (!m) return; withMissed++;
+    m.split('; ').forEach(function (h) {
+      h = h.trim(); if (!h) return;
+      var o = items[h] || (items[h] = { item: h, students: {}, runs: 0, checkoffs: 0 });
+      o.students[key] = 1; o.runs++; if (src === 'c') o.checkoffs++;
+    });
+  }
+  rows_('Runs').forEach(function (r) { add(r, R['Name'], R['Name key'], R['Missed items'], 'r'); });
+  rows_('Checkoffs').forEach(function (r) { add(r, 2, 3, 10, 'c'); });
+  var n = Object.keys(players).length;
+  var list = Object.keys(items).map(function (k) { var o = items[k], s = Object.keys(o.students).length;
+    return { item: o.item, students: s, pct: n ? Math.round(100 * s / n) : 0, runs: o.runs, checkoffs: o.checkoffs }; })
+    .sort(function (a, b) { return b.students - a.students || b.runs - a.runs; }).slice(0, 20);
+  return { ok: true, players: n, runs: runs, list: list };
 }
 
 /** Adds a class code students can join. */
@@ -398,6 +462,10 @@ function sheet_(name) {
     sh.appendRow(HEAD[name]);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEAD[name].length).setFontWeight('bold');
+  } else if (sh.getLastColumn() < HEAD[name].length) {
+    // a tab made by an older version: add the new column names at the end (nothing else moves)
+    var have = sh.getLastColumn();
+    sh.getRange(1, have + 1, 1, HEAD[name].length - have).setValues([HEAD[name].slice(have)]).setFontWeight('bold');
   }
   return sh;
 }

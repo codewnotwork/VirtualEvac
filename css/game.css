@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 a.lbbtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--blue);color:var(--blue);font-weight:600;text-decoration:none}
 .lbl{border-left:6px solid var(--blue);background:light-dark(#eef6fc,#172a38);border-radius:8px;padding:10px 12px;margin-bottom:10px}.lbl>b{font-size:18px}.lbuse td{font-size:14px}
 @media(max-width:640px){.lbtab .nar{display:none}.lbbar{display:none}.pod{grid-template-columns:repeat(3,1fr)}}
-.hit{cursor:pointer}.hit:hover .hl,.hit:focus .hl{stroke:var(--blue);stroke-width:3}
+.hit{cursor:pointer}.hit.hov .hl,.hit:focus .hl{stroke:var(--blue);stroke-width:3}@media(prefers-reduced-motion:no-preference){.hit.hov .hl{animation:hvb 2.6s ease-in-out infinite;animation-delay:var(--ph,0s)}@keyframes hvb{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}}
 .panel{display:grid;gap:12px;align-content:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .goal{border-left:6px solid var(--yel)}
@@ -69,6 +69,9 @@ a.lbbtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;
 .coachc{border-left:6px solid var(--yel);padding:10px 12px}.callc{border-left:6px solid var(--blue);padding:10px 12px}.callc h3{margin:0}
 .tl{font-size:12px;font-weight:700;color:var(--mute);align-self:center;text-transform:uppercase;letter-spacing:.05em}
 #dock{display:none}
+/* v37: Next step glow (breathes twice when the step changes, then holds steady) */
+.coachc.nsg{box-shadow:0 0 0 2px rgba(242,194,48,.6),0 0 16px 3px rgba(242,194,48,.45)}html #dock.nsg{box-shadow:0 -6px 20px 2px rgba(242,194,48,.55)}
+@media(prefers-reduced-motion:no-preference){.coachc.nsg{animation:nsg 2.4s ease-in-out 2}html #dock.nsg{animation:nsgd 2.4s ease-in-out 2}@keyframes nsg{0%,100%{box-shadow:0 0 0 2px rgba(242,194,48,.6),0 0 16px 3px rgba(242,194,48,.45)}50%{box-shadow:0 0 0 4px rgba(242,194,48,.95),0 0 36px 10px rgba(242,194,48,.8)}}@keyframes nsgd{0%,100%{box-shadow:0 -6px 20px 2px rgba(242,194,48,.55)}50%{box-shadow:0 -10px 40px 10px rgba(242,194,48,.9)}}}
 @media(max-width:1100px){#dock:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;gap:12px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:4px solid var(--yel);box-shadow:0 -4px 14px rgba(0,0,0,.18)}body{padding-bottom:96px}
  .dkg{display:grid;min-width:84px;line-height:1.1}.dkg b{font-size:24px;font-variant-numeric:tabular-nums}.dkg span{font-size:12px;color:var(--mute)}
  .dkt{flex:1;font-size:15px;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dkt .small{display:block;font-weight:700;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}#dkgo{flex:none}}.coachc h3{margin:0 0 4px;font-size:17px;color:var(--mute)}.coachc p{margin:0;font-size:16px;font-weight:600}.coachc .why{font-weight:400;font-size:14px;color:var(--mute);margin-top:4px}
@@ -120,7 +123,7 @@ a{color:var(--blue)}
 @keyframes po{0%{transform:translate(0,0) scale(.4);opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(1.7);opacity:0}}
 @keyframes pi{0%{transform:translate(var(--dx),var(--dy));opacity:0}35%{opacity:.95}100%{transform:translate(0,0);opacity:0}}
 @media(prefers-reduced-motion:reduce){#fx .po,#fx .pi{animation:none;opacity:.6}}
-@media(prefers-reduced-motion:no-preference){.flow{animation:fl .8s linear infinite}@keyframes fl{to{stroke-dashoffset:-20}}.pulse{animation:pu 1s ease-in-out infinite}@keyframes pu{50%{opacity:.25}}}
+@media(prefers-reduced-motion:no-preference){.flow{animation:fl .8s linear infinite}@keyframes fl{to{stroke-dashoffset:-20}}.pulse{animation:pu 2.6s ease-in-out infinite;animation-delay:var(--ph,0s)}@keyframes pu{50%{opacity:.25}}}
 
 #col{position:relative}
 .skipcard{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:min(560px,94%)}
@@ -137,3 +140,13 @@ a{color:var(--blue)}
 .qzw{border:2px solid var(--yel);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .lvbt{gap:6px}.lvbt button{flex:1}.lvgoal{font-weight:600}
 #hnote{margin-top:2px}
+
+/* v37: thumbnail tool tiles in the tray (label under the picture). In the landscape side column they sit two to a row. */
+.tray .tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tray .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:74px;min-height:66px;padding:4px 3px;font-size:12.5px;line-height:1.1;text-align:center}
+.tray .tile img{width:58px;height:34px;object-fit:contain;pointer-events:none}
+.tray .tile.sel{outline:3px solid var(--ink);outline-offset:1px;background:light-dark(#fff4c7,#3a3313)}
+.vhc:disabled{opacity:.5;cursor:default}
+@media(max-height:560px) and (orientation:landscape){.tray .tiles{display:grid;grid-template-columns:1fr 1fr}.tray .tile{width:auto;min-height:58px}.tray .tile img{width:100%;height:28px}}
+.rpcard{text-align:center;max-width:440px}.rpcard h2{margin:4px 0 6px}.rpcard p{margin:0 0 12px}.rpcard .row{justify-content:center}.rpstars{font-size:40px;letter-spacing:6px;color:var(--yel);line-height:1}
+@media(prefers-reduced-motion:no-preference){#rpdlg:not([hidden]) .rpcard{animation:rpin .35s ease-out}@keyframes rpin{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}}

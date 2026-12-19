@@ -1,8 +1,10 @@
-const VER='v36';
+const VER='v37';
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
- lab:['Lab standard: below 300 microns, valved off, hold at or under 300 for 5 minutes; stall 700 to 1,000 means double evacuation, a later stall above 300 means triple',''],
+ lab:['Lab standard: below 300 microns, valved off, hold at or under 300 for 5 minutes; stall 700 to 1,000 means double evacuation, a later stall above 300 means triple; nitrogen break 10 to 15 psig for 5 minutes, or a flow-through sweep at 5 to 10 psig for at least 30 seconds',''],
+  fpt:['Fieldpiece, Three Tips for Your Next System Evacuation (triple evacuation: break with nitrogen for 5 minutes, flow nitrogen through the system)','https://www.fieldpiece.com/news-articles/three-tips-for-your-next-system-evacuation/'],
+  hvsw:['HVAC School, Sweeping With Nitrogen (a sweep flows nitrogen through the system and out; low pressure, about 30 seconds)','https://hvacrschool.com/sweeping-with-nitrogen/'],
  tec:['Tecumseh Hermetic Compressor Service Handbook, pp. 7, 83 and 85 (vacuum pump not compressor, both sides, micron gauge, triple evacuation: 1,500 microns, break to 2 psig, hold 5 minutes)','https://tecumseh.com/userfiles/documents/marketing-brochures/tecumseh-service-handbook_na_en.pdf'],
  chem:['HVAC School / Chemours, Vacuum: Moisture vs. System Leak (leak keeps rising, moisture levels off; nitrogen at the core tool side port, 1 to 3 psig; never open a system in a vacuum to the room)','https://hvacrschool.com/vacuum-moisture-vs-system-leak/'],
  fp:['Fieldpiece VP67/VP87/VPX7 operator\'s manual (fresh oil between MIN and MAX; gas ballast closed for a deep vacuum)','https://resources.fieldpiece.com/wp-content/uploads/2025/10/Opman-VP67-VP87-VPX7-v14.pdf'],
@@ -58,7 +60,7 @@ const sv=()=>SETUP[G.ps].sv;
 function story(p0,lk){if(lk)return`Before you got here: the system was repaired and pressure tested with dry nitrogen at 150 psig. The tech watched it for 10 minutes and saw no drop on the gauge. The nitrogen was let down`+(p0>0?`, but about ${p0} psig is still in the system.`:' to 0 psig.');if(p0>0)return Math.random()<.4?`Before you got here: the system was repaired, swept with dry nitrogen and pressure tested. The cylinder was shut off with about ${p0} psig of nitrogen still in the system.`:`Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop. The nitrogen was let down, but about ${p0} psig is still in the system.`;
  return 'Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop, and the nitrogen was let down to 0 psig.'}
 function pressurize(){if(!(G.p0>0))return;const Pp=ATMU*(14.696+G.p0)/14.696;['SH','SL'].forEach(k=>G.N[k].n=Pp*G.N[k].V);G.gDisp=Pp}
-function newJob(LV){LV=LV||null;lbQuit();if(JOBINIT){RES0=null;jobClear()}
+function newJob(LV){LV=LV||null;lbQuit();if($('rpdlg'))$('rpdlg').hidden=true;if(JOBINIT){RES0=null;jobClear()}
  const ps=LV&&LV.ps||$('ps').value;let pump=LV&&LV.pump||$('pp').value;if(pump==='rnd')pump=pick(['vp','jb']);
  const jt=LV&&LV.jt||$('jt').value,mv=LV&&LV.md||$('md').value,mode=mv==='checkoff'?'checkoff':'practice',guided=mv==='guided';SNAP=[];
  const sa=(LV?LV.sa:$('sa').value)||'beg',SA=jt==='full'&&mv!=='checkoff'&&sa!=='beg'?sa:null;
@@ -87,7 +89,18 @@ const VH14={c:2.5,e:8};
 function needVh(){return!!(G&&G.vhPick&&!G.vh&&!G.done)}
 function setVh(v){G.vh=v;const sm=v==='14';Object.assign(HOSES.V1,{c:sm?'#c62828':'#2b3135',n:sm?'Red 1/4" hose':'Vacuum hose 1',short:sm?'Red 1/4"':'Vac 1'});Object.assign(HOSES.V2,{c:sm?'#1f5fd1':'#2b3135',n:sm?'Blue 1/4" hose':'Vacuum hose 2',short:sm?'Blue 1/4"':'Vac 2'});
  if(G.N)['V1','V2'].forEach(k=>HC(k).forEach(c=>{G.N[c]=node(sm?.57:1.2)}));dirty()}
-function openVh(){if(!G||G.done)return;$('vhdlg').hidden=false;render()}
+// v37: one Hoses picker. Vacuum hoses (pick the size once; each pick hands you the next free one) and the refrigerant hose for nitrogen.
+function openVh(){if(!G||G.done)return;const d=$('vhdlg'),g=d.querySelector('.vhgrid'),on=k=>!!(G.hoses[k].a||G.hoses[k].b),held=k=>!!(G.pending&&G.pending.k===k),vOn=['V1','V2'].filter(on),free=['V1','V2'].find(k=>!on(k)&&!held(k));
+ const sizes=!G.vhPick?['38']:G.vh&&(vOn.length||['V1','V2'].some(held))?[G.vh]:['38','14'];
+ const art={'38':'<path d="M8 28 C50 4 110 4 152 28" fill="none" stroke="#2b3135" stroke-width="12"/><path d="M8 34 C50 10 110 10 152 34" fill="none" stroke="#2b3135" stroke-width="12" opacity=".7"/>','14':'<path d="M4 30 C40 2 120 2 156 30" fill="none" stroke="#c62828" stroke-width="6"/><path d="M4 36 C40 8 120 8 156 36" fill="none" stroke="#1f5fd1" stroke-width="6"/>',N:'<path d="M6 32 C46 4 114 4 154 32" fill="none" stroke="#e3b81f" stroke-width="7"/><rect x="140" y="24" width="12" height="10" rx="2" fill="#c9a23f" stroke="#6b5a2e"/>'};
+ const card=(attr,k,b,sp,dis)=>`<button class="vhc" ${attr} ${dis?'disabled':''}><svg viewBox="0 0 160 40" aria-hidden="true">${art[k]}</svg><b>${b}</b><span>${sp}</span></button>`;
+ const left=2-vOn.length-['V1','V2'].filter(held).length;
+ g.innerHTML=sizes.map(v=>card(`data-vh="${v}"`,v,v==='38'?'3/8" vacuum hose':'1/4" refrigerant hose (red or blue)',(v==='38'?'3 ft, black, vacuum-rated. No core depressors. From the evacuation kit.':'5 ft, from your manifold gauge set. Core depressors on one end.')+` ${left>0?`${left} of 2 left.`:'Both are out.'}`,!free)).join('')
+  +card('data-hp="N"','N','Refrigerant hose (yellow, ball valve)',on('N')?'Already on.':'For nitrogen: the plain end on the regulator, the ball-valve end on a core tool side port.',on('N')||held('N'));
+ $('vhnote').textContent=G.vhPick&&!G.vh?'Pick the vacuum hose size first. After that, each tap on Hoses hands you the next hose; tap the ports for its ends.':'Pick a hose to pick it up, then tap the ports for its ends.';
+ g.querySelectorAll('[data-vh]').forEach(b=>b.onclick=()=>{wake();const v=b.dataset.vh;if(G.vhPick&&G.vh!==v){act('vh',v);d.hidden=true;render();return}if(G.vh===v){const k=['V1','V2'].find(k=>!on(k)&&!held(k));if(k)act('hose',k)}d.hidden=true;render()});
+ g.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{wake();act('hose','N');d.hidden=true;render()});
+ d.hidden=false;render()}
 const SATXT={stall:'First pull stalled: decide what\'s next',below:'Below 300: decide when to valve off, then prove it',hold:'Valved off and holding: read the hold'};
 function setupStart(sa){const a=act,f=G.f,pp=pumpPorts();G.prefill=true;G.tagRead=true;
  a('tool','H');a('tool','L');if(sv()){['H','L'].forEach(s=>{a('svin',s);a('svin',s)})}else{a('core','H');a('core','L')}
@@ -100,6 +113,6 @@ function setupStart(sa){const a=act,f=G.f,pp=pumpPorts();G.prefill=true;G.tagRea
  if(sa==='hold'){a('tv','H');a('tv','L');a('power');for(let i=0;i<40;i++)tick(1,true)}
  G.prefill=false;SNAP=[];G.saT=G.t;f.prePull=f.pulls.reduce((s,p)=>s+(p.dur||0),0);G.pm.wasOn=G.pm.on;G.pm.offChecked=false;G.started=true;G.slowUntil=performance.now()+2500;
  const pl=f.pulls[f.pulls.length-1],rd=Math.round(G.gDisp).toLocaleString();G.log=[];
- log(`Start at: ${SATXT[sa]}. The game hooked up, ${sv()?'cracked the service valves off the backseat':'pulled the cores'}${G.pump==='jb'?', opened the manifold valve':''}, opened the gas ballast, started the pump and opened the core tool ball valves for you, and closed the ballast near 3,000 microns. `+(sa==='stall'?`The first pull has stalled at about ${(pl&&pl.stall||Math.round(G.gDisp)).toLocaleString()} microns. What does the lab rule say to do next?`:sa==='below'?`The system is at ${rd} microns and still dropping. Let it pull until the graph levels off, then valve off at the core tools, turn the pump off, and prove it holds.`:`It was valved off at the core tools at about ${Math.round(f.holds.length?f.holds[f.holds.length-1].start:G.gDisp).toLocaleString()} microns and the pump is off. Watch the full 5-minute hold, then make your call. Only your read is graded.`)+' Only what you do from here is scored.','g');
+ log(`Start at: ${SATXT[sa]}. The game hooked up, ${sv()?'cracked the service valves off the backseat':'pulled the cores'}${G.pump==='jb'?', opened the manifold valve':''}, opened the gas ballast, started the pump and opened the core tool ball valves for you, and closed the ballast near 3,000 microns. `+(sa==='stall'?`The first pull has stalled at about ${(pl&&pl.stall||Math.round(G.gDisp)).toLocaleString()} microns. What does the lab rule say to do next?`:sa==='below'?`The system is at ${rd} microns and still dropping. Let it pull until the graph levels off, then valve off at the core tools (leave the pump running) and prove it holds.`:`It was valved off at the core tools at about ${Math.round(f.holds.length?f.holds[f.holds.length-1].start:G.gDisp).toLocaleString()} microns. Watch the full 5-minute hold, then make your call. Only your read is graded.`)+' Only what you do from here is scored.','g');
  dirty();render()}
 

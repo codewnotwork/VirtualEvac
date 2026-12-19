@@ -44,7 +44,17 @@ function lbStep(t){lbEv('step',t)}
 function lbRunData(){const its=G.res.its,f=G.f,crit=[];
  if(f.airSys/ATMU>=.05||f.msg.airBreak)crit.push('air let into the system');if(f.msg.sysIn)crit.push('a system in a vacuum opened to the room');if(f.vented)crit.push('nitrogen vented through a stopped pump');
  return{level:G.level,cond:G.jt==='full'?G.cond:'',right:its.filter(i=>i.ok&&!i.na).length,graded:its.length,hints:G.hints||0,undos:G.undos||0,guided:!!G.guided,crit:crit.join('; '),sec:Math.max(1,G.jt==='hook'?(G.drill?G.drill.t:1):Math.round(G.t)),mode:lbMode(),
-  trainer:G.jt==='full'?{dry:'dry and tight',double:'wet',triple:'very wet',leak:'leaking'}[G.cond]:G.jt==='fault'?'fault: '+G.fault:G.jt==='hook'?'hook-up':'',name:getName(),cls:lbCls(),dev:LB.dev,sid:LB.sid,ver:VER}}
+  trainer:G.jt==='full'?{dry:'dry and tight',double:'wet',triple:'very wet',leak:'leaking'}[G.cond]:G.jt==='fault'?'fault: '+G.fault:G.jt==='hook'?'hook-up':'',name:getName(),cls:lbCls(),dev:LB.dev,sid:LB.sid,ver:VER,
+  missed:its.filter(i=>!i.ok&&!i.na).map(i=>i.h).join('; ')}}
+/* v37: the copy report is only a backup now. Once a run (or Checkoff) is saved to the sheet, hide it. */
+function cpHide(){['cp','who','cpm','cpt'].forEach(id=>{const e=$(id);if(!e)return;const l=e.closest('label');(l||e).hidden=true})}
+/* v37: every finished Checkoff is saved to the private Checkoffs tab (never the board) */
+function lbCheckoff(r){const el=$('lbline');if(!r)return;r.name=getName();r.cls=lbCls();
+ r.passed=!r.crit&&r.right===r.graded;r.pump=G.pump==='vp'?'VP87':'JB DV-6';r.setup=sv()?'SV':'Core';r.toolFault=G.tf?TF[G.tf].replace(/,.*$/,''):'';r.faultFound=G.tf?(G.tfFixed&&G.tfFixedPre?'Yes':G.tfFixed?'Late':'No'):'';
+ if(el)el.innerHTML='<div class="small lbl" id="lbps">Saving your Checkoff for your instructor…</div>';
+ const done=x=>{const m=$('lbps');if(!m)return;if(!x||!x.ok){m.innerHTML=`Checkoff not saved: ${esc(x&&x.msg||'the sheet did not answer')}. <button class="g" id="lbretry">Try again</button> Or use Copy score report below.`;$('lbretry').onclick=()=>lbCheckoff(r);return}
+  m.textContent=`Checkoff saved for your instructor (${r.cls}). Checkoffs never show on the class board.`;cpHide()};
+ lbCall('postCheckoff',[r],done,e=>done({ok:false,msg:e&&e.message||'no connection'}))}
 function lbBreak(r,s){const p=[`Accuracy ${s.acc} (${r.right} of ${r.graded} items)`];if(r.hints+r.undos)p.push(`hints and Undos −${LBRULES.helpCost*(r.hints+r.undos)}`);p.push(`${r.level===2?'drill':'job'} time ${clock(r.sec)} vs par ${clock(s.par)}${s.pen?` −${s.pen}`:''}`);if(r.crit)p.push(`capped at ${LBRULES.critCap}: ${r.crit}`);if(r.guided)p.push(`Guided tops out at ${LBRULES.guidedCap}`);return p.join(' · ')}
 /* runs after every debrief */
 function lbAfter(){const el=$('lbline');if(!G||!G.res||G.lbDone)return;G.lbDone=true;
@@ -53,7 +63,9 @@ function lbAfter(){const el=$('lbline');if(!G||!G.res||G.lbDone)return;G.lbDone=
  const elig=G.level>=2&&G.level<=10&&G.mode!=='checkoff',r=lbRunData(),s=lbScore(r);
  lbEv('finish',`Finished ${lbWhat()} · ${lbMode()}: ${ok} of ${its.length} right${elig?`, board score ${s.score}`:''}, ${clock(r.sec)}`,true);
  if(!el)return;
- if(G.mode==='checkoff'){el.innerHTML=lbOnline()?'<p class="small lbl">Checkoff runs don\'t post to the class board.</p>':'';return}
+ if(G.mode==='checkoff'){if(!lbOnline()){el.innerHTML='';return}
+  if(!lbJoined()){LB.pending=r;el.innerHTML='<div class="lbl small">Checkoffs never post to the class board, but your instructor can see them in the sheet once you join your class. <div class="row" style="margin-top:6px"><button id="lbjp">Join my class and save this Checkoff</button></div></div>';$('lbjp').onclick=()=>lbJoin(()=>{lbCheckoff(LB.pending);LB.pending=null});return}
+  lbCheckoff(r);return}
  const head=`<b>Board score ${s.score}</b> <span class="small">out of 100</span><div class="small">${esc(lbBreak(r,s))}</div>`;
  if(!elig){el.innerHTML=`<div class="lbl">${head}<div class="small">Only Levels 2 to 10 post to the class board. Tap Levels to play one.</div></div>`;return}
  if(!lbOnline()){el.innerHTML=`<div class="lbl">${head}<div class="small">The class board is live only when you open the game from your class link.</div></div>`;return}
@@ -62,7 +74,7 @@ function lbAfter(){const el=$('lbline');if(!G||!G.res||G.lbDone)return;G.lbDone=
 function lbPost(r){const el=$('lbline');if(!r)return;r.name=getName();r.cls=lbCls();const s=lbScore(r),head=`<b>Board score ${s.score}</b> <span class="small">out of 100</span><div class="small">${esc(lbBreak(r,s))}</div>`;
  if(el)el.innerHTML=`<div class="lbl">${head}<div class="small" id="lbps">Posting to the ${esc(r.cls)} board…</div></div>`;
  const done=x=>{const m=$('lbps');if(!m)return;if(!x||!x.ok){m.innerHTML=`Not posted: ${esc(x&&x.msg||'the board did not answer')}. <button class="g" id="lbretry">Try again</button>`;$('lbretry').onclick=()=>lbPost(r);return}
-  m.innerHTML=`Posted to ${esc(r.cls)}${x.score!==s.score?` (official score ${x.score})`:''}: you're <b>#${x.rank} of ${x.of}</b> on Level ${x.level}${x.best>x.score?`. Your best here is still ${x.best}`:x.newBest&&x.of>0?'. That\'s your best here':''}. <button class="g" id="lbsee">See the board</button>`;$('lbsee').onclick=()=>lbOpen(r.level)};
+  cpHide();m.innerHTML=`Posted to ${esc(r.cls)}${x.score!==s.score?` (official score ${x.score})`:''}: you're <b>#${x.rank} of ${x.of}</b> on Level ${x.level}${x.best>x.score?`. Your best here is still ${x.best}`:x.newBest&&x.of>0?'. That\'s your best here':''}. <button class="g" id="lbsee">See the board</button>`;$('lbsee').onclick=()=>lbOpen(r.level)};
  lbCall('postRun',[r],done,e=>done({ok:false,msg:e&&e.message||'no connection'}))}
 /* join: name + class code, checked by the sheet */
 function lbJoin(cb){LB.joinCb=cb||null;$('jnm').value=getName();$('jcl').value=lbCls();$('jerr').textContent='';$('joindlg').hidden=false;setTimeout(()=>($('jnm').value?$('jcl'):$('jnm')).focus(),30)}
@@ -113,13 +125,17 @@ function lbInstUI(){const box=$('lbinb');if(!box)return;
   <div class="row"><input id="iadd" type="text" placeholder="New class code, like BENCH-02" aria-label="New class code" style="flex:1;min-width:180px"><button class="g" id="iaddgo">Add code</button><button class="lbred" id="ireset">${LB.armReset?'Tap again to reset '+esc(cls):'Reset this section'}</button></div>
   <p id="imsg" class="small" style="margin:0" aria-live="polite">${esc(LB.imsg||'')}</p>
   <div id="ihid"></div>
-  <h3 style="margin:14px 0 4px">Who has played</h3><div class="row" style="align-items:end"><label class="small">Show<select id="iuse"><option value="${esc(cls)}">${esc(cls||'this class')}</option><option value="*">Everyone, including players who never joined a class</option></select></label><button class="g" id="iusego">Refresh</button></div><div id="iusage" class="small">Loading…</div>`;
+  <h3 style="margin:14px 0 4px">Who has played</h3><div class="row" style="align-items:end"><label class="small">Show<select id="iuse"><option value="${esc(cls)}">${esc(cls||'this class')}</option><option value="*">Everyone, including players who never joined a class</option></select></label><button class="g" id="iusego">Refresh</button></div><div id="iusage" class="small">Loading…</div>
+  <h3 style="margin:14px 0 4px">Class weak spots</h3><p class="small" style="margin:0 0 4px">The items students in ${esc(cls||'this class')} miss most, from every practice run and Checkoff since the last reset.</p><div class="row"><button class="g" id="iweakgo">Show weak spots</button></div><div id="iweak" class="small"></div>`;
  $('icls').onchange=()=>{LB.cls=$('icls').value;LB.armReset=0;lbLoad();lbInstUI()};
  $('ilock').onclick=()=>{LB.info=null;LB.pass='';try{sessionStorage.removeItem('evb_ipass')}catch(e){}lbInstUI();lbDraw()};
  $('iaddgo').onclick=()=>{const c=$('iadd').value;lbCall('adminAddClass',[LB.pass,c],x=>{if(!x.ok){imsg(x.msg);return}imsg(x.already?`${x.code} is already on the list.`:`Added ${x.code}. Students can join with it now.`);lbUnlock(LB.pass,true)},()=>imsg('No connection.'))};
  $('ireset').onclick=()=>{if(!cls)return;if(!LB.armReset){LB.armReset=1;$('ireset').textContent='Tap again to reset '+cls;setTimeout(()=>{if(LB.armReset){LB.armReset=0;const b=$('ireset');if(b)b.textContent='Reset this section'}},6000);return}
-  LB.armReset=0;lbCall('adminReset',[LB.pass,cls],x=>{imsg(x.ok?`Moved ${x.moved} run${x.moved===1?'':'s'} from ${cls} to the Archive tab. Nothing was erased. The usage list for ${cls} starts over from now.`:x.msg);lbLoad();lbUnlock(LB.pass,true)},()=>imsg('No connection.'))};
- $('iusego').onclick=lbUsage;$('iuse').onchange=lbUsage;lbUsage();lbHidden()}
+  LB.armReset=0;lbCall('adminReset',[LB.pass,cls],x=>{imsg(x.ok?`Moved ${x.moved} run${x.moved===1?'':'s'} from ${cls} to the Archive tab (Checkoffs go to the Checkoff archive tab). Nothing was erased. The usage list for ${cls} starts over from now.`:x.msg);lbLoad();lbUnlock(LB.pass,true)},()=>imsg('No connection.'))};
+ $('iusego').onclick=lbUsage;$('iuse').onchange=lbUsage;$('iweakgo').onclick=lbWeak;lbUsage();lbHidden()}
+function lbWeak(){const box=$('iweak'),c=LB.cls;if(!box)return;if(!c){box.textContent='Pick a class first.';return}box.textContent='Loading…';
+ lbCall('adminWeak',[LB.pass,c],x=>{if(!x||!x.ok){box.textContent=x&&x.msg||'That didn\'t work.';return}if(!x.list.length){box.textContent=x.runs?`No missed items in ${c} yet (${x.runs} run${x.runs===1?'':'s'}).`:`No runs from ${c} yet. Missed items are saved from game v37 on.`;return}
+  box.innerHTML=`<p style="margin:2px 0 6px">${x.players} student${x.players===1?'':'s'}, ${x.runs} run${x.runs===1?'':'s'} (practice and Checkoff). Missed items are saved from game v37 on.</p><table class="lbtab"><thead><tr><th>Item</th><th>Students who missed it</th><th class="nar">Times missed</th><th class="nar">On a Checkoff</th></tr></thead><tbody>${x.list.map(w=>`<tr><td>${esc(w.item)}</td><td>${w.students} of ${x.players} (${w.pct}%)</td><td class="nar">${w.runs}</td><td class="nar">${w.checkoffs}</td></tr>`).join('')}</tbody></table>`},()=>box.textContent='No connection.')}
 function lbUnlock(p,keep){if(!p){const e=$('ierr');if(e)e.textContent='Type the passcode.';return}const e=$('ierr');if(e)e.textContent='Checking…';
  lbCall('adminInfo',[p],x=>{if(!x||!x.ok){LB.info=null;if($('ierr'))$('ierr').textContent=x&&x.msg||'That didn\'t work.';return}LB.pass=p;try{sessionStorage.setItem('evb_ipass',p)}catch(e){}LB.info=x;if(!LB.cls)LB.cls=lbCls()||(x.classes[0]&&x.classes[0].code)||'';lbInstUI();if(!keep)lbLoad();else lbDraw()},()=>{if($('ierr'))$('ierr').textContent='No connection to the sheet.'})}
 function lbHide(key){const lv=LB.tab,cls=LB.cls,e=(lv?(LB.b.levels[lv]||[]):LB.b.overall).find(e=>e.key===key);

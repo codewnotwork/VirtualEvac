@@ -36,7 +36,7 @@ function act0(a,x){
   if(h.air==null)h.air=1;G.purge={t0:performance.now(),held:0};if(!G.f.purgeMsg){G.f.purgeMsg=true;log('Purging the refrigerant hose: the far fitting is cracked loose, and nitrogen is pushing the air out ahead of it. Let go to snug it back up.')}break}
  case 'purgestop':{if(G.purge)endPurge();return}
  case 'cyl':G.n2.cyl=!G.n2.cyl;log(`Nitrogen cylinder valve ${G.n2.cyl?'opened':'closed'}.`);break;
- case 'reg':{const d=+x;G.n2.set=Math.max(0,Math.min(30,G.n2.set+d));break}
+ case 'reg':{const d=+x,s0=G.n2.set;G.n2.set=Math.max(0,Math.min(30,d>0?(s0<5?s0+1:s0+5):(s0<=5?s0-1:s0-5)));break}
  case 'sw':if(x==='go'){G.sw.run=!G.sw.run}else{G.sw.run=false;G.sw.t=0}break;
  case 'seltool':if(G.pending&&G.pending.placed){log('Finish placing the hose first.','w');break}G.pending=null;G.tool=G.tool===x?null:x;break;
  case 'tp':{const [w,s2]=x.split(':');if(w==='coretool')act('tool',s2);else if(w==='core')act('core',s2);else if(w==='shaft')act('shaftin',s2);else if(w==='gauge')act('gauge',s2);return}
@@ -70,10 +70,10 @@ function act0(a,x){
  dirty();render()}
 function offSide(pt0,what){const s=pt0.startsWith('side')?pt0.slice(4):null;
  if(!s){log(`${what} taken off.`);return}G.port[s].sideOpen=true;const pv=P('F_'+s);
- log(pv<25000?`${what} off the side port while the system is in a vacuum. Room air is rushing in through the open port. Tap the port to cap it. Valve off at the core tool before you take anything off a side port, or leave the gauge on.`:`${what} off the side port. Tap the port to put the cap back on.`,pv<25000?'w':'')}
+ const pg=psig(pv);log(pv<25000?`${what} off the side port while the system is in a vacuum. A little air got in before the Schrader core in the side port seated. Tap the port to cap it: the cap keeps dirt out and backs up the core.`:pg>1?`${what} off the side port. A short puff of nitrogen came out before the Schrader core seated. Tap the port to put the cap back on.`:`${what} off the side port. Tap the port to put the cap back on.`,pv<25000?'w':'')}
 /* ---------- oil change (watch only) ---------- */
 // Steps follow the Fieldpiece VP87 manual (RunQuick, pump can run) and common practice for a standard drain-plug pump.
-const OILSTEPS={vp:[[0,2.5,'Set an empty container under the drain valve.'],[2.5,4,'Open the drain ball valve. Vertical is open.'],[4,10,'The old oil drains out, and solids and sludge with it. The pump keeps running and keeps its vacuum.'],[10,11.5,'Close the drain valve. Horizontal is closed.'],[11.5,13,'Unscrew the fill cap a quarter turn counterclockwise.'],[13,14.5,'Open a new 8 oz bottle of vacuum pump oil.'],[14.5,20,'Pour in the whole bottle. The level comes up between MIN and MAX.'],[20,21.5,'Put the fill cap back on.'],[21.5,24,'Clear oil between MIN and MAX. The old oil goes for proper disposal.']],
+const OILSTEPS={vp:[[0,2.5,'Set an empty container under the drain valve.'],[2.5,4,'Open the drain ball valve: turn the handle in line with the drain.'],[4,10,'The old oil drains out, and solids and sludge with it. The pump keeps running and keeps its vacuum.'],[10,11.5,'Close the drain valve: turn the handle across the drain.'],[11.5,13,'Unscrew the fill cap a quarter turn counterclockwise.'],[13,14.5,'Open a new 8 oz bottle of vacuum pump oil.'],[14.5,20,'Pour in the whole bottle. The level comes up between MIN and MAX.'],[20,21.5,'Put the fill cap back on.'],[21.5,24,'Clear oil between MIN and MAX. The old oil goes for proper disposal.']],
  jb:[[0,2.5,'The pump is isolated and off. Change the oil while the pump is still warm, so the dirt is still mixed in.'],[2.5,4.5,'Set a container under the drain.'],[4.5,6,'Take off the drain cap.'],[6,12.5,'Let it drain all the way. Tip the pump toward the drain to get the last of it.'],[12.5,14,'Drain cap back on.'],[14,15.5,'Take off the fill cap on top.'],[15.5,21.5,'Pour in fresh vacuum pump oil up to the line on the sight glass. Don\'t overfill.'],[21.5,23,'Fill cap back on.'],[23,26,'Run the pump and check the level again once it is warm.']]};
 const oilT=()=>G.oilAnim?(performance.now()-G.oilAnim.t0)/1000:0;
 function oilCaption(){const a=G.oilAnim;if(!a)return null;const t=oilT(),st=OILSTEPS[a.pump];for(let i=0;i<st.length;i++)if(t<st[i][1])return{i,txt:st[i][2]};return null}
@@ -91,7 +91,8 @@ function oilView(){const a=G.oilAnim,m=G.pm;if(!a)return{L:1,c:oilCol(m.oil),jug
  const showB=t>=(vp?S[5][0]:S[6][0]-1)&&t<S[po][1]+.4;
  return{L,c,jug,jugFill,old,stream,cap,bottle:showB?{tilt:t>=S[po][0]?Math.min(1,ph(po)*4):0}:null,valve}}
 function donePurge(){const h=G.hoses.N;G.purge=null;h.purged=true;G.f.purgedOk=true;log('Hose purged and tightened. It is full of nitrogen, so no room air goes into the system with it.','g');dirty();render()}
-const purgeTau=()=>1.67*Math.sqrt(2/Math.max(.5,G.n2.set))*(G.hoseLen||60)/60;
+// v37: a 60" hose purges in about 3 s at 2 psig, 2 s at 5 psig and about 1 s at 15 psig (3 time constants)
+const purgeTau=()=>.6*Math.sqrt(5/Math.max(.5,G.n2.set))*(G.hoseLen||60)/60;
 function purgeStep(dt){const h=G.hoses.N,pg=G.purge;if(!pg)return;if(!G.n2.cyl||G.n2.set<=0||!(h.a==='reg'||h.b==='reg')){endPurge();return}pg.held+=dt;h.air=(h.air==null?1:h.air)*Math.exp(-dt/purgeTau());G.f.purgeT=(G.f.purgeT||0)+dt;
  if(G.f.purgeT>20&&!G.f.msg.longPurge&&G.mode!=='checkoff'){G.f.msg.longPurge=true;log('The hose was full of nitrogen a while ago. A few seconds of good flow is all a purge needs; past that you are just spending nitrogen.')}}
 function endPurge(){const h=G.hoses.N,pg=G.purge;G.purge=null;if(!pg)return;const s=r1(pg.held);

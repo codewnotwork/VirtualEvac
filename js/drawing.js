@@ -64,6 +64,9 @@ function drawShafts(now,force){const el=$('sh');if(!el||!G)return;let g='',sig='
  sig+=G.ps;if(live||force||sig!==SHSIG){el.innerHTML=g;SHSIG=live?'':sig}}
 function tagArt(){const x=352,y=24,w=250,h=158,P0=G.p0>0,rd=G.tagRead;
  const t=(tx,ty,str,sz,wt,c,an='middle')=>`<text x="${tx}" y="${ty}" font-size="${sz}" font-weight="${wt}" text-anchor="${an}" fill="${c}" font-family="Barlow">${str}</text>`;
+ // v37: once read, the tag hangs small off the trainer's top corner, out of the way. Tap it to open the full tag again.
+ if(rd){const a=30,b=16,ww=132,hh=78;return hit('tag','',`<path d="M${a+16} ${b+hh} Q${a+6} ${b+hh+30} 26 152" fill="none" stroke="#6b5a32" stroke-width="2"/><rect x="${a}" y="${b}" width="${ww}" height="${hh}" rx="7" fill="#fffbea" stroke="#7a6326" stroke-width="2" class="hl"/><rect x="${a}" y="${b}" width="${ww}" height="24" rx="7" fill="#2b3035"/><rect x="${a}" y="${b+18}" width="${ww}" height="6" fill="#2b3035"/><circle cx="${a+13}" cy="${b+12}" r="4.5" fill="#fffbea" stroke="#7a6326" stroke-width="1.5"/>`
+  +t(a+ww/2+6,b+18,'JOB TAG',15,800,'#ffffff')+t(a+ww/2,b+46,P0?`N₂ in it: ${G.p0} psig`:'Let down to 0 psig',15,800,P0?'#b3261e':'#1d1f21')+t(a+ww/2,b+68,'Tap to open',13,600,'#1f6fd1'),'Job tag (read). Tap to open it again.')}
  return hit('tag','',`<path d="M332 64 Q342 70 ${x+18} ${y+20}" fill="none" stroke="#6b5a32" stroke-width="2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fffbea" stroke="#7a6326" stroke-width="2.5"/><rect x="${x}" y="${y}" width="${w}" height="34" rx="8" fill="#2b3035"/><rect x="${x}" y="${y+26}" width="${w}" height="8" fill="#2b3035"/><circle cx="${x+18}" cy="${y+17}" r="6" fill="#fffbea" stroke="#7a6326" stroke-width="2"/>`
  +t(x+w/2+8,y+25,'JOB TAG',21,800,'#ffffff')
  +t(x+16,y+62,'Pressure tested: OK',19,600,'#1d1f21','start')
@@ -158,8 +161,8 @@ function pumpArt(){const m=G.pm;let g='';const ov=oilView(),oc=ov.c;
   g+=hit('power','',`<rect x="572" y="466" width="36" height="32" fill="transparent"/><rect x="576" y="473" width="28" height="18" rx="3" fill="${m.on?'#1f7a3d':'#59616a'}" stroke="#000" class="hl"/><text x="590" y="486" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" font-family="Barlow">${m.on?'ON':'OFF'}</text>`,'Pump power');
   g+=T(590,512,'VP87',9,700,'middle','#1C2023');
   [0,1].forEach(i=>{const x=482+i*62;g+=`<rect x="${x}" y="530" width="54" height="30" rx="6" fill="#f4f5f2" stroke="#8a6d00"/><rect x="${x+7}" y="539" width="28" height="12" rx="2" fill="#f2c230" opacity=".75"/><rect x="${x+43}" y="540" width="11" height="10" rx="2" fill="#e2e4e0" stroke="#8d959b"/>`});
-  // drain ball valve on the left end: horizontal closed, vertical open
-  g+=`<rect x="436" y="500" width="12" height="9" fill="url(#brass)" stroke="#6b5a2e"/><g transform="rotate(${-90*ov.valve} 441 504.5)"><rect x="430" y="502" width="20" height="5" rx="2.5" fill="#c0392b"/></g>`;
+  // drain ball valve on the left end. The drain runs sideways, so the handle in line with it (horizontal) is open and across it (vertical) is closed (v37: was backwards)
+  g+=`<rect x="436" y="500" width="12" height="9" fill="url(#brass)" stroke="#6b5a2e"/><g transform="rotate(${-90*(1-ov.valve)} 441 504.5)"><rect x="430" y="502" width="20" height="5" rx="2.5" fill="#c0392b"/></g>`;
   g+=oilExtras({jx:400,jy:556,dx:436,dy:508,fx:459,fy:441},ov);
   g+=plab(430,496,'drain','end')+plab(459,428,'fill cap');
   g+=T(526,600,'Vacuum pump (VP87)',13,700);
@@ -215,7 +218,7 @@ function n2Art(){const n=G.n2;let g='';
  g+=`<line x1="800" y1="170" x2="789" y2="152" stroke="#b8923a" stroke-width="7"/><line x1="812" y1="170" x2="824" y2="152" stroke="#b8923a" stroke-width="7"/>`;
  g+=`<rect x="775" y="176" width="18" height="8" fill="url(#brass)" stroke="#6b5a2e"/><rect x="803" y="194" width="6" height="9" fill="url(#brass)" stroke="#6b5a2e"/><circle cx="806" cy="180" r="17" fill="url(#brass)" stroke="#6b5a2e" stroke-width="1.5"/><circle cx="806" cy="180" r="10" fill="#dcc070" stroke="#6b5a2e"/>`;
  g+=regGauge(783,133,19,Math.max(0,psig(P('RG'))),30,'psig')+regGauge(829,133,19,n.cyl?2100:0,4000,'x1000 psi');
- g+=`<g transform="rotate(${-30+n.set*24} 806 180)"><rect x="776" y="176.5" width="60" height="7" rx="3.5" fill="url(#brass)" stroke="#6b5a2e"/></g><circle cx="806" cy="180" r="4" fill="#8a6a22" stroke="#6b5a2e"/>`;
+ g+=`<g transform="rotate(${-30+n.set*6} 806 180)"><rect x="776" y="176.5" width="60" height="7" rx="3.5" fill="url(#brass)" stroke="#6b5a2e"/></g><circle cx="806" cy="180" r="4" fill="#8a6a22" stroke="#6b5a2e"/>`;
  g+=hit('reg','-1',PAD(776,220,19)+`<circle cx="776" cy="220" r="13" fill="var(--card)" stroke="var(--blue)" stroke-width="2" class="hl"/>`+T(776,225.5,'−',17,700,'middle','var(--blue)'),'Regulator: turn the T-handle out, lower pressure')+hit('reg','1',PAD(836,220,19)+`<circle cx="836" cy="220" r="13" fill="var(--card)" stroke="var(--blue)" stroke-width="2" class="hl"/>`+T(836,225.5,'+',17,700,'middle','var(--blue)'),'Regulator: turn the T-handle in, higher pressure');
  if(showNum())g+=`<text x="806" y="219" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)" font-family="Barlow" stroke="var(--bench)" stroke-width="3" paint-order="stroke">${r1(Math.max(0,psig(P('RG'))))} psig</text><text x="806" y="231" font-size="8" text-anchor="middle" fill="var(--mute)" font-family="Barlow" stroke="var(--bench)" stroke-width="3" paint-order="stroke">delivery</text>`;
  g+=T(868,630,'Nitrogen on a cart',12,700);
@@ -274,7 +277,14 @@ function draw(){
   ['H','L'].forEach(s0=>{const [x,y]=pt('sys'+s0),S=SETUP[G.ps][s0];if(G.port[s0].tool){g+=s0==='H'?lab(x+62,y+4,`${S} core tool`).replace('text-anchor="middle"','text-anchor="start"'):lab(x-24,y+14+fs,`${S} core tool`);const [a,b]=pt('side'+s0);g+=lab(a,b+(s0==='H'?-14:14+fs),'side port')}else g+=lab(x,y+(s0==='H'?-26:24+fs),`${S} port`)});
   {const [x,y]=pt('reg');g+=lab(x+4,y-24,'regulator outlet')}}
  g+=T(500,628,'Lab 70°F',12,600,'middle','var(--mute)');
- s.innerHTML=g;coachHi();fx()}
+ // v37: the bench is redrawn 10 times a second. Keep every pulse in step with one clock, and put the hover outline back on the part under the pointer,
+ // so neither restarts (that restart was the rapid flashing)
+ document.documentElement.style.setProperty('--ph',-(performance.now()%2600).toFixed(0)+'ms');
+ s.innerHTML=g;hovApply();coachHi();fx()}
+let HOV='';
+function hovKey(e){const h=e&&e.closest&&e.closest('.hit');return h?h.dataset.a+'|'+h.dataset.x:''}
+function hovApply(){if(!HOV)return;const [a,x]=HOV.split('|'),e=[...$('scene').querySelectorAll('.hit')].find(h=>h.dataset.a===a&&h.dataset.x===x);if(e)e.classList.add('hov')}
+addEventListener('DOMContentLoaded',()=>{const s=$('scene');if(!s)return;s.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const k=hovKey(e.target);if(k===HOV)return;s.querySelectorAll('.hit.hov').forEach(h=>h.classList.remove('hov'));HOV=k;hovApply()});s.addEventListener('pointerleave',()=>{HOV='';s.querySelectorAll('.hit.hov').forEach(h=>h.classList.remove('hov'))})});
 /* ---------- air inrush effects ---------- */
 const FX={};
 function fxPoint(loc){if(loc.port){const [x,y]=pt(loc.port);const d=DIR[loc.port]||[0,-1];return{x,y,ang:Math.atan2(d[1],d[0])*180/Math.PI}}
@@ -297,17 +307,55 @@ function fx(){
 
 /* ---------- sound ---------- */
 let AC=null,SN={};
-function audio(){if(AC||!sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
- const MG=AC.createGain(),CP=AC.createDynamicsCompressor();MG.gain.value=3.5;CP.threshold.value=-10;CP.ratio.value=12;CP.attack.value=.003;CP.release.value=.15;MG.connect(CP).connect(AC.destination);SN.out=MG;
- const mk=(freq,q)=>{const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();g.gain.value=0;src.connect(f).connect(g).connect(MG);src.start();g.f=f;return g};
- SN.gurgle=mk(380,1.2);SN.whoosh=mk(2600,.7);SN.n2=mk(4800,.7);
- const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=60;lp.type='lowpass';lp.frequency.value=320;g.gain.value=0;o.connect(lp).connect(g).connect(MG);o.start();SN.hum=g;SN.osc=o;SN.lp=lp}catch(e){AC=null}}
-function sounds(){if(!AC)return;const t=AC.currentTime,on=sound&&G&&!G.done,L=Object.values(G&&G.leaks||{});
- const inn=L.reduce((s,l)=>s+(l.loc.pumpback?0:l.inn),0),out=L.reduce((s,l)=>s+l.out,0),pon=on&&G.pm.on;
- let load=pon?Math.max(0,Math.min(1,Math.log10(Math.max(1,P('PI'))/300)/3.4)):0;if(pon&&G.pm.ballast)load=Math.max(load,.85);
- SN.hum.gain.setTargetAtTime(pon?.06+.04*load:0,t,.1);SN.osc.frequency.setTargetAtTime(60-6*load,t,.2);SN.lp.frequency.setTargetAtTime(320+500*load,t,.2);
- SN.gurgle.gain.setTargetAtTime(pon?.35*load*load:0,t,.15);
- SN.whoosh.gain.setTargetAtTime(on?Math.min(.45,inn/4e4):0,t,.05);SN.n2.gain.setTargetAtTime(on?Math.min(.3,(G.stat.n2||0)/40+out/2e5+(G.purge?Math.min(.3,.08+.025*G.n2.set):0)):0,t,.05)}
+// v37 sounds, from the sound picker Bryan approved (pump set A, no deep-vacuum hiss; nitrogen leak and fill).
+// Pump: about 57 vane pulses a second plus motor hum. L = gas load (1 = pulling atmosphere, 0 = deep vacuum), b = gas ballast open.
+// An open ballast keeps the loaded chug and burble the whole time; the note only changes once the ballast is closed and the gas load is gone.
+const PUMPA={wave:'sawtooth',chugF:260,chugQ:1.4,chug:1,burb:1,burbF:420,intake:.8,motor:1};
+function nzBuf(a){const n=a.sampleRate*3,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function shp(a,fn){const w=a.createWaveShaper(),n=1024,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=fn(i/(n-1)*2-1);w.curve=c;return w}
+function pumpVoice(a,s,dest,nb){const ns=()=>{const x=a.createBufferSource();x.buffer=nb;x.loop=true;x.start();return x};
+ const F=57.5,M=a.createGain();M.gain.value=0;M.connect(dest);
+ const osc=a.createOscillator();osc.type=s.wave;osc.frequency.value=F;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;const mg=a.createGain();mg.gain.value=.05;osc.connect(lp).connect(mg).connect(M);osc.start();
+ const hum=a.createOscillator();hum.frequency.value=120;const hg=a.createGain();hg.gain.value=.012*s.motor;hum.connect(hg).connect(M);hum.start();
+ const po=a.createOscillator();po.type='sawtooth';po.frequency.value=F;po.start();const pulse=shp(a,x=>Math.pow(Math.max(0,(x-.35)/.65),2));po.connect(pulse);
+ const cb=a.createBiquadFilter();cb.type='bandpass';cb.frequency.value=s.chugF;cb.Q.value=s.chugQ;const cg=a.createGain();cg.gain.value=0;ns().connect(cb).connect(cg).connect(M);const cd=a.createGain();cd.gain.value=0;pulse.connect(cd).connect(cg.gain);
+ const bb=a.createBiquadFilter();bb.type='bandpass';bb.frequency.value=s.burbF;bb.Q.value=3;const bg=a.createGain();bg.gain.value=0;ns().connect(bb).connect(bg).connect(M);
+ const sl=a.createBiquadFilter();sl.type='lowpass';sl.frequency.value=7;const sk=a.createGain();sk.gain.value=30;const ab=shp(a,x=>Math.min(1,Math.abs(x)));const ba=a.createGain();ba.gain.value=0;ns().connect(sl).connect(sk).connect(ab).connect(ba).connect(bg.gain);
+ const il=a.createBiquadFilter();il.type='lowpass';il.frequency.value=800;const ig=a.createGain();ig.gain.value=0;ns().connect(il).connect(ig).connect(M);
+ const T=(p,v,tc)=>p.setTargetAtTime(v,a.currentTime,tc);
+ return{set(on,L,b,tc=.35){const X=Math.max(L,b*.8),D=1-X,f=F*(1-.035*X)*(1+.02*D);T(M.gain,on?4:0,.15);if(!on)return;
+  T(osc.frequency,f,tc);T(po.frequency,f,tc);T(lp.frequency,260+900*X,tc);T(mg.gain,(.035+.035*X)*s.motor,tc);
+  T(cd.gain,s.chug*(.05+.95*X)*.9,tc);T(ba.gain,s.burb*X*X*.55,tc);T(ig.gain,b*s.intake*.05,tc)}}}
+// Nitrogen: a leak to the room is bright and gets louder and sharper with the pressure behind it.
+// Nitrogen filling a sealed system is the same sound an octave lower with the top end cut off, and fades as the pressures even out.
+function n2Voice(a,dest,nb,fill){const x=a.createBufferSource();x.buffer=nb;x.loop=true;x.start();const M=a.createGain();M.gain.value=0;const o=fill?.5:1;
+ const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=1200*o;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=.6;let t=x.connect(hp).connect(bp);const lps=[];
+ if(fill)for(let i=0;i<2;i++){const lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=.5;t=t.connect(lp);lps.push(lp)}
+ t.connect(M).connect(dest);
+ return{set(psig,amt){const p=Math.max(0,Math.min(60,psig)),now=a.currentTime;bp.frequency.setTargetAtTime((2600+90*p)*o,now,.1);lps.forEach(l=>l.frequency.setTargetAtTime(1100+8*p,now,.1));
+  M.gain.setTargetAtTime(amt>0?(.06+.5*Math.sqrt(p/50))*(fill?1.5:1)*Math.min(1,amt):0,now,fill?.25:.05)}}}
+function audio(){if(AC||!sound)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const nb=nzBuf(AC);
+ const CP=AC.createDynamicsCompressor();CP.threshold.value=-12;CP.ratio.value=8;const OUT=AC.createGain();OUT.gain.value=.7;OUT.connect(CP).connect(AC.destination);SN.out=OUT;
+ SN.pump=pumpVoice(AC,PUMPA,OUT,nb);SN.leak=n2Voice(AC,OUT,nb,false);SN.fill=n2Voice(AC,OUT,nb,true);
+ // room air rushing into a system under vacuum
+ const src=AC.createBufferSource();src.buffer=nb;src.loop=true;src.start();const wf=AC.createBiquadFilter();wf.type='bandpass';wf.frequency.value=2600;wf.Q.value=.7;const wg=AC.createGain();wg.gain.value=0;src.connect(wf).connect(wg).connect(OUT);SN.whoosh=wg}catch(e){AC=null}}
+// What the sound engine hears from the model, every 0.1 s
+function soundState(){const L=Object.values(G&&G.leaks||{}),st=G.stat||{},dt=Math.max(1e-3,st.dt||.1);let esc=0,escP=0;
+ // gas escaping to the room: the pressure behind each open edge to the room
+ let pfOut=0,pfIn=0;
+ if(EC)for(const e of EC){const n=e.a==='ATM'?e.b:e.b==='ATM'?e.a:null;if(!n||n==='PI')continue;const p=P(n);if(p>ATMU*1.003)escP=Math.max(escP,psig(p));
+  // the side port's Schrader core: a short puff out (or a short pull in under vacuum) before it seats
+  if(e.loc&&e.loc.puff!=null){const k=Math.max(0,1-(G.t-e.loc.puff)/PUFF);if(p>ATMU*1.003)pfOut=Math.max(pfOut,3000*k);else if(p<ATMU*.97)pfIn=Math.max(pfIn,1.5e4*k)}}
+ let out=L.reduce((s,l)=>s+(l.loc.pumpback?0:l.out),0),inn=L.reduce((s,l)=>s+(l.loc.pumpback?0:l.inn),0)+pfIn;esc=Math.max(out,pfOut);
+ if(G.purge){escP=Math.max(escP,G.n2.set);esc=Math.max(esc,3000)}
+ const fillRate=Math.max(0,(st.n2||0)/dt-out);return{escP,esc,inn,fillRate}}
+function sounds(){if(!AC||!SN.pump)return;const on=sound&&G&&!G.done,pon=on&&G.pm.on,t=AC.currentTime;
+ const pi=Math.max(1,P('PI')),L=.85*Math.max(0,Math.min(1,(Math.log10(pi)-Math.log10(1500))/(Math.log10(20000)-Math.log10(1500))));
+ SN.pump.set(pon,L,G&&G.pm.ballast?1:0);
+ const s=on?soundState():{escP:0,esc:0,inn:0,fillRate:0};
+ SN.leak.set(s.escP,s.esc>0?Math.min(1,s.esc/3000):0);
+ SN.fill.set(G&&G.n2?G.n2.set:0,s.fillRate>0?Math.min(1,Math.log10(1+s.fillRate/2000)/2):0);
+ SN.whoosh.gain.setTargetAtTime(on?Math.min(.45,s.inn/4e4):0,t,.05)}
 function ting(){if(!AC||!sound||!SN.out)return;const t=AC.currentTime+.01;if(!SN.rw){SN.rw=AC.createGain();SN.rw.gain.value=.7;SN.rw.connect(AC.destination)}
  [60,62,64,67,69,72].forEach((n,i)=>{const s=t+i*.04,o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='triangle';o.frequency.value=440*Math.pow(2,(n+12-69)/12);lp.type='lowpass';lp.frequency.value=2600;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.2,s+.003);g.gain.exponentialRampToValueAtTime(.0001,s+.5);o.connect(lp).connect(g).connect(SN.rw);o.start(s);o.stop(s+.55)})}
 function stepSound(){if(!G||G.done||G.jt==='fault')return;const CL=checklist(),cl=CL.map(c=>!!c[1]);if(!G.ck){G.ck=cl;return}let hit2=false;cl.forEach((ok,i)=>{if(ok&&!G.ck[i]&&cl.slice(0,i).every(Boolean))hit2=true;if(ok&&!G.ck[i]&&G.started)lbStep(CL[i][0])});G.ck=cl;if(hit2&&G.mode==='practice')ting()}
