@@ -8,7 +8,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*1000){if(await p.isVisible('#tagok').catch(()=>false)){await p.click('#tagok');await sleep(250)}
  if(await p.isVisible('#vhdlg').catch(()=>false)){await p.click('[data-vh="38"]');await sleep(250);continue}
  const st=await p.evaluate(()=>{const G=__T.G;const c=document.getElementById('coach');return{txt:c&&!c.hidden?c.innerText:'',done:G.done,skip:!document.getElementById('skip').hidden,pass:!!G.f.holdOk,hold:(G.f.holds.at(-1)||{}).dur||0}});
- if(st.done)return true;if(st.skip){if(await p.$('#fyes'))await p.click('#fyes');else if(await p.$('#mgo'))await p.click('#mgo');continue}
+ if(st.done){await sleep(700);if(await p.isVisible('#rpdlg').catch(()=>false)){console.log('     (v37 "Replay without the coach" card showed; closing it)');await p.click('#rpno')}return true}if(st.skip){if(await p.$('#fyes'))await p.click('#fyes');else if(await p.$('#mgo'))await p.click('#mgo');continue}
  if(/Make your call/.test(st.txt)){if(st.pass&&await p.$('[data-call=done]'))await p.click('[data-call=done]');await sleep(400);continue}
  const sel=await p.evaluate(()=>{const els=[...document.querySelectorAll('.coach')].filter(e=>e.id!=='coach'&&e.getBoundingClientRect().width>0);if(!els.length)return null;let e=els.find(x=>x.closest('#menu'))||els.find(x=>x.dataset&&x.dataset.x==='1')||els[0];e.scrollIntoView({block:'nearest'});const r=(e.querySelector('.hl')||e).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,id:e.id}});
  if(sel){await p.mouse.click(sel.x,sel.y,sel.id==='purge'?{delay:9000}:{});await sleep(350)}else{if(await p.$('#rate:not([disabled])'))await p.click('#rate');await sleep(700)}}return false}
@@ -63,6 +63,14 @@ async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*10
  await p.evaluate(()=>{document.getElementById('lvb').click()});await sleep(200);await p.click('#lvgrid [data-lv="4"]');await sleep(300);
  await p.evaluate(()=>{__T.act('power');__T.finish()});await sleep(900);
  line=await p.textContent('#lbline');console.log('   L4 line:',line.replace(/\s+/g,' ').slice(0,300));
+ as(await p.evaluate(()=>!!document.getElementById('cp')&&document.getElementById('cp').hidden),'v37: Copy score report hidden once the run posted');
+ as(/; /.test((sheets.Runs.d.at(-1)||[])[23]||''),'v37: Missed items saved on the run: '+String((sheets.Runs.d.at(-1)||[])[23]).slice(0,120));
+ // v37: a Checkoff saves to the private Checkoffs tab, never the board
+ await p.evaluate(()=>{document.getElementById('lvb').click()});await sleep(200);await p.click('#lvgrid [data-lv="4"]');await sleep(300);
+ const nRuns=sheets.Runs.getLastRow();await p.evaluate(()=>{__T.G.mode='checkoff';__T.act('power');__T.finish()});await sleep(1200);
+ line=await p.textContent('#lbline');console.log('   Checkoff line:',line.replace(/\s+/g,' ').slice(0,200));
+ as(/Checkoff saved/.test(line)&&sheets.Checkoffs&&sheets.Checkoffs.getLastRow()===2&&sheets.Runs.getLastRow()===nRuns,'v37: Checkoff saved to the Checkoffs tab, not to Runs: '+JSON.stringify((sheets.Checkoffs.d[1]||[]).slice(1,12)));
+ as(await p.evaluate(()=>document.getElementById('cp').hidden),'v37: Copy score report hidden after the Checkoff saved');
  await p.evaluate(()=>__T.LB&&0);await p.evaluate(()=>{/* flush now */document.dispatchEvent(new Event('visibilitychange'))});await sleep(700);
  const runs=sheets.Runs.d.slice(1).filter(r=>r[2]==='Jordan M.');as(runs.length===3,'3 runs in the sheet for Jordan: '+runs.map(r=>`L${r[4]} ${r[8]} (${r[10]}/${r[11]}, ${r[16]}, ${r[6]})`).join(' | '));
  const evs=sheets.Log.d.slice(1).map(r=>r[5]);console.log('   events:',evs.join(','));
@@ -79,6 +87,7 @@ async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*10
  const tgt=await p.evaluate(()=>{const b=document.querySelector('#lbtbl tbody tr:nth-child(2) [data-hide]');const n=b.closest('tr').children[1].textContent;b.click();return n});await sleep(900);
  console.log('   imsg:',await p.textContent('#imsg'));as(/Hid/.test(await p.textContent('#imsg')),'hid '+tgt);
  await sleep(600);const usage=await p.textContent('#iusage');console.log('   usage:',usage.replace(/\s+/g,' ').slice(0,400));as(/Jordan M\./.test(usage),'usage table lists Jordan');
+ await p.click('#iweakgo');await sleep(900);const weak=await p.textContent('#iweak');console.log('   weak spots:',weak.replace(/\s+/g,' ').slice(0,300));as(/Students who missed it/.test(weak)&&/On a Checkoff/.test(weak),'v37: Class weak spots table shows');
  await p.selectOption('#iuse','*');await sleep(800);
  await p.evaluate(()=>document.getElementById('lbinst').scrollIntoView());await p.screenshot({path:OUT+'/s_inst.png',fullPage:false});
  await p.evaluate(()=>{const d=document.querySelector('#board>div');d.scrollTop=d.scrollHeight});await sleep(200);await p.screenshot({path:OUT+'/s_inst2.png'});
