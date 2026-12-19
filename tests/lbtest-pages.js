@@ -1,9 +1,9 @@
 // v35 / GitHub Pages: serves the game over http (like Pages), with LB_URL pointed at a fake Apps Script /exec address.
 // Requests go out as real fetch() POSTs; the test answers them the way Apps Script does (302 to script.googleusercontent.com, then JSON with CORS),
-// running github-pages/Code.gs doPost in a VM. Default game file: ../index.html
-const {chromium}=require(process.env.PW||'/opt/node22/lib/node_modules/playwright');
+// running apps-script/Code.gs doPost in a VM. Default game folder: .. (index.html plus css/ and js/; LB_URL lives in js/leaderboard.js)
+const {chromium}=require(process.env.PW||'playwright');
 const GAS=require('./gas.js')(__dirname+'/../apps-script/Code.gs');const {call,sheets,props}=GAS;
-const F=require('path').resolve(process.argv[2]||__dirname+'/../index.html');const OUT=process.env.LBOUT||'/tmp/lb';require('fs').mkdirSync(OUT,{recursive:true});const as=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)process.exitCode=1};
+const path=require('path'),fs=require('fs');const ROOT=path.resolve(process.argv[2]||__dirname+'/..');const OUT=process.env.LBOUT||'/tmp/lb';require('fs').mkdirSync(OUT,{recursive:true});const as=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)process.exitCode=1};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*1000){if(await p.isVisible('#tagok').catch(()=>false)){await p.click('#tagok');await sleep(250)}
  if(await p.isVisible('#vhdlg').catch(()=>false)){await p.click('[data-vh="38"]');await sleep(250);continue}
@@ -17,7 +17,7 @@ async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*10
  // seed classmates
  const names=['Eli P.','Hannah L.','Luis G.','Isaiah B.','Gabe W.','Kayla D.'];let k=0;
  for(const lv of [2,3,4,5,6,7,8,9,10])for(const n of names){k++;if((k*7)%5===0)continue;call('postRun',[{name:n,cls:'BENCH-01',level:lv,right:8+(k%5),graded:12,sec:lv===2?90+(k*13)%200:900+(k*97)%1800,hints:k%3===0?1:0,undos:0,guided:k%4===0,crit:k%11===0?'air let into the system':'',mode:'Practice',cond:['dry','double','triple','leak'][k%4],dev:'x'+k,sid:'s'+k,ver:'v26',trainer:''}])}
- const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{});
  const ctxB=await b.newContext({viewport:{width:1366,height:860}});const p=await ctxB.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
  await p.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
  let calls=[],posts=0,gets=0,pre=0;const pend={};let nid=0;const FAKE='https://script.google.com/macros/s/FAKE/exec';
@@ -28,10 +28,16 @@ async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*10
   const out=GAS.ctx.doPost({postData:{contents:q.postData(),type:ct}}).getContent();const id=++nid;pend[id]=out;
   r.fulfill({status:302,headers:{location:'http://127.0.0.1:'+PORT+'/macros/echo?user_content_key='+id}})});
  // The page and Apps Script's redirect target are served from a local server (Chrome only lets routing catch the first hop of a redirect).
- const SRC=require('fs').readFileSync(F,'utf8');if(!/const LB_URL='';/.test(SRC))throw new Error('LB_URL line not found');
+ const LBJS=fs.readFileSync(ROOT+'/js/leaderboard.js','utf8');if(!/const LB_URL='[^']*';/.test(LBJS))throw new Error('LB_URL line not found in js/leaderboard.js');
+ const withUrl=u=>LBJS.replace(/const LB_URL='[^']*';/,"const LB_URL='"+u+"';");
+ const TYPES={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
  const srv=require('http').createServer((q,s)=>{const u=new URL(q.url,'http://x');
   if(u.pathname==='/macros/echo'){gets++;const id=u.searchParams.get('user_content_key'),bd=pend[id];delete pend[id];s.writeHead(200,{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*'});return s.end(bd||'{"error":"gone"}')}
-  s.writeHead(200,{'content-type':'text/html; charset=utf-8'});s.end(SRC.replace("const LB_URL='';","const LB_URL='"+FAKE+"';"))});
+  // /evacuation-bench/ = the class link (LB_URL -> fake /exec); /offline/ = a copy with LB_URL empty
+  const m=/^\/(evacuation-bench|offline)\/(.*)$/.exec(u.pathname);if(!m){s.writeHead(404);return s.end()}
+  const rel=m[2]||'index.html';if(rel==='js/leaderboard.js'){s.writeHead(200,{'content-type':TYPES['.js']});return s.end(withUrl(m[1]==='offline'?'':FAKE))}
+  const f=path.join(ROOT,rel);if(!f.startsWith(ROOT)||!fs.existsSync(f)){s.writeHead(404);return s.end()}
+  s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});s.end(fs.readFileSync(f))});
  await new Promise(r=>srv.listen(0,'127.0.0.1',r));const PORT=srv.address().port;
  await p.addInitScript(()=>{try{localStorage.setItem('evb_welcome','1');localStorage.setItem('evb_progress',JSON.stringify({lv:{1:{s:3},2:{s:3},3:{s:3},4:{s:2},5:{s:1}}}))}catch(e){}});
  await p.goto('http://127.0.0.1:'+PORT+'/evacuation-bench/');await sleep(1500);
@@ -85,7 +91,7 @@ async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*10
  console.log('errors',errs);
  // offline copy
  const p2=await b.newPage({viewport:{width:1366,height:860}});const e2=[];p2.on('pageerror',e=>e2.push(e.message));await p2.route(/fonts/,r=>r.abort());await p2.addInitScript(()=>{localStorage.setItem('evb_welcome','1');localStorage.setItem('evb_progress',JSON.stringify({lv:{1:{s:3},2:{s:3},3:{s:3}}}))});
- await p2.goto('file://'+F);await sleep(600);as(!(await p2.isVisible('#joindlg')),'offline: no join prompt');if(await p2.isVisible('#levels'))await p2.click('#lvx');
+ await p2.goto('http://127.0.0.1:'+PORT+'/offline/');await sleep(600);as(!(await p2.isVisible('#joindlg')),'offline: no join prompt');if(await p2.isVisible('#levels'))await p2.click('#lvx');
  await p2.evaluate(()=>{document.getElementById('lvb').click()});await sleep(200);await p2.click('#lvgrid [data-lv="3"]');await sleep(200);await p2.evaluate(()=>{__T.act('power');__T.finish()});await sleep(300);
  const l2=await p2.textContent('#lbline');as(/live only when you open the game from your class link/.test(l2),'offline debrief note: '+l2.replace(/\s+/g,' ').slice(0,160));
  await p2.click('#lbb');await sleep(300);as(/offline here/.test(await p2.textContent('#lbmsg')),'offline board message');await p2.screenshot({path:OUT+'/s_offline.png'});
@@ -96,5 +102,5 @@ async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*10
  as(JSON.parse(GAS.ctx.doPost({postData:{contents:'not json'}}).getContent()).error,'doPost answers bad JSON with an error, not a crash');
  console.log('   doGet:',GAS.ctx.doGet().getContent());
  await b.close();srv.close();
- require('fs').writeFileSync(OUT+'/state.json',JSON.stringify({runs:sheets.Runs.d,arch:sheets.Archive.d.length,log:sheets.Log.d.length}));
+ fs.writeFileSync(OUT+'/state.json',JSON.stringify({runs:sheets.Runs.d,arch:sheets.Archive.d.length,log:sheets.Log.d.length}));
 })();

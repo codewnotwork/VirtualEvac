@@ -8,12 +8,30 @@ An interactive vacuum evacuation trainer for HVAC/R students (GRCC). Students ho
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole game, one file. GitHub Pages serves it. |
+| `index.html` | Page layout only: the bench, tray, dialogs and panels, plus the tags that load the files below. GitHub Pages serves it. |
+| `css/game.css` | All the styles. |
+| `js/` | The game code, in the order the page loads it (see the map below). |
 | `apps-script/Code.gs` | The class leaderboard service. It runs as an Apps Script web app on the instructor's Google Sheet and saves runs, serves the board, and keeps the usage log. |
-| `tests/` | Headless-Chrome test that plays the game against a simulated Sheet (`node tests/lbtest-pages.js`, needs Playwright and Chrome). |
+| `tests/` | Headless-Chrome test that plays the game against a simulated Sheet (`node tests/lbtest-pages.js`, needs Playwright). |
+
+## Code map: which file to open
+
+The scripts are plain (not modules) and share one global scope, so a name declared in one file is visible in the others. They load in this order, and the last one starts the game.
+
+| File | What it holds | Open it for |
+|---|---|---|
+| `js/setup.js` | `VER`, the sources list (`SRC`), the instructor **LAB SETTINGS**, game state, and how a job is dealt (scenario, trainer types, start states) | Changing the version, a lab setting, a source, or what jobs a level deals |
+| `js/sim.js` | The vacuum network (what connects to what, pressures), skipping time, the main `tick`, and Auto speed | How the pump pulls, leaks, moisture, nitrogen, hold curves |
+| `js/actions.js` | `act()`: what every tap does; the oil change; the Valves tab; fault jobs | A button or step that does the wrong thing |
+| `js/scoring.js` | Grading, the score, critical errors, debrief items, and the Practice checklist | How a run is graded or what the checklist says |
+| `js/drawing.js` | Drawing the bench and gear (pump, gauges, core tools, hoses, regulator), the air inrush effect, and sounds | How something looks or sounds |
+| `js/panels.js` | Screens and panels: coach, debrief, levels, guide, welcome, weak spots, bench sheet, the progress code, and the main animation loop | Text and layout of panels, levels, coaching, the loop |
+| `js/leaderboard.js` | The class board: `LB_URL`, the calls to the Apps Script, board score, join dialog, the board, instructor tools, usage log, then the start-up lines and `window.__T` (the test hook) | The leaderboard, or how the game starts |
+
+Version history lives in Git. The pre-split single-file game is commit `9bc89ae`.
 
 ## How the leaderboard connects
 
-The game is static, so scores are stored in the instructor's Google Sheet. `LB_URL` near the top of the leaderboard code in `index.html` holds the Apps Script web app address (ends in `/exec`). The game sends each request as a plain-text POST with `{"fn": "...", "args": [...]}`; `doPost` in `Code.gs` answers only the calls on its list. If `LB_URL` is empty, the game still plays and the board says it is offline.
+The game is static, so scores are stored in the instructor's Google Sheet. `LB_URL` near the top of `js/leaderboard.js` holds the Apps Script web app address (ends in `/exec`). The game sends each request as a plain-text POST with `{"fn": "...", "args": [...]}`; `doPost` in `Code.gs` answers only the calls on its list. If `LB_URL` is empty, the game still plays and the board says it is offline.
 
-Updating the game is just a new commit to `index.html`. The Apps Script only needs a new deployment version if `Code.gs` changes (Deploy > Manage deployments > Edit > New version, which keeps the same address).
+Updating the game is just a new commit to the files above. The Apps Script only needs a new deployment version if `Code.gs` changes (Deploy > Manage deployments > Edit > New version, which keeps the same address).
