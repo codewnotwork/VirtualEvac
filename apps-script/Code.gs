@@ -1,6 +1,5 @@
-/**
- * @OnlyCurrentDoc  Limits this script to the one Sheet it is attached to (Google asks only for that file).
- */
+// Limits this script to the one Sheet it is attached to, so Google asks only for that file.
+/** @OnlyCurrentDoc */
 
 /**
  * Evacuation Bench: class leaderboard and usage log, as a small web service (game v35 and later).
