@@ -1,4 +1,8 @@
 /**
+ * @OnlyCurrentDoc  Limits this script to the one Sheet it is attached to (Google asks only for that file).
+ */
+
+/**
  * Evacuation Bench: class leaderboard and usage log, as a small web service (game v35 and later).
  *
  * The game itself is hosted on GitHub Pages. This script only saves runs and serves the board.
@@ -382,7 +386,7 @@ function ss_() {
   try { ss = SpreadsheetApp.getActive(); } catch (e) {}
   if (!ss) {
     var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
-    if (id) ss = SpreadsheetApp.openById(id);
+    if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) {} }
   }
   if (!ss) throw new Error('This script must be attached to the leaderboard sheet (Extensions > Apps Script from the sheet).');
   return ss;
