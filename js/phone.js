@@ -18,6 +18,10 @@ function phoneApply(){const m=phoneMode();if(m===PH.mode)return;PH.mode=m;const 
 function phoneTray(){const s=$('phacts');if(!s)return;s.innerHTML='';if(!PH.mode)return;const g=$('tray').querySelector('.tg-acts');if(g)[...g.children].forEach(c=>s.appendChild(c));
  // portrait: Time sits with the tools at the bottom; Undo and Pause go in the top bar
  const tb=$('timeb'),ti=$('tray').querySelector('.tiles');if(PH.mode==='port'&&tb&&ti)ti.appendChild(tb)}
+// v38.1: when Auto speed holds at real time for a decision point, the Time button turns into Keep going (on a computer that
+// button sits in the tray; on a phone it was hidden inside the Time pop-up, so the job just crawled at 1x with no cue)
+function phKeep(on){const b=$('timeb');if(!b)return;on=!!(on&&PH.mode);if(b._k===on)return;b._k=on;b.classList.toggle('g',!on);b.classList.toggle('keep',on);
+ b.textContent=on?'▶▶ Keep going':'⏱ Time';b.setAttribute('aria-label',on?'Keep going: run fast again':'Time: skip ahead, speed')}
 function phActsBack(){const s=$('phacts');if(s)s.innerHTML=''}
 // the bench takes whatever the bars leave (portrait), measured live
 function phSize(){if(!PH.mode)return;const r=document.documentElement.style,top=$('sdtop'),mid=$('sdmid');
@@ -31,10 +35,12 @@ function phSheet(){const B=document.body;if(typeof G!=='undefined'&&G&&G.done&&!
  $('phgraph').onclick=phSheet;$('phfs').onclick=phFull;$('phx').onclick=phClose;$('phscrim').onclick=phClose;$('phresx').onclick=()=>document.body.classList.add('reshide');
  // a button in the menu opens its dialog, so the menu closes behind it
  document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('button')&&PH.mode){const keep=e.target.id==='snd';if(!keep)phClose()}});
- document.addEventListener('click',e=>{if(e.target.closest('#timeb')){const on=!document.body.classList.contains('timeopen');phClose();document.body.classList.toggle('timeopen',on)}
-  else if(document.body.classList.contains('timeopen')&&e.target.closest('.tg-time [data-skip]'))phClose()});
+ // Finish and Leave in the graph and job panel close the panel, so their "Are you sure?" card and the debrief aren't left under it
+ document.addEventListener('click',e=>{if(PH.mode&&e.target.closest('#finside,#leave,#finc'))phClose()});
+ document.addEventListener('click',e=>{const tb=e.target.closest('#timeb');if(tb&&tb._k){G.slowUntil=0;phClose();live();return}if(tb){const on=!document.body.classList.contains('timeopen');phClose();document.body.classList.toggle('timeopen',on)}
+  else if(document.body.classList.contains('timeopen')&&e.target.closest('.tg-time [data-skip],.tg-time #rate'))phClose()});
  // a new debrief always shows
- new MutationObserver(()=>{if(!$('res').hidden)document.body.classList.remove('reshide')}).observe($('res'),{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(()=>{if(!$('res').hidden){document.body.classList.remove('reshide');phClose()}}).observe($('res'),{attributes:true,attributeFilter:['hidden']});
  new MutationObserver(()=>{const s=$('sum'),p=$('phsum');if(p&&s)p.textContent=s.textContent}).observe($('sum'),{childList:true,characterData:true,subtree:true});
  if(window.ResizeObserver){const ro=new ResizeObserver(phSize);ro.observe($("sdtop"));ro.observe($("sdmid"))}
  addEventListener('resize',phoneApply);addEventListener('orientationchange',()=>setTimeout(phoneApply,150));
