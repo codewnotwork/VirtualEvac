@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15181a">
+<title>Phone layout mockup · Evacuation Bench</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#15181a;color:#e8ecef;font-family:Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{position:fixed;inset:0;display:grid;gap:6px;padding:4px calc(4px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left))}
+.bench{position:relative;min-width:0;min-height:0;border-radius:8px;background:#1d2124;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.bench img{width:100%;height:100%;object-fit:contain;display:block}
+.bench .port{display:none}
+.btn{border-radius:8px;border:1px solid #4a5258;background:#262b2f;display:flex;align-items:center;justify-content:center;gap:4px;padding:0;min-width:0}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tool{border-color:#3aa0e8;background:#1e2a33;color:#7cc4ff;font-weight:600}
+.tool img{width:36px;height:26px;object-fit:contain}
+.read{border-radius:8px;background:#0d1012;border:1px solid #333a3f;display:flex;align-items:center;gap:6px;padding:0 8px;min-width:0}
+.read b{font:700 22px 'Barlow Condensed',Barlow,sans-serif;color:#7cf08c;letter-spacing:1px}
+.read span{font-size:11px;color:#aeb7bd;line-height:1.1}
+.next{border-radius:8px;background:#262b2f;border:2px solid #f2c230;box-shadow:0 0 14px rgba(242,194,48,.35);padding:6px 10px;display:flex;gap:8px;align-items:center;min-width:0}
+.next .k{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#f2c230}
+.next .t{font-size:15px;font-weight:600;line-height:1.2}
+.next button{height:34px;padding:0 10px;border-radius:6px;border:1px solid #3aa0e8;background:transparent;color:#7cc4ff;font-weight:600;font-size:13px;flex:none}
+.title{font-size:14px;font-weight:600;line-height:1.15;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title small{display:block;color:#aeb7bd;font-weight:500;font-size:12px}
+.lbl{font-size:12px;font-weight:600;white-space:nowrap;line-height:1}
+/* ---------- LANDSCAPE ---------- */
+@media (orientation:landscape){
+ .app{grid-template-columns:minmax(0,1fr) clamp(230px,29vw,300px);grid-template-rows:minmax(0,1fr)}
+ .bench{grid-row:1;grid-column:1}
+ .side{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:6px;min-height:0}
+ .top{display:flex;gap:6px;height:44px;flex:none}
+ .top .menu,.top .fs{width:44px;flex:none}.top .read{flex:1}.top .title{display:none}
+ .next{flex-direction:column;align-items:stretch;gap:3px}.next button{align-self:flex-end;height:30px}
+ .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-height:0;max-height:140px}
+ .tools .tool{flex-direction:row;font-size:13px}
+ .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:48px;flex:none;margin-top:auto}
+ .acts .btn{flex-direction:column;gap:1px}
+ .acts .more{display:none}
+ .bar{display:contents}
+}
+@media (orientation:landscape) and (max-height:330px){.next .t{font-size:13px}.next .k{display:none}.top{height:38px}.acts{height:40px}.acts .lbl{display:none}}
+/* ---------- PORTRAIT ---------- */
+@media (orientation:portrait){
+ .app{grid-template-rows:46px minmax(0,1fr) auto 76px;grid-template-columns:minmax(0,1fr);padding-top:calc(4px + env(safe-area-inset-top))}
+ .bench .land{display:none}.bench .port{display:block}
+ .side{display:contents}
+ .top{grid-row:1;display:flex;gap:6px;align-items:center}
+ .top .menu,.top .fs{width:42px;height:42px;flex:none}.top .title{flex:1}.top .read{height:40px}
+ .bench{grid-row:2}
+ .next{grid-row:3;min-height:60px}.next>div{flex:1;min-width:0}
+ .bar{grid-row:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ .tools{display:contents}
+ .tool,.acts .btn{flex-direction:column;font-size:11px;gap:2px}
+ .acts{display:contents}.acts .undo,.acts .graph{display:none}
+}
+/* ---------- overlays ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(320px,86vw);background:#1b1f22;border-right:2px solid #f2c230;z-index:11;transform:translateX(-105%);transition:transform .2s;display:flex;flex-direction:column;padding:12px;gap:6px;overflow:auto}
+.drawer.on{transform:none}
+.drawer h2{margin:0 0 4px;font-size:20px}.drawer h2 em{color:#f2c230;font-style:normal}
+.drawer .it{height:44px;border-radius:8px;border:1px solid #333a3f;background:#262b2f;text-align:left;padding:0 12px;flex:none}
+.drawer .it.blue{background:#1f5f8f;border-color:#3aa0e8}
+.drawer .note{font-size:13px;color:#aeb7bd;line-height:1.35;background:#262b2f;border-radius:8px;padding:8px 10px}
+.drawer .note b{color:#7cf08c}
+.pop{position:fixed;z-index:11;background:#1b1f22;border:2px solid #3aa0e8;border-radius:12px;padding:10px;display:none;gap:6px;grid-template-columns:repeat(3,1fr);width:min(300px,92vw)}
+.pop.on{display:grid}
+.pop .h{grid-column:1/-1;font-size:13px;color:#aeb7bd}
+.pop button{height:44px;border-radius:8px;border:1px solid #3aa0e8;background:#1e2a33;color:#7cc4ff;font-weight:600}
+.pop .wide{grid-column:1/-1}
+.sheet{position:fixed;z-index:11;background:#1b1f22;border:2px solid #3aa0e8;display:none;flex-direction:column;padding:10px;gap:8px}
+.sheet.on{display:flex}
+@media (orientation:landscape){.sheet{top:0;bottom:0;right:0;width:min(440px,60vw);border-width:0 0 0 2px}}
+@media (orientation:portrait){.sheet{left:0;right:0;bottom:0;height:62vh;border-width:2px 0 0;border-radius:14px 14px 0 0}}
+.tabs{display:flex;gap:4px}.tabs button{flex:1;height:38px;border-radius:8px;border:1px solid #333a3f;background:#262b2f;font-size:13px;font-weight:600}.tabs .on{background:#1f5f8f;border-color:#3aa0e8}
+.gbox{flex:1;min-height:0;border-radius:8px;background:#0d1012;border:1px solid #333a3f;position:relative}
+.gbox svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.stats div{background:#262b2f;border-radius:8px;padding:6px 8px;font-size:12px;color:#aeb7bd}.stats b{display:block;font-size:20px;color:#e8ecef}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#f2c230;color:#15181a;font-weight:600;padding:10px 14px;border-radius:10px;z-index:20;max-width:90vw;text-align:center;display:none;font-size:14px}
+.toast.on{display:block}
+.tag{position:fixed;top:8px;left:10px;z-index:5;background:rgba(242,194,48,.92);color:#15181a;font:700 11px Barlow,sans-serif;letter-spacing:1px;padding:2px 8px;border-radius:6px;pointer-events:none}
+@media (orientation:portrait){.tag{top:auto;bottom:calc(152px + env(safe-area-inset-bottom));left:10px}}
+</style>
+</head>
+<body>
+<div class="tag">MOCKUP</div>
+<div class="app">
+ <div class="bench" id="bench">
+  <img class="land" id="imL" src="bench-land.jpg" alt="Evacuation bench, landscape arrangement">
+  <img class="port" id="imP" src="bench-port.jpg" alt="Evacuation bench, portrait arrangement in two rows">
+ </div>
+ <div class="side">
+  <div class="top">
+   <button class="btn menu" id="menuB" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+   <div class="title">Level 1 · Bench tour<small>Guided · VP87 · Setup A</small></div>
+   <div class="read"><b>----</b><span>microns<br>gauge off</span></div>
+   <button class="btn fs" id="fsB" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+  <div class="next"><div><div class="k">NEXT STEP</div><div class="t">Read the job tag on the trainer first. Tap it.</div></div><button id="showB">Show me</button></div>
+  <div class="bar">
+   <div class="tools">
+    <button class="btn tool" data-t="Hoses: the hose picker opens here (3/8 vacuum or 1/4 refrigerant)."><img src="../../img/tool-hoses.svg" alt="">Hoses</button>
+    <button class="btn tool" data-t="Core tool: then tap a service port to put it on."><img src="../../img/tool-coretool.svg" alt="">Core tool</button>
+    <button class="btn tool" data-t="Pull core: then tap a core tool to pull the Schrader core."><img src="../../img/tool-pullcore.svg" alt="">Pull core</button>
+    <button class="btn tool" data-t="Micron gauge: then tap where to mount it."><img src="../../img/tool-gauge.svg" alt="">Gauge</button>
+   </div>
+   <div class="acts">
+    <button class="btn time" id="timeB"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="lbl">Time</span></button>
+    <button class="btn undo" data-t="Undo: takes back your last move."><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lbl">Undo</span></button>
+    <button class="btn graph" id="graphB"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-6"/></svg><span class="lbl">Graph &amp; log</span></button>
+    <button class="btn more" id="moreB"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="lbl">More</span></button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Menu">
+ <h2>Evacuation Bench <em>v37</em></h2>
+ <div class="note" id="share">Bench share of this screen: …</div>
+ <button class="it blue" data-t="Levels list opens here.">Levels</button>
+ <button class="it blue" data-t="Leaderboard opens here.">Board</button>
+ <button class="it" data-t="How to play opens here.">How to play</button>
+ <button class="it" data-t="Study guide opens here.">Study guide</button>
+ <button class="it blue" data-t="Job setup opens here.">Job setup</button>
+ <button class="it" data-tog="Sound">Sound: on</button>
+ <button class="it" data-tog="Names">Names: on</button>
+ <button class="it" data-tog="Auto speed">Auto speed: on</button>
+ <div class="note">This is a picture of the layout only. The bench art is a still image here, so tapping parts of it does nothing yet.</div>
+</nav>
+<div class="pop" id="timePop">
+ <div class="h">Skip time</div>
+ <button data-t="Skipped 5 minutes.">5 min</button><button data-t="Skipped 10 minutes.">10 min</button><button data-t="Skipped 15 minutes.">15 min</button>
+ <button class="wide" data-t="Speed: 1x.">Speed: 1x</button>
+ <button class="wide" data-t="Clock started.">Start clock</button>
+</div>
+<div class="pop" id="morePop">
+ <button class="wide" data-t="Undo: takes back your last move.">Undo</button>
+ <button class="wide" id="graph2">Graph &amp; log</button>
+</div>
+<div class="sheet" id="sheet">
+ <div class="tabs"><button class="on">Graph</button><button>Checklist</button><button>Valves</button><button>Log</button><button id="closeS" aria-label="Close">✕</button></div>
+ <div class="gbox"><svg viewBox="0 0 300 160" preserveAspectRatio="none"><g stroke="#333a3f"><line x1="0" y1="30" x2="300" y2="30"/><line x1="0" y1="70" x2="300" y2="70"/><line x1="0" y1="110" x2="300" y2="110"/></g><line x1="0" y1="128" x2="300" y2="128" stroke="#e05555" stroke-dasharray="5 4"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#aeb7bd;font-size:13px">The reading over time shows here</div></div>
+ <div class="stats"><div><b>0:00</b>Job time</div><div><b>0</b>N₂ breaks</div><div><b>--:--</b>Valved off</div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+function closeAll(){['scrim','drawer','timePop','morePop','sheet'].forEach(i=>$(i).classList.remove('on'))}
+function place(pop,btn){const r=btn.getBoundingClientRect(),p=$(pop);p.classList.add('on');$('scrim').classList.add('on');const w=p.offsetWidth,h=p.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);let y=r.top-h-8;if(y<8)y=Math.min(r.bottom+8,innerHeight-h-8);p.style.left=x+'px';p.style.top=y+'px'}
+$('menuB').onclick=()=>{share();$('drawer').classList.add('on');$('scrim').classList.add('on')};
+$('scrim').onclick=closeAll;
+$('timeB').onclick=e=>place('timePop',e.currentTarget);
+$('moreB').onclick=e=>place('morePop',e.currentTarget);
+const sheet=()=>{closeAll();$('sheet').classList.add('on');$('scrim').classList.add('on')};
+$('graphB').onclick=sheet;$('graph2').onclick=sheet;$('closeS').onclick=closeAll;
+$('showB').onclick=()=>toast('The coach would light up the job tag on the trainer.');
+$('bench').onclick=()=>toast('Mockup: the real game\u2019s tap spots go here.');
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{toast(b.dataset.t);if(b.closest('.pop'))closeAll()}));
+document.querySelectorAll('[data-tog]').forEach(b=>b.addEventListener('click',()=>{const on=b.textContent.endsWith('on');b.textContent=b.dataset.tog+': '+(on?'off':'on')}));
+$('fsB').onclick=()=>{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el).catch?.(()=>toast('This browser would not go full screen.'));else toast('This browser has no full screen.')}};
+function share(){const land=matchMedia('(orientation:landscape)').matches,im=land?$('imL'):$('imP'),b=im.getBoundingClientRect();if(!im.naturalWidth)return;const s=Math.min(b.width/im.naturalWidth,b.height/im.naturalHeight),a=im.naturalWidth*s*im.naturalHeight*s/(innerWidth*innerHeight);$('share').innerHTML='Bench share of this screen: <b>'+Math.round(a*100)+'%</b><br>Screen '+innerWidth+' × '+innerHeight+' (browser bars not counted)'}
+</script>
+</body>
+</html>
