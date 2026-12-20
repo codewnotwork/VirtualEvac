@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evacuation Bench Game v37</title>
+<title>Evacuation Bench Game v38</title>
 <meta name="claude:search" content="An HVAC/R training game: a virtual evacuation bench with a refrigeration trainer, vacuum pump, micron gauge, core tools and a nitrogen cylinder. Students hook up, pull a vacuum, break with nitrogen and run a decay test, then get a graded debrief. Drawn in a flat illustrated style with a shop-yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/phone.css">
 </head>
 <body>
 <header>
-<h1>Evacuation Bench<small>v37</small></h1>
+<h1>Evacuation Bench<small>v38</small></h1>
 <span id="sum"></span>
 <button id="lvb">Levels</button><button id="lbb">Board</button><button id="hlp" class="g">How to play</button><button id="sgb" class="g">Study guide</button>
 <button id="setb">Job setup</button>
@@ -165,6 +166,12 @@
 <h3>Sources</h3><ul id="srcs2" class="small"></ul>
 </div></div>
 
+<div id="side" hidden>
+ <div id="sdtop"><button class="g" id="phmenu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="phsum"></span><button class="g" id="phgraph" aria-label="Graph, job and log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-6"/></svg><span>Graph</span></button><button class="g" id="phfs" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+ <div id="sdmid"></div>
+ <div id="phacts"></div>
+</div>
+<div id="phscrim"></div>
 <div class="main">
  <div id="col">
   <div class="stage" id="stage" hidden aria-label="Where you are in the job"></div>
@@ -177,6 +184,7 @@
   <div id="warns"></div>
  </div>
  <aside class="panel">
+  <div class="phx"><button class="g" id="phx">Close</button></div>
   <div class="card gcard"><div class="gread"><b id="gbig">----</b><span class="u" id="gunit">micron gauge off</span><span class="tr" id="gtr" hidden></span></div><div class="gfig"><svg id="gsvg" role="img" aria-label="Micron reading over time"></svg></div><div id="hgw" hidden><div class="hgh"><span>Hold, straight scale</span><span id="hrise"></span></div><svg id="hsvg" role="img" aria-label="Hold reading on a straight scale"></svg><div class="small" id="hnote"></div></div></div>
   <div class="card coachc" id="coach" hidden></div>
   <div class="card callc" id="callbox" hidden></div>
@@ -196,6 +204,7 @@
 <div id="dock" hidden aria-live="polite"><div class="dkg"><b id="dkg">----</b><span id="dku">gauge off</span></div><div class="dkt" id="dkt"></div><button class="g" id="dkgo" hidden>Show me</button></div>
 
 <div class="below wrap">
+ <div class="phx"><button class="g" id="phresx">Back to the bench</button></div>
  <section id="res" class="card" hidden></section>
  <details class="card" id="inst" style="margin-top:16px" hidden><summary>Instructor notes and sources</summary>
   <ul>
@@ -205,6 +214,7 @@
    <li>Every part of the bench (each side of the trainer, each access fitting, each core tool body, each hose, the pump inlet, the evacuation manifold and the nitrogen regulator outlet) holds its own gas. Each open path lets gas flow from high to low pressure. Flow gets easier at higher pressure, so the pull is fast at first and slow near the bottom. Each hose is split into 3 sections. Volumes are estimates: about 200 cubic inches for the trainer, 3.6 per 3/8" hose. The vacuum hoses are modeled as 3/8" inside diameter (Appion MegaFlow) and drawn at about 1/2" outside diameter.</li>
    <li>Time: Auto speed (on by default) runs the job 20 times faster while the student is only waiting (pump pulling, nitrogen sitting, hold running) and drops to real time at each decision point: about 3,000 microns with the ballast open, a stall, below 300, the hold passing or failing, the nitrogen at 5 minutes. In Checkoff it runs at 10x and never slows or speaks. Turning Auto speed off brings back Speed 1x/5x. Skip 5, 10 and 15 minutes stay in the tray. Every option runs the model second by second, so stalls, oil, leaks and the hold are tracked the same way.</li>
    <li>Help levels (Job setup): Guided shows a Next step card and highlights the part to tap, and pauses on a serious mistake with Undo or Keep going. Practice has a checklist and a Show the next step button (counted as a hint). Checkoff has no help, no checklist and no undo. The score report shows the help level, hints and undos.</li>
+   <li>v38 (phone layout): on a phone the page never scrolls. In landscape the bench fills the full height and the controls sit in a column on the right; in portrait the bench is laid out in two rows (trainer and nitrogen cart on top, pump, job tag and micron gauge below) with a slim top bar and the tools at the bottom. The menu bar, the graph and job panel, Time, and the debrief open over the bench. The tool pictures are bigger in the same size tiles.</li>
    <li>v37 (Bryan's guided-mode feedback): the Next step card and phone dock breathe a yellow glow when the step changes; the hover outline and blue target dots breathe slowly instead of flickering; tool buttons are picture tiles; one Hoses tile opens a picker (3/8 vacuum, 1/4 vacuum, refrigerant hose); new pump sound (set A from the picker) and nitrogen sounds that scale with pressure, with filling a sealed system an octave lower and muffled; gas ballast open still pulls below 1,000 slowly and levels near 1,000, and the cue to close it is the gauge at about 3,000; the core tool side port has a Schrader core (a short puff, then it seals); the ref hose purge is about 2 s at 5 psig; nitrogen break 10 to 15 psig for 5 minutes, sweep 5 to 10 psig for at least 30 s; the coach says to leave the pump running, isolated, during the hold; quick-check questions don't repeat from the last 2 quizzes; the VP87 drain lever turns the right way; the job tag moves aside after it is read (tap to reopen); a perfect Guided job offers a replay without the coach; Checkoffs save to a private Checkoffs tab, every run saves its missed items, instructor tools show Class weak spots, and Copy score report shows only when the run was not saved to the sheet.</li>
    <li>v36: review jobs, and the Job of the day once Level 7 is passed, deal only the pump and port setup a student has already finished a job on. The JB DV-6 and service valves keep their coached first run (Level 3 or 5 with the coach, or the first Level 10 job). The Job of the day keeps the same trainer condition for everyone; only the gear can differ. Bryan confirmed the three LAB values as they are.</li>
    <li>v35: the game is hosted on GitHub Pages. The class board talks to the Apps Script web app on the instructor's Google Sheet over the internet (LB_URL near the top of the leaderboard code), so updating the game never means redeploying the script. Gameplay and scoring are unchanged from v34.</li>
@@ -272,6 +282,7 @@
 <script src="js/scoring.js"></script>
 <script src="js/drawing.js"></script>
 <script src="js/panels.js"></script>
+<script src="js/phone.js"></script>
 <script src="js/leaderboard.js"></script>
 </body>
 </html>
