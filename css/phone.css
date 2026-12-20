@@ -1,0 +1,100 @@
+/* ================= phone layout (v38) =================
+   body.phone is set by js/phone.js: .phl = phone landscape, .php = phone portrait. The page never scrolls on a phone:
+   the bench fills the screen, controls sit beside it or above and below it, and everything else opens over it. */
+#side[hidden],#phscrim,.phx{display:none}
+body.phone{overflow:hidden;height:100dvh;padding:0!important;overscroll-behavior:none}
+body.phone .phx{display:flex;justify-content:flex-end}body.phone .below .phx{position:sticky;top:-8px;z-index:2;padding:4px 0;background:var(--bg)}
+body.phone{--sw:clamp(232px,29vw,300px)}
+body.phone #side svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body.phone #sdtop{display:flex;gap:6px;align-items:center}
+body.phone #sdtop button{min-height:40px;height:40px;padding:0 9px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px}
+body.phone #phsum{flex:1;font-size:13px;line-height:1.15;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* --- the menu bar becomes a drawer --- */
+body.phone header{position:fixed;top:0;bottom:0;left:0;z-index:12;width:min(300px,86vw);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:12px;border-bottom:0;border-right:4px solid var(--yel);overflow-y:auto;transform:translateX(-110%);transition:transform .2s;min-height:0}
+body.phone header #sum{flex:none;min-width:0}
+body.phone header button{min-height:44px;text-align:left}
+body.phone.menuopen header{transform:none}
+body.phone.menuopen #phscrim,body.phone.sheet #phscrim{display:block;position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.45)}
+body.phone.timeopen #phscrim{display:block;position:fixed;inset:0;z-index:8;background:transparent}
+
+/* --- the bench --- */
+body.phone .main{display:block;padding:0}
+body.phone #col{position:fixed;z-index:1;display:block;top:calc(4px + var(--phtop,0px));left:calc(4px + env(safe-area-inset-left));bottom:calc(4px + var(--phbot,0px));right:calc(4px + env(safe-area-inset-right))}
+body.phone .rot{display:none!important}
+body.phone #bw{position:absolute;inset:0;overflow:hidden;border-radius:10px}
+body.phone #col #bench{width:100%;height:100%;min-width:0;max-height:none!important}
+body.phone #warns{position:absolute;z-index:5;top:6px;left:6px;right:6px;margin:0;pointer-events:none}body.phone #warns .wcard{pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.phone .ov{position:absolute;inset:6px;width:auto;max-height:none;z-index:5}
+
+/* --- side column and its parts --- */
+body.phone #sdmid{display:flex;flex-direction:column;gap:6px;min-height:0}
+body.phone #dock:not([hidden]){position:static;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 10px;border:2px solid var(--yel);border-radius:10px;background:var(--card);box-shadow:0 0 14px rgba(242,194,48,.3);min-height:0}
+body.phone .dkg{display:flex;align-items:baseline;gap:8px;min-width:0}body.phone .dkg b{font-size:22px;font-variant-numeric:tabular-nums}body.phone .dkg span{font-size:12px;color:var(--mute)}
+body.phone #dock .dkt{display:block;flex:1;font-size:14px;font-weight:600;line-height:1.25;max-height:none;overflow:auto;-webkit-line-clamp:unset}
+body.phone #dock .dka button{min-height:38px}
+body.phone #dkgo{display:none}
+body.phone #coach{display:none}
+body.phone #dock[hidden]+#coach:not([hidden]){display:block;margin:0;padding:8px 10px;overflow:auto;min-height:0}
+body.phone #coach .why{font-size:13px}
+body.phone .strip{min-height:0;padding:4px 8px;font-size:13px;line-height:1.25;border:1px solid var(--line);border-left-width:5px;border-radius:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+body.phone .strip:empty{display:none}
+body.phone #col .tray,body.phone .tray{display:flex;flex-wrap:wrap;gap:5px;padding:0;background:none;border:0;max-height:none;overflow:visible;flex:none}
+body.phone .tray .tl,body.phone .tray .sep,body.phone .tray .grow,body.phone .tray .small{display:none}
+body.phone .tray .tg-tools{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+body.phone .tray .tiles{display:grid;gap:5px;width:100%}
+body.phone .tray .tile{width:auto;min-height:0;padding:2px;gap:0;font-size:12px;line-height:1.05}
+body.phone .tray .chip,body.phone .tray .purgeb{min-height:36px;font-size:13px;padding:4px 8px}
+body.phone .tray .purgeb{flex:1 1 100%}
+body.phone .tray .tg-time{display:none}
+body.phone #phacts{display:flex;gap:5px}
+body.phone #phacts button{flex:1;min-height:40px;padding:4px 6px;font-size:13px;line-height:1.1}
+body.phone #phacts #timeb{display:block}
+/* Time opens over the bench */
+body.phone.timeopen .tray .tg-time{display:flex;flex-wrap:wrap;gap:6px;position:fixed;z-index:10;background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+body.phone.timeopen .tray .tg-time .tl{display:block;width:100%;font-weight:700;color:var(--mute)}
+body.phone.timeopen .tray .tg-time button{flex:1 1 30%;min-height:44px}
+
+/* --- graph, job and log: a panel that slides over the bench --- */
+body.phone .panel{display:none}
+body.phone.sheet .panel{display:grid;align-content:start;gap:8px;position:fixed;z-index:9;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+body.phone .panel .stage{margin:0}
+/* --- the debrief opens over everything once a job is graded --- */
+body.phone .below{display:none}
+body.phone:not(.reshide) .below:has(#res:not([hidden])){display:block;position:fixed;inset:0;z-index:7;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:8px 12px 24px;max-width:none}
+
+/* ---------- phone landscape: bench full height, controls in a column on the right ---------- */
+body.phl #col{right:calc(var(--sw) + 10px + env(safe-area-inset-right))}
+body.phl #side:not([hidden]){position:fixed;z-index:2;top:4px;bottom:4px;right:calc(4px + env(safe-area-inset-right));width:var(--sw);display:flex;flex-direction:column;gap:6px}
+body.phl #sdtop{flex:none}body.phl #phsum{display:none}body.phl #phgraph{flex:1}
+body.phl #sdmid{flex:1}
+body.phl #dock:not([hidden]){flex:1 1 auto}
+body.phl .tray .tiles{grid-template-columns:1fr 1fr}
+body.phl .tray .tile{flex-direction:row;justify-content:flex-start;gap:4px;text-align:left;height:52px}
+body.phl .tray .tile img{width:58px;height:46px;flex:none}
+body.phl #phacts{flex:none}
+body.phl.timeopen .tray .tg-time{right:calc(var(--sw) + 14px);bottom:8px;width:min(330px,60vw)}
+body.phl.sheet .panel{top:0;bottom:0;right:0;width:min(440px,72vw);border-left:3px solid var(--blue)}
+@media (max-height:340px){body.phl .tray .tile{height:44px}body.phl .tray .tile img{height:38px;width:50px}body.phl #sdtop button,body.phl #phacts button{height:36px;min-height:36px}body.phl #dock .dkt{font-size:13px}body.phl .dkg b{font-size:19px}}
+
+/* ---------- phone portrait: top bar, bench in two rows, next step and tools at the bottom ---------- */
+body.php #sdtop{position:fixed;z-index:2;top:0;left:0;right:0;padding:calc(3px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 3px calc(6px + env(safe-area-inset-left));background:#1C2023;color:#eef1f2;border-bottom:3px solid var(--yel)}
+body.php #sdtop button.g{color:#eef1f2;border-color:#8a949a}
+body.php #phsum{visibility:hidden}
+body.php #sdmid{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));background:var(--bg)}
+body.php #dock:not([hidden]){flex-direction:row;align-items:center;max-height:34vh}
+body.php .dkg{flex-direction:column;align-items:flex-start;gap:0;flex:none}
+body.php #dock .dkt{max-height:30vh}
+body.php #coach:not([hidden]){max-height:30vh}
+body.php .tray{flex-wrap:nowrap;align-items:stretch}
+body.php .tray .tg-tools{flex-wrap:wrap}
+body.php .tray .tiles{grid-template-columns:repeat(5,minmax(0,1fr));flex:1}
+body.php .tray #timeb{display:flex;flex-direction:column;align-items:center;justify-content:center;height:64px;min-height:0;padding:2px;font-size:12px;gap:2px}
+body.php .tray .tile{height:64px}
+body.php .tray .tile img{width:100%;height:40px}
+body.php #phacts{position:fixed;z-index:3;right:calc(104px + env(safe-area-inset-right));top:calc(3px + env(safe-area-inset-top));gap:4px}
+body.php #phacts button{flex:none;height:40px;min-height:40px;padding:0 8px;font-size:13px;max-width:110px;color:#eef1f2;border-color:#8a949a;white-space:nowrap}
+body.php #phacts button:not(.g){color:#fff}
+body.php #phgraph span{display:none}
+body.php.timeopen .tray .tg-time{left:8px;right:8px;bottom:calc(var(--phbot,0px) + 8px)}
+body.php.sheet .panel{left:0;right:0;bottom:0;height:72dvh;border-top:3px solid var(--blue);border-radius:14px 14px 0 0}

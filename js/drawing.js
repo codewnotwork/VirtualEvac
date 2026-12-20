@@ -1,7 +1,18 @@
 /* ================= drawing ================= */
+// v38: on a phone held upright the bench is laid out in two rows (trainer and nitrogen cart on top, pump below) so it can fill the screen.
+// Each piece of equipment keeps its own drawing; OFF moves it as a whole, and pt() moves the ports with it so hoses follow.
+// Row 2 starts just under the trainer, which is taller in some port setups; the JB pump is taller and wider than the VP87.
+let TALL=false;const VB_WIDE='0 0 1000 640';
+const TALL_SYS={A:514,B:625,C:594},TALL_PUMP={vp:[411,410],jb:[403,335]};
+function tallLay(){const k=G.ps+G.pump;if(tallLay.k===k)return tallLay.v;const row=(TALL_SYS[G.ps]||625)+14,[px,py]=TALL_PUMP[G.pump]||TALL_PUMP.jb,
+  pumpDy=row-py,rr=Math.max(row,652),gy=rr+172,h=Math.max(633+pumpDy+8,gy+80);
+ tallLay.k=k;return tallLay.v={off:{pump:[10-px,pumpDy],n2:[-405,0],gauge:[300-630,gy-566],tag:[-72,rr+6-24],sw:[-284,0]},vb:`0 0 560 ${Math.round(h)}`}}
+const off=k=>TALL&&G&&tallLay().off[k]||[0,0];
+const mv=(k,svg)=>{const [dx,dy]=off(k);return dx||dy?`<g transform="translate(${dx} ${dy})">${svg}</g>`:svg};
 function pt(id){
  if(/^(sys|side)[HL]$/.test(id)){const s=id.slice(-1),x=ap(s),y=portY(s);return id.startsWith('sys')?(G.port[s].tool?[x+72,y]:[x,y]):[x+24,y+(s==='H'?-22:22)]}
- return{pA:[552,432],pB:[574,432],p14:G.pump==='jb'?[576,446]:[530,432],m1:[526,356],m2:[586,356],reg:[775,180]}[id]}
+ const p={pA:[552,432],pB:[574,432],p14:G.pump==='jb'?[576,446]:[530,432],m1:[526,356],m2:[586,356],reg:[775,180]}[id];if(!p)return p;
+ const [dx,dy]=off(id==='reg'?'n2':'pump');return[p[0]+dx,p[1]+dy]}
 const DIR={sysH:[1,0],sysL:[1,0],sideH:[0,-1],sideL:[0,1],pA:[0,-1],pB:[0,-1],p14:[0,-1],m1:[-1,0],m2:[1,0],reg:[-1,0]};
 function bez(p0,c1,c2,p1,t){const u=1-t;return[0,1].map(i=>u*u*u*p0[i]+3*u*u*t*c1[i]+3*u*t*t*c2[i]+t*t*t*p1[i])}
 const showNum=()=>G.mode==='practice';
@@ -79,7 +90,7 @@ function tagShow(){const c=$('tagcard');if(!G||!c)return;const P0=G.p0>0;
 function sysArt(){
  const yH=portY('H'),yL=portY('L');let g='';
  g+=T(170,138,G.name,15,700)+T(170,154,'R-404A',12,400,'middle','var(--mute)');
- g+=tagArt();
+ g+=G.tagRead?tagArt():mv('tag',tagArt());
  const RD='#d0342c',OR='#e08a1e',BL='#1f6fd1',BBG='light-dark(#eceeef,#262c30)';
  const wl=(x,y,t,sz=11)=>`<text x="${x}" y="${y}" font-size="${sz}" font-weight="700" fill="#fff" text-anchor="middle" font-family="Barlow">${t}</text>`;
  const hl=(x,y,t,an='middle')=>`<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="${an}" font-family="Barlow" stroke="${BBG}" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
@@ -232,7 +243,7 @@ function micronArt(){const v=G.gDisp,on=!!G.gauge;const txt=!on?'':v>25000?'- - 
   [[-11,61],[11,61],[-11,115],[11,115]].forEach(([dx,d])=>g+=`<circle cx="${cx+dx}" cy="${Y(d)}" r="5.5" fill="#f0a94a" stroke="#9a6a1f"/>`);
   const dt=R(71,34);g+=`<rect x="${cx-18}" y="${dt}" width="36" height="34" rx="2.5" fill="#f4f5f0" stroke="#111" stroke-width="2"/><text x="${cx}" y="${dt+21}" font-size="14.5" font-weight="700" text-anchor="middle" fill="#1c2023" font-family="Barlow Condensed">${txt}</text><text x="${cx}" y="${dt+30}" font-size="5.5" text-anchor="middle" fill="#1c2023" font-family="Barlow">${on?'Microns':''}</text>`;
   return g};
- if(!G.gauge)return hit('ungaugeSpot','',`<g transform="rotate(-90 700 600)">${unit(700,664,-1)}</g>`,'Micron gauge on the bench. Tap to pick it up.')+T(700,635,'Micron gauge',11,600);
+ if(!G.gauge)return mv('gauge',hit('ungaugeSpot','',`<g transform="rotate(-90 700 600)">${unit(700,664,-1)}</g>`,'Micron gauge on the bench. Tap to pick it up.')+T(700,635,'Micron gauge',11,600));
  const [x,y]=pt(G.gauge),down=DIR[G.gauge][1]>0;
  if(G.gauge==='p14'&&G.pump==='jb')return hit('gauge',G.gauge,`<g transform="rotate(32 ${x} ${y}) translate(${x} ${y}) scale(.62) translate(${-x} ${-y})">${unit(x,y,-1)}</g>`,'Micron gauge. Tap to take it off.');
  return hit('gauge',G.gauge,unit(x,y,down?1:-1),'Micron gauge. Tap to take it off.')}
@@ -255,9 +266,10 @@ function hosesArt(){let g='';
  return g}
 function draw(){
  const s=$('scene');if(!G)return;let g='';
- g+=`<rect x="0" y="0" width="1000" height="640" fill="var(--bench)"/>`+sysArt();
+ {const vb=TALL?tallLay().vb:VB_WIDE,b=$('bench');if(b.getAttribute('viewBox')!==vb)b.setAttribute('viewBox',vb)}
+ g+=`<rect x="-200" y="-200" width="1400" height="1240" fill="var(--bench)"/>`+sysArt();
  ['H','L'].forEach(k=>g+=coreTool(k));
- g+=hosesArt()+pumpArt()+n2Art()+stopwatch();drawShafts(performance.now());
+ g+=hosesArt()+mv('pump',pumpArt())+mv('n2',n2Art())+mv('sw',stopwatch());drawShafts(performance.now());
  const Pn=G.pending,TL=G.tool;
  const ids=['sysH','sysL','sideH','sideL',...pumpPorts(),...(G.pump==='jb'?['p14']:[]),'reg'];
  ids.forEach(id=>{const [x,y]=pt(id),busy=hoseAt(id)||G.gauge===id;const s2=/^(sys|side)/.test(id)?id.slice(-1):null;
@@ -276,7 +288,7 @@ function draw(){
  if(G.names&&G.jt!=='tour'){const fs=nameFs(),lab=(x,y,t)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="var(--blue2)" stroke="var(--bench)" stroke-width="${Math.round(fs/3)}" paint-order="stroke" font-family="Barlow" pointer-events="none">${esc(t)}</text>`;
   ['H','L'].forEach(s0=>{const [x,y]=pt('sys'+s0),S=SETUP[G.ps][s0];if(G.port[s0].tool){g+=s0==='H'?lab(x+62,y+4,`${S} core tool`).replace('text-anchor="middle"','text-anchor="start"'):lab(x-24,y+14+fs,`${S} core tool`);const [a,b]=pt('side'+s0);g+=lab(a,b+(s0==='H'?-14:14+fs),'side port')}else g+=lab(x,y+(s0==='H'?-26:24+fs),`${S} port`)});
   {const [x,y]=pt('reg');g+=lab(x+4,y-24,'regulator outlet')}}
- g+=T(500,628,'Lab 70°F',12,600,'middle','var(--mute)');
+ g+=mv('pump',T(500,628,'Lab 70°F',12,600,'middle','var(--mute)'));
  // v37: the bench is redrawn 10 times a second. Keep every pulse in step with one clock, and put the hover outline back on the part under the pointer,
  // so neither restarts (that restart was the rapid flashing)
  document.documentElement.style.setProperty('--ph',-(performance.now()%2600).toFixed(0)+'ms');
@@ -288,7 +300,7 @@ addEventListener('DOMContentLoaded',()=>{const s=$('scene');if(!s)return;s.addEv
 /* ---------- air inrush effects ---------- */
 const FX={};
 function fxPoint(loc){if(loc.port){const [x,y]=pt(loc.port);const d=DIR[loc.port]||[0,-1];return{x,y,ang:Math.atan2(d[1],d[0])*180/Math.PI}}
- if(loc.pumpback)return{x:556,y:432,ang:-90};
+ if(loc.pumpback){const [dx,dy]=off('pump');return{x:556+dx,y:432+dy,ang:-90}}
  const h=G.hoses[loc.hose],p=h&&h[loc.end];if(p){const [x,y]=pt(p);return{x,y,ang:-90}}const d=G.dang&&G.dang[loc.hose];return d?{x:d[0],y:d[1],ang:90}:null}
 function fx(){
  const want=[];const pbOpen=G.N&&reach('PI').has('SL');Object.entries(G.leaks||{}).forEach(([k,L])=>{const p=fxPoint(L.loc);if(!p)return;if(L.loc.pumpback){if(pbOpen&&L.inn>40)want.push({k,...p,kind:'faint'});return}if(L.out>2000)want.push({k,...p,kind:'out',label:'nitrogen venting'});else if(L.inn>(L.loc.faint?40:200))want.push({k,...p,kind:L.loc.faint?'faint':'in'})});
@@ -302,7 +314,7 @@ function fx(){
     :`<line class="pi" x1="${w.x}" y1="${w.y}" x2="${(w.x-Math.cos(a)*(w.kind==='faint'?5:10)).toFixed(1)}" y2="${(w.y-Math.sin(a)*(w.kind==='faint'?5:10)).toFixed(1)}" stroke="${w.kind==='faint'?'#8fb7d4':'#4aa3df'}" stroke-width="${w.kind==='faint'?1.4:3}" stroke-linecap="round" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;animation-delay:${del}s"/>`}
   const lt=(x,y,t,c)=>`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="13" font-weight="700" text-anchor="middle" fill="${c}" font-family="Barlow" stroke="var(--bench)" stroke-width="3.5" paint-order="stroke">${t}</text>`;
   if(w.kind==='in')h+=lt(w.x,w.y-46,'air rushing in!','#1f6fd1');
-  if(w.kind==='out')h+=lt(Math.max(60,Math.min(940,w.x+Math.cos(ar)*78)),Math.max(20,Math.min(625,w.y+Math.sin(ar)*78+4)),w.label,'#1f6f93');
+  if(w.kind==='out')h+=lt(Math.max(60,Math.min(TALL?500:940,w.x+Math.cos(ar)*78)),Math.max(20,Math.min(TALL?(+tallLay().vb.split(' ')[3]-15):625,w.y+Math.sin(ar)*78+4)),w.label,'#1f6f93');
   gg.innerHTML=h;$('fx').appendChild(gg);FX[w.k]=gg})}
 
 /* ---------- sound ---------- */

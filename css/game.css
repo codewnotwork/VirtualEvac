@@ -37,7 +37,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .tray{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:var(--card);border:1px solid var(--line);border-top:0}
 .tray button{min-height:38px;padding:5px 8px;font-size:13.5px}.tray .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
 .tray .chip{color:#fff;font-weight:700}.tray .chip.on{background:transparent!important;color:var(--ink);border:2px dashed currentColor}
-.tray button.sel{outline:3px solid var(--ink);outline-offset:1px}.tray .grow{flex:1}
+.tray button.sel{outline:3px solid var(--ink);outline-offset:1px}.tray .grow{flex:1}.tray .tg{display:contents}#timeb{display:none}
 .strip{min-height:36px;padding:7px 12px;font-size:15px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;border-left:6px solid var(--line)}
 .strip.w{border-left-color:var(--bad)}.strip.g{border-left-color:var(--ok)}.strip.t{border-left-color:var(--blue);background:light-dark(#eef6fc,#172a38)}
 .ov{position:absolute;inset:8px auto auto 8px;width:min(640px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
@@ -143,10 +143,11 @@ a{color:var(--blue)}
 
 /* v37: thumbnail tool tiles in the tray (label under the picture). In the landscape side column they sit two to a row. */
 .tray .tiles{display:flex;flex-wrap:wrap;gap:6px}
-.tray .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:74px;min-height:66px;padding:4px 3px;font-size:12.5px;line-height:1.1;text-align:center}
-.tray .tile img{width:58px;height:34px;object-fit:contain;pointer-events:none}
+/* v38: bigger pictures in the same size tiles */
+.tray .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:74px;min-height:66px;padding:3px 2px;font-size:12.5px;line-height:1.05;text-align:center}
+.tray .tile img{width:70px;height:40px;object-fit:contain;pointer-events:none}
 .tray .tile.sel{outline:3px solid var(--ink);outline-offset:1px;background:light-dark(#fff4c7,#3a3313)}
 .vhc:disabled{opacity:.5;cursor:default}
-@media(max-height:560px) and (orientation:landscape){.tray .tiles{display:grid;grid-template-columns:1fr 1fr}.tray .tile{width:auto;min-height:58px}.tray .tile img{width:100%;height:28px}}
+@media(max-height:560px) and (orientation:landscape){.tray .tiles{display:grid;grid-template-columns:1fr 1fr}.tray .tile{width:auto;min-height:58px}.tray .tile img{width:100%;height:34px}}
 .rpcard{text-align:center;max-width:440px}.rpcard h2{margin:4px 0 6px}.rpcard p{margin:0 0 12px}.rpcard .row{justify-content:center}.rpstars{font-size:40px;letter-spacing:6px;color:var(--yel);line-height:1}
 @media(prefers-reduced-motion:no-preference){#rpdlg:not([hidden]) .rpcard{animation:rpin .35s ease-out}@keyframes rpin{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}}
