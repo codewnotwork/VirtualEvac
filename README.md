@@ -12,6 +12,7 @@ An interactive vacuum evacuation trainer for HVAC/R students (GRCC). Students ho
 | `css/game.css` | All the styles. |
 | `js/` | The game code, in the order the page loads it (see the map below). |
 | `apps-script/Code.gs` | The class leaderboard service. It runs as an Apps Script web app on the instructor's Google Sheet and saves runs, serves the board, and keeps the usage log. |
+| `tools/import_kit_art.py` | Rebuilds `js/art.js` from the shared art kit: `python3 tools/import_kit_art.py ../hvac-bench-art/kit` |
 | `tests/` | Headless-Chrome test that plays the game against a simulated Sheet (`node tests/lbtest-pages.js`, needs Playwright). |
 
 ## Code map: which file to open
@@ -24,6 +25,7 @@ The scripts are plain (not modules) and share one global scope, so a name declar
 | `js/sim.js` | The vacuum network (what connects to what, pressures), skipping time, the main `tick`, and Auto speed | How the pump pulls, leaks, moisture, nitrogen, hold curves |
 | `js/actions.js` | `act()`: what every tap does; the oil change; the Valves tab; fault jobs | A button or step that does the wrong thing |
 | `js/scoring.js` | Grading, the score, critical errors, debrief items, and the Practice checklist | How a run is graded or what the checklist says |
+| `js/art.js` | The shared kit's trainer drawings (setups A and B), built from the hvac-bench-art repo by `tools/import_kit_art.py`. Don't edit it by hand. | Nothing: change the kit and rerun the script |
 | `js/drawing.js` | Drawing the bench and gear (pump, gauges, core tools, hoses, regulator), the air inrush effect, and sounds | How something looks or sounds |
 | `js/panels.js` | Screens and panels: coach, debrief, levels, guide, welcome, weak spots, bench sheet, the progress code, and the main animation loop | Text and layout of panels, levels, coaching, the loop |
 | `js/leaderboard.js` | The class board: `LB_URL`, the calls to the Apps Script, board score, join dialog, the board, instructor tools, usage log, then the start-up lines and `window.__T` (the test hook) | The leaderboard, or how the game starts |
