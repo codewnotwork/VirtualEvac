@@ -3,17 +3,17 @@
 // Each piece of equipment keeps its own drawing; OFF moves it as a whole, and pt() moves the ports with it so hoses follow.
 // Row 2 starts just under the trainer, which is taller in some port setups; the JB pump is taller and wider than the VP87.
 let TALL=false;const VB_WIDE='0 0 1000 640';
-const TALL_SYS={A:514,B:625,C:594},TALL_PUMP={vp:[411,410],jb:[403,335]};
+const TALL_SYS={A:625,B:625,C:594},TALL_PUMP={vp:[411,410],jb:[403,335]};
 function tallLay(){const k=G.ps+G.pump;if(tallLay.k===k)return tallLay.v;const row=(TALL_SYS[G.ps]||625)+14,[px,py]=TALL_PUMP[G.pump]||TALL_PUMP.jb,
   pumpDy=row-py,rr=Math.max(row,652),gy=rr+172,h=Math.max(633+pumpDy+8,gy+80);
  tallLay.k=k;return tallLay.v={off:{pump:[10-px,pumpDy],n2:[-405,0],gauge:[300-630,gy-566],tag:[-72,rr+6-24],sw:[-284,0]},vb:`0 0 560 ${Math.round(h)}`}}
 const off=k=>TALL&&G&&tallLay().off[k]||[0,0];
 const mv=(k,svg)=>{const [dx,dy]=off(k);return dx||dy?`<g transform="translate(${dx} ${dy})">${svg}</g>`:svg};
 function pt(id){
- if(/^(sys|side)[HL]$/.test(id)){const s=id.slice(-1),x=ap(s),y=portY(s);return id.startsWith('sys')?(G.port[s].tool?[x+72,y]:[x,y]):[x+24,y+(s==='H'?-22:22)]}
+ if(/^(sys|side)[HL]$/.test(id)){const s=id.slice(-1),x=ap(s),y=portY(s);return id.startsWith('sys')?(G.port[s].tool?[x+72,y]:[x,y]):[x+24,y+(upP(s)?-22:22)]}
  const p={pA:[552,432],pB:[574,432],p14:G.pump==='jb'?[576,446]:[530,432],m1:[526,356],m2:[586,356],reg:[775,180]}[id];if(!p)return p;
  const [dx,dy]=off(id==='reg'?'n2':'pump');return[p[0]+dx,p[1]+dy]}
-const DIR={sysH:[1,0],sysL:[1,0],sideH:[0,-1],sideL:[0,1],pA:[0,-1],pB:[0,-1],p14:[0,-1],m1:[-1,0],m2:[1,0],reg:[-1,0]};
+const DIR={sysH:[1,0],sysL:[1,0],get sideH(){return[0,G&&!upP('H')?1:-1]},get sideL(){return[0,G&&upP('L')?-1:1]},pA:[0,-1],pB:[0,-1],p14:[0,-1],m1:[-1,0],m2:[1,0],reg:[-1,0]};
 function bez(p0,c1,c2,p1,t){const u=1-t;return[0,1].map(i=>u*u*u*p0[i]+3*u*u*t*c1[i]+3*u*t*t*c2[i]+t*t*t*p1[i])}
 const showNum=()=>G.mode==='practice';
 function gauge(cx,cy,r,v,kind,lab,col,light){
@@ -39,7 +39,7 @@ function svValve(s,x,y,lab,lx,ly){const Pp=G.port[s],stem=8+(6-Pp.t)*5;
  +hit('svin',s,`<circle cx="${x+30}" cy="${y-24-stem}" r="15" fill="var(--card)" stroke="var(--blue)" stroke-width="2" class="hl"/>`+T(x+30,y-19-stem,'↻',17,700,'middle','var(--blue)'),`${lab}: turn stem in, clockwise`)
  +`<text x="${x}" y="${y-46-stem}" font-size="11" font-weight="700" text-anchor="middle" fill="${Pp.t===6?'var(--bad)':Pp.t===0?'var(--ink)':'var(--ok)'}" font-family="Barlow" stroke="var(--bench)" stroke-width="3.5" paint-order="stroke">${Pp.t===0?'Backseated':Pp.t===6?'Frontseated':`${Pp.t} turn${Pp.t>1?'s':''} in`}</text>`}
 // Appion-style core tool: black anodized body, aluminum ball valve lever, 1/4" brass side port with a cap, male flare outlet
-function coreTool(s){const P0=G.port[s];if(!P0.tool)return'';const x=ap(s),y=portY(s),up=s==='H',el=P0.anim?(performance.now()-P0.anim.t0)/1000:0,
+function coreTool(s){const P0=G.port[s];if(!P0.tool)return'';const x=ap(s),y=portY(s),up=upP(s),el=P0.anim?(performance.now()-P0.anim.t0)/1000:0,
  tv=P0.anim?(P0.anim.kind==='out'?el<3.1:(el>1.2&&el<4.5)):P0.tv,sy=up?-1:1;let g='';
  // swivel nut
  g+=`<rect x="${x}" y="${y-10}" width="13" height="20" rx="2" fill="url(#brass)" stroke="#6b5a2e"/>`+[2,5,8,11].map(i=>`<line x1="${x+i}" y1="${y-9}" x2="${x+i}" y2="${y+9}" stroke="#8a6a22" stroke-width=".8"/>`).join('');
@@ -55,7 +55,7 @@ function coreTool(s){const P0=G.port[s];if(!P0.tool)return'';const x=ap(s),y=por
  if(showNum()&&!sv())g+=T(x+24,y+(up?24:-14),P0.core?'core IN':'core out',10,700,'middle',P0.core?'var(--bad)':'var(--ok)');
  return g}
 const ez=t=>t<0?0:t>1?1:t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*ez(t);
-function parkPos(s){const i=s==='H'?0:1;return G.ps==='C'?[[352,604],[352,622]][i]:G.ps==='B'?[[152,263],[169,253]][i]:[[150,359],[167,350.5]][i]}
+function parkPos(s){const i=s==='H'?0:1;return G.ps==='C'?[[352,604],[352,622]][i]:[[152,263],[169,253]][i]}
 const parkRot=()=>G.ps==='C'?0:90;
 // Appion-style shaft: polished rod, black knurled handle with a magnetic base
 function shaftSvg(kx,ky,core,spin){let g=`<rect x="${kx-70}" y="${ky-2.5}" width="72" height="5" fill="url(#alum)" stroke="#59616a" stroke-width=".7"/>`;
@@ -95,22 +95,9 @@ function sysArt(){
  const wl=(x,y,t,sz=11)=>`<text x="${x}" y="${y}" font-size="${sz}" font-weight="700" fill="#fff" text-anchor="middle" font-family="Barlow">${t}</text>`;
  const hl=(x,y,t,an='middle')=>`<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="${an}" font-family="Barlow" stroke="${BBG}" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
  const fl=(pts,c,w=6)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${BBG}" stroke-width="${w+6}" stroke-linejoin="round"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
- if(G.ps==='B'){
-  const ex=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#c4cace" stroke="#7b8388"/>`+(w>h?`<line x1="${x+3}" y1="${y+h/2}" x2="${x+w-3}" y2="${y+h/2}" stroke="#8d959b" stroke-width="2"/>`:`<line x1="${x+w/2}" y1="${y+3}" x2="${x+w/2}" y2="${y+h-3}" stroke="#8d959b" stroke-width="2"/>`);
-  const dk=y=>`<rect x="10" y="${y}" width="320" height="13" rx="2" fill="#c9a877" stroke="#8a6f45"/><line x1="12" y1="${y+6.5}" x2="328" y2="${y+6.5}" stroke="#b08f5c"/>`;
-  g+=`<rect x="22" y="162" width="296" height="444" fill="${BBG}"/>`+ex(18,160,9,446)+ex(313,160,9,446)+ex(18,160,304,9)+dk(380)+dk(604)+`<rect x="24" y="617" width="22" height="8" rx="2" fill="#22272a"/><rect x="294" y="617" width="22" height="8" rx="2" fill="#22272a"/>`;
-  g+=fl([[200,278],[200,yH],[100,yH],[100,290]],RD)+fl([[200,yH],[262,yH]],RD)+fl([[46,366],[36,366],[36,540],[66,540]],OR)+fl([[236,yL],[262,yL]],BL,8)+fl([[250,yL],[250,412],[292,412],[292,540],[254,540]],BL,8);
-  g+=`<rect x="29" y="424" width="14" height="26" rx="6" fill="#1d5f8a" stroke="#0f3a57"/>`;
-  g+=`<rect x="46" y="286" width="88" height="94" fill="#aab1b6" stroke="#59616a" stroke-width="2"/>`+[0,1,2,3,4,5,6].map(i=>`<line x1="50" y1="${295+i*12.5}" x2="130" y2="${295+i*12.5}" stroke="#59616a"/>`).join('')+`<circle cx="90" cy="328" r="34" fill="${BBG}" stroke="#2b3136" stroke-width="2.5"/><path d="M62 328 H118 M90 300 V356" stroke="#2b3136" stroke-width="2.5"/>`;
-  g+=`<path d="M140 376 V308 C140 262 236 262 236 308 V376Z" fill="#3b444a" stroke="#15191c" stroke-width="2"/><rect x="130" y="374" width="116" height="7" fill="#15191c"/>`+wl(188,340,'Compressor',12);
-  g+=`<rect x="66" y="476" width="188" height="128" rx="5" fill="#dff1f5" fill-opacity=".4" stroke="#7fa6b5" stroke-width="2"/><rect x="112" y="496" width="62" height="74" fill="#aab1b6" stroke="#646b71"/>`+Array.from({length:19},(_,i)=>`<line x1="${116+i*3}" y1="498" x2="${116+i*3}" y2="568" stroke="#dfe3e6"/>`).join('')+`<circle cx="214" cy="533" r="22" fill="none" stroke="#2b3136" stroke-width="2.5"/>`;
-  g+=hl(90,278,'Condenser')+hl(160,594,'Evaporator');
- }else{
-  if(G.ps!=='C'){
-   g+=`<rect x="22" y="162" width="296" height="330" rx="3" fill="light-dark(#eceeef,#262c30)" stroke="#8d959b" stroke-width="1"/>`;
-   [[18,160,304,9],[18,160,9,340],[313,160,9,340]].forEach(([x,y,w,h])=>{g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#c4cace" stroke="#7b8388" stroke-width="1"/>`+(w>h?`<line x1="${x+3}" y1="${y+h/2}" x2="${x+w-3}" y2="${y+h/2}" stroke="#8d959b" stroke-width="2"/>`:`<line x1="${x+w/2}" y1="${y+3}" x2="${x+w/2}" y2="${y+h-3}" stroke="#8d959b" stroke-width="2"/>`)});
-   g+=`<rect x="10" y="492" width="320" height="14" rx="2" fill="#c9a877" stroke="#8a6f45"/>`+[0,1,2].map(i=>`<line x1="12" y1="${496+i*3.5}" x2="328" y2="${496+i*3.5}" stroke="#b08f5c" stroke-width=".8"/>`).join('')+`<rect x="24" y="506" width="22" height="8" rx="2" fill="#22272a"/><rect x="294" y="506" width="22" height="8" rx="2" fill="#22272a"/>`;
-  }
+ // v40: setups A and B are drawn from the shared kit trainers (js/art.js, built from hvac-bench-art). The kit's setup C trainer is this game's own drawing, below.
+ if(KIT_TRAINER[G.ps])g+=KIT_TRAINER[G.ps];
+ else{
   g+=[0,1,2,3,4,5].map(i=>`<path d="M40 ${182+i*15} a7 7 0 0 0 0 10" fill="none" stroke="${CU}" stroke-width="4"/>`).join('');
   g+=`<rect x="40" y="172" width="140" height="98" fill="#aab1b6"/>`;for(let x=46;x<176;x+=3)g+=`<line x1="${x}" y1="174" x2="${x}" y2="268" stroke="#dfe3e6" stroke-width="1.4"/>`;
   g+=`<rect x="38" y="170" width="7" height="102" fill="#9299a0" stroke="#646b71"/><rect x="175" y="170" width="7" height="102" fill="#9299a0" stroke="#646b71"/>`;
@@ -121,25 +108,18 @@ function sysArt(){
   g+=`<rect x="126" y="400" width="20" height="30" rx="3" fill="#2b3136" stroke="#000"/><circle cx="136" cy="408" r="2" fill="#8d959b"/><path d="M126 424 q-14 6 -10 30" fill="none" stroke="#15191c" stroke-width="3"/>`;
   g+=`<rect x="168" y="444" width="42" height="20" rx="2" fill="#c4cace" stroke="#59616a"/><line x1="172" y1="450" x2="206" y2="450" stroke="#59616a"/><line x1="172" y1="455" x2="198" y2="455" stroke="#59616a"/><line x1="172" y1="460" x2="202" y2="460" stroke="#59616a"/>`;
   g+=`<path d="M228 392 v-18 h9" fill="none" stroke="${CU}" stroke-width="3"/><circle cx="238" cy="374" r="2.5" fill="#8a5a2b"/>`;
-  const BB='light-dark(#eceeef,#262c30)',over=(pts,w=6,c=CU)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${BB}" stroke-width="${w+7}" stroke-linejoin="round"/>`+pipe(pts,w,c);
-  const drier=(x,y)=>`<rect x="${x}" y="${y-8}" width="24" height="16" rx="7" fill="#1d5f8a" stroke="#0f3a57"/><rect x="${x+5}" y="${y-8}" width="14" height="16" fill="#e8eaeb" fill-opacity=".85"/>`;
-  const glass=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#c9a85a" stroke="#6b5a2e" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="4.5" fill="#dff1f5" stroke="#6b5a2e"/><circle cx="${x}" cy="${y}" r="1.6" fill="#2f9e5b"/>`;
-  const arrow=(x,y,d)=>`<path d="M${x} ${y} l${-9*d} -6 v12z" fill="var(--mute)"/>`;
-  const insul=(pts)=>pipe(pts,13,'#1d1f20');
-  g+=G.ps==='C'?fl([[214,384],[214,186],[182,186]],RD,5):pipe([[214,384],[214,186],[182,186]],5);
-  if(G.ps==='C'){
-   g+=fl([[34,268],[34,420],[82,420]],OR)+`<rect x="90" y="536" width="160" height="58" rx="6" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="7 5"/>`+hl(170,570,'Evaporator')+hl(224,230,'Condenser','start')+hl(188,504,'Compressor');
-   g+=`<rect x="76" y="474" width="44" height="8" rx="2" fill="#3b444a"/><path d="M80 378 Q80 360 98 360 Q116 360 116 378 V462 Q116 478 98 478 Q80 478 80 462Z" fill="#6b747a" stroke="#3b444a" stroke-width="1.5"/><path d="M87 374 V462" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><path d="M80 382 H116 M80 458 H116" stroke="#3b444a"/><text transform="translate(102 420) rotate(-90)" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="Barlow">Receiver</text>`;
-   g+=fl([[80,yH],[56,yH],[56,565],[90,565]],OR);
-   g+=svValve('H',98,yH,'King valve',60,yH+40)+T(76,yH-12,'King valve',10,700,'end');
-   g+=`<rect x="236" y="${yL-9}" width="18" height="18" fill="#c9a85a" stroke="#6b5a2e"/>`+fl([[270,yL+14],[270,565],[250,565]],BL,8);
-   g+=svValve('L',270,yL,'Suction service valve',232,yL+40)}
-  else{
-   if(G.ps==='A'){g+=over([[182,yH],[262,yH]])+drier(187,yH)+glass(234,yH)+pipe([[250,yH],[250,yH+40],[302,yH+40]])+arrow(313,yH+40,1)}
-   else{g+=over([[182,262],[302,262]])+drier(187,262)+glass(234,262)+arrow(313,262,1)+pipe([[214,yH],[262,yH]],5)}
-   g+=pipe([[236,yL],[262,yL]],9)+insul([[248,yL+8],[248,yL+38],[300,yL+38]])+pipe([[300,yL+38],[312,yL+38]],9)+arrow(266,yL+38,-1).replace('var(--mute)','#e9ecee')}
+  g+=fl([[214,384],[214,186],[182,186]],RD,5);
+  g+=fl([[34,268],[34,420],[82,420]],OR)+`<rect x="90" y="536" width="160" height="58" rx="6" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="7 5"/>`+hl(170,570,'Evaporator')+hl(224,230,'Condenser','start')+hl(188,504,'Compressor');
+  g+=`<rect x="76" y="474" width="44" height="8" rx="2" fill="#3b444a"/><path d="M80 378 Q80 360 98 360 Q116 360 116 378 V462 Q116 478 98 478 Q80 478 80 462Z" fill="#6b747a" stroke="#3b444a" stroke-width="1.5"/><path d="M87 374 V462" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><path d="M80 382 H116 M80 458 H116" stroke="#3b444a"/><text transform="translate(102 420) rotate(-90)" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="Barlow">Receiver</text>`;
+  g+=fl([[80,yH],[56,yH],[56,565],[90,565]],OR);
+  g+=svValve('H',98,yH,'King valve',60,yH+40)+T(76,yH-12,'King valve',10,700,'end');
+  g+=`<rect x="236" y="${yL-9}" width="18" height="18" fill="#c9a85a" stroke="#6b5a2e"/>`+fl([[270,yL+14],[270,565],[250,565]],BL,8);
+  g+=svValve('L',270,yL,'Suction service valve',232,yL+40);
  }
- if(!sv())['H','L'].forEach(s=>{const y=portY(s);g+=`<rect x="262" y="${y-7}" width="20" height="14" fill="url(#brass)" stroke="#6b5a2e"/>`+(G.port[s].tool||hoseAt('sys'+s)?'':`<rect x="276" y="${y-9}" width="9" height="18" rx="2" fill="#1d1f20"/>`)});
+ // v40: the kit's Schrader access port: copper stub, brass hex body, threaded 1/4" male flare nose. The black cap covers the nose while it's on.
+ if(!sv())['H','L'].forEach(s=>{const y=portY(s);g+=`<rect x="260" y="${y-5}" width="9" height="10" rx="1" fill="#b87333" stroke="#7a4a1f" stroke-width=".8"/><path d="M268 ${y-9} h8 l1.8 2.5 v13 l-1.8 2.5 h-8 l-1.8 -2.5 v-13z" fill="#c9a85a" stroke="#6b5a2e"/><line x1="269" y1="${y-4}" x2="275" y2="${y-4}" stroke="#6b5a2e" stroke-width=".7"/><line x1="269" y1="${y+4}" x2="275" y2="${y+4}" stroke="#6b5a2e" stroke-width=".7"/>`
+  +(G.port[s].tool?'':`<rect x="277" y="${y-5}" width="6" height="10" fill="#d8bd72" stroke="#6b5a2e" stroke-width=".8"/>`+[278.5,280.3,282].map(x=>`<line x1="${x}" y1="${y-5}" x2="${x}" y2="${y+5}" stroke="#6b5a2e" stroke-width=".6"/>`).join(''))
+  +(G.port[s].tool||hoseAt('sys'+s)?'':`<rect x="275" y="${y-9}" width="10" height="18" rx="2" fill="#1d1f20"/><line x1="277" y1="${y-9}" x2="277" y2="${y+9}" stroke="#3b444a"/>`)});
  return g}
 function oilCol(o){const a=[[201,150,60],[214,196,160]],c=a[0].map((v,i)=>Math.round(v+(a[1][i]-v)*Math.min(1,o*1.2)));return`rgb(${c.join(',')})`}
 function oilExtras(o,ov){let g='';const jc=o.jx+17,fx=o.fx,fy=o.fy;
@@ -286,7 +266,7 @@ function draw(){
   ['H','L'].forEach(s=>{if(G.port[s].tool){const x=ap(s),y=portY(s);g+=hit('menu','sys'+s,`<rect x="${x}" y="${y-10}" width="35" height="20" fill="transparent"/>`,`${SETUP[G.ps][s]} core tool: tap for what you can do here`)}})}
  g+=micronArt();
  if(G.names&&G.jt!=='tour'){const fs=nameFs(),lab=(x,y,t)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="var(--blue2)" stroke="var(--bench)" stroke-width="${Math.round(fs/3)}" paint-order="stroke" font-family="Barlow" pointer-events="none">${esc(t)}</text>`;
-  ['H','L'].forEach(s0=>{const [x,y]=pt('sys'+s0),S=SETUP[G.ps][s0];if(G.port[s0].tool){g+=s0==='H'?lab(x+62,y+4,`${S} core tool`).replace('text-anchor="middle"','text-anchor="start"'):lab(x-24,y+14+fs,`${S} core tool`);const [a,b]=pt('side'+s0);g+=lab(a,b+(s0==='H'?-14:14+fs),'side port')}else g+=lab(x,y+(s0==='H'?-26:24+fs),`${S} port`)});
+  ['H','L'].forEach(s0=>{const [x,y]=pt('sys'+s0),S=SETUP[G.ps][s0];if(G.port[s0].tool){g+=upP(s0)?lab(x+62,y+4,`${S} core tool`).replace('text-anchor="middle"','text-anchor="start"'):lab(x-24,y+14+fs,`${S} core tool`);const [a,b]=pt('side'+s0);g+=lab(a,b+(upP(s0)?-14:14+fs),'side port')}else g+=lab(x,y+(upP(s0)?-26:24+fs),`${S} port`)});
   {const [x,y]=pt('reg');g+=lab(x+4,y-24,'regulator outlet')}}
  g+=mv('pump',T(500,628,'Lab 70°F',12,600,'middle','var(--mute)'));
  // v37: the bench is redrawn 10 times a second. Keep every pulse in step with one clock, and put the hover outline back on the part under the pointer,

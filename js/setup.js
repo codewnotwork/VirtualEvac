@@ -1,4 +1,4 @@
-const VER='v39';
+const VER='v40';
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
@@ -55,7 +55,10 @@ let SNAP=[],G,last=performance.now(),speed=1,sound=true,auto=true;
 
 /* ================= scenario ================= */
 const ap=s=>SETUP[G.ps].sv?(s==='H'?126:298):282;
-const portY=s=>s==='L'?(G.ps==='B'?320:420):(G.ps==='A'?262:G.ps==='C'?345:230);
+// v40: setup A is the shared kit trainer: suction port high (320), liquid line port low on the red liquid line (412)
+const portY=s=>s==='L'?(G.ps==='C'?420:320):(G.ps==='A'?412:G.ps==='C'?345:230);
+// the upper of the two ports: its core tool's side port points up, the lower one's points down
+const upP=s=>portY(s)<portY(s==='H'?'L':'H');
 const sv=()=>SETUP[G.ps].sv;
 function story(p0,lk){if(lk)return`Before you got here: the system was repaired and pressure tested with dry nitrogen at 150 psig. The tech watched it for 10 minutes and saw no drop on the gauge. The nitrogen was let down`+(p0>0?`, but about ${p0} psig is still in the system.`:' to 0 psig.');if(p0>0)return Math.random()<.4?`Before you got here: the system was repaired, swept with dry nitrogen and pressure tested. The cylinder was shut off with about ${p0} psig of nitrogen still in the system.`:`Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop. The nitrogen was let down, but about ${p0} psig is still in the system.`;
  return 'Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop, and the nitrogen was let down to 0 psig.'}
