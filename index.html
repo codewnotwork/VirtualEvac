@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evacuation Bench Game v42</title>
+<title>Evacuation Bench Game v43</title>
 <meta name="claude:search" content="An HVAC/R training game: a virtual evacuation bench with a refrigeration trainer, vacuum pump, micron gauge, core tools and a nitrogen cylinder. Students hook up, pull a vacuum, break with nitrogen and run a decay test, then get a graded debrief. Drawn in a flat illustrated style with a shop-yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-<h1>Evacuation Bench<small>v42</small></h1>
+<h1>Evacuation Bench<small>v43</small></h1>
 <span id="sum"></span>
 <button id="lvb">Levels</button><button id="lbb">Board</button><button id="hlp" class="g">How to play</button><button id="sgb" class="g">Study guide</button>
 <button id="setb">Job setup</button>
@@ -214,6 +214,7 @@
    <li>Every part of the bench (each side of the trainer, each access fitting, each core tool body, each hose, the pump inlet, the evacuation manifold and the nitrogen regulator outlet) holds its own gas. Each open path lets gas flow from high to low pressure. Flow gets easier at higher pressure, so the pull is fast at first and slow near the bottom. Each hose is split into 3 sections. Volumes are estimates: about 200 cubic inches for the trainer, 3.6 per 3/8" hose. The vacuum hoses are modeled as 3/8" inside diameter (Appion MegaFlow) and drawn at about 1/2" outside diameter.</li>
    <li>Time: Auto speed (on by default) runs the job 20 times faster while the student is only waiting (pump pulling, nitrogen sitting, hold running) and drops to real time at each decision point: about 3,000 microns with the ballast open, a stall, below 300, the hold passing or failing, the nitrogen at 5 minutes. In Checkoff it runs at 10x and never slows or speaks. Turning Auto speed off brings back Speed 1x/5x. Skip 5, 10 and 15 minutes stay in the tray. Every option runs the model second by second, so stalls, oil, leaks and the hold are tracked the same way.</li>
    <li>Help levels (Job setup): Guided shows a Next step card and highlights the part to tap, and pauses on a serious mistake with Undo or Keep going. Practice has a checklist and a Show the next step button (counted as a hint). Checkoff has no help, no checklist and no undo. The score report shows the help level, hints and undos.</li>
+   <li>v43 (Level 1 bench tour): the two hose items look for the Hoses button. They pointed at hose buttons that v37 replaced, so Level 1 could not be finished and Level 2 stayed locked. On an upright phone the Time button opens during the tour, so Auto speed can be reached.</li>
    <li>v42 (pull and break fixes from the v41 debug pass): a stall is judged again once the thing that held it up is fixed (gas ballast closed, second side opened, tool problem fixed), and a stall with the ballast open or a side shut calls for checking the rig, not nitrogen. Valving off early and opening back up no longer counts the rise as a stall. If nitrogen goes in while the pump is still open to the system, the next pull is judged on its own stall. Turning the pump off while it is open to the system is graded even if the pump is started again. A job picked up again in the middle of an oil change restarts the oil change steps.</li>
    <li>v41 (wet pump oil and repeat breaks): each pull after a nitrogen break is judged on its own stall again. Since v37 the pump keeps running during a break, and the game kept reusing the first pull's stall, so the coach called for breaks without end. When the pump oil turns cloudy on a wet job, the coach has the student change it while the nitrogen sits, before the next pull. When milky oil is what holds a pull up, the right call is to check the pump and oil, and the coach walks through the oil change (the JB pump gets isolated and turned off first).</li>
    <li>v40: setups A and B and the Schrader ports use the shared trainer art, and menus on an upright phone stay on the bench.</li>
