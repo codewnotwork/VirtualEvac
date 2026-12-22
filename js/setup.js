@@ -1,4 +1,4 @@
-const VER='v41';
+const VER='v42';
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
@@ -49,6 +49,8 @@ function jobLoad(){try{const o=JSON.parse(localStorage.getItem(JOBKEY)||'null',(
 let RES0=null;
 function jobWhat(g){return g.level?`Level ${g.level}, ${LEVELS[g.level-1].t}`:g.day?'Job of the day':g.sa?SATXT[g.sa]:g.jt==='fault'?'Find the fault':g.jt==='hook'?'Hook-up drill':'Full job'}
 function jobResume(){const o=RES0;if(!o)return;RES0=null;closeMenu();G=o.g;const f=G.f;f.calls.forEach(c=>{if(c.hold)c.hold=f.holds.find(h=>h.t0===c.hold.t0)||c.hold});
+ // v42: animation clocks belong to the page that saved them, so an oil change or a core pull starts its steps over here
+ {const now=performance.now();if(G.oilAnim)Object.assign(G.oilAnim,{t0:now,step:-1});['H','L'].forEach(s=>{const a=G.port[s].anim;if(a)a.t0=now})}
  SNAP=[];dirty();CTLH='';SHSIG='';G.slowUntil=0;G.paused=false;G.menu=null;G.purge=null;{const N=G.N;G.N=null;setVh(G.vh);G.N=N}$('levels').hidden=true;$('res').hidden=true;
  log(`Picked up where you left off: ${jobWhat(G)}, job time ${clock(G.t)}.`,'g');render();warnsUI();scrollTo({top:0,behavior:'smooth'});jobSave(true)}
 let SNAP=[],G,last=performance.now(),speed=1,sound=true,auto=true;
