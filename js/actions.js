@@ -78,7 +78,9 @@ const OILSTEPS={vp:[[0,2.5,'Set an empty container under the drain valve.'],[2.5
 const oilT=()=>G.oilAnim?(performance.now()-G.oilAnim.t0)/1000:0;
 function oilCaption(){const a=G.oilAnim;if(!a)return null;const t=oilT(),st=OILSTEPS[a.pump];for(let i=0;i<st.length;i++)if(t<st[i][1])return{i,txt:st[i][2]};return null}
 function oilAnimStep(){const a=G.oilAnim;if(!a)return;const c=oilCaption();if(!c){finishOil(a.old);return}if(c.i!==a.step){a.step=c.i;log(`Oil change ${c.i+1}/${OILSTEPS[a.pump].length}: ${c.txt}`)}}
-function finishOil(was){G.pm.oil=0;G.oilAnim=null;log(was>.25?'Oil changed. The old oil was milky. Fresh oil is in, between MIN and MAX.':'Oil changed. The old oil already looked clean, but fresh oil pulls deepest.','g');render()}
+// v41: fresh oil after an oil stall gives the same pull a clean start, so the stall is judged again
+function oilRestart(){const f=G.f,n=f.pulls.length,pl=f.pulls[n-1],br=f.breaks[f.breaks.length-1];if(!oilStall(pl)||(br&&br.t0>pl.t0))return;pl.stall=null;pl.samples=[];pl.dur=0;f.oilT=G.t;if(G.asked)delete G.asked['q'+n];if(G.evs)delete G.evs['st'+n]}
+function finishOil(was){oilRestart();G.pm.oil=0;G.oilAnim=null;log(was>.3?'Oil changed. The old oil was milky. Fresh oil is in, between MIN and MAX.':was>.1?'Oil changed. The old oil was cloudy with moisture. Fresh oil is in, between MIN and MAX.':'Oil changed. The old oil already looked clean, but fresh oil pulls deepest.','g');render()}
 // oil level (0 empty, 1 normal) and colour during the change
 function oilView(){const a=G.oilAnim,m=G.pm;if(!a)return{L:1,c:oilCol(m.oil),jug:0,stream:null,cap:0,bottle:null,valve:0};const t=oilT(),vp=a.pump==='vp',S=OILSTEPS[a.pump];
  const ph=i=>Math.max(0,Math.min(1,(t-S[i][0])/(S[i][1]-S[i][0])));const old=oilCol(a.old),fresh=oilCol(0);
