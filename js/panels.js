@@ -167,6 +167,7 @@ function nextStep(){if(G.jt==='tour'){const it=TOUR[G.tour.i]||TOUR[0];return{t:
   if(!swept&&br.held<300)return T(`Let the nitrogen sit at 10 to 15 psig for 5 minutes. ${Math.floor(br.held/60)}:${String(Math.floor(br.held%60)).padStart(2,'0')} so far.`,null,'The dry nitrogen picks up moisture.');
   if(!swept&&ps>SWEPT&&!conn){
    if(gaugeAtSys())return T('Take the micron gauge off (tap it) before the sweep.','[data-a="gauge"]','The system is above 0 psig, so no air gets in.');
+   if(fH&&g.pump==='jb'&&g.pm.on&&g.pm.v1)return T('Close the evacuation manifold valve.','[data-a="mv"]','So the pump doesn\'t pull room air while that hose is off.');
    if(fH)return T(`Take the vacuum hose off the ${fT} core tool. The nitrogen will sweep out there.`,`[data-a="menu"][data-x="sys${far}"],#menu [data-mi="unhose:${fH}"]`);
    if(g.n2.set>5)return T('Turn the regulator down to 5 psig for the sweep.','[data-a="reg"][data-x="-1"]');
    if(!N.bv&&nE&&N.b==='reg')return T('Open the refrigerant hose ball valve.','[data-a="bv"][data-x="N"]');
@@ -176,6 +177,7 @@ function nextStep(){if(G.jt==='tour'){const it=TOUR[G.tour.i]||TOUR[0];return{t:
   for(const s of['H','L'])if(!toPump(s)){const P0=g.pending;if(P0&&P0.placed)return T('Tap the open pump port for the other end.',pp.filter(x=>x!=='p14'&&!hoseAt(x)).map(x=>`[data-a="port"][data-x="${x}"]`).join(','));
    const k=['V1','V2'].find(k=>!g.hoses[k].a&&!g.hoses[k].b);if(k)return T(`Put ${HOSES[k].n.toLowerCase()} back on the ${side(s)} core tool.`,`[data-a="menu"][data-x="sys${s}"],#menu [data-mi="hose:${k}"]`)}
   if(!g.gauge){const s=[far,nS].find(s=>!hoseAt('side'+s));return T(`Put the micron gauge back on the ${side(s)} core tool side port.`,`[data-a="menu"][data-x="side${s}"],#menu [data-mi="gauge:side${s}"]`)}
+  if(g.pump==='jb'&&!g.pm.v1)return T('Open the evacuation manifold valve.','[data-a="mv"]');
   if(!g.pm.on)return T('Start the pump. Keep the core tool ball valves closed until it is running.','[data-a="power"]','Let the nitrogen go out through a running pump.');
   for(const s of['H','L'])if(!g.port[s].tv&&hoseAt('sys'+s))return T(`Ease open the ${side(s)} core tool ball valve and pull again.`,`[data-a="tv"][data-x="${s}"]`,'It opens over a few seconds, so the pump takes the nitrogen gradually.');
   return T('Pump running. Watch the graph.',null)}
