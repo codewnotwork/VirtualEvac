@@ -49,7 +49,7 @@ function coreTool(s){const P0=G.port[s];if(!P0.tool)return'';const x=ap(s),y=por
  g+=`<rect x="${x+20}" y="${up?y-22:y+9}" width="8" height="13" fill="url(#brass)" stroke="#6b5a2e"/>`+(capOn?`<rect x="${x+18}" y="${up?y-29:y+20}" width="12" height="9" rx="2" fill="url(#alum)" stroke="#59616a"/>`:'');
  // ball valve body and lever (in line with the tool = open)
  g+=`<rect x="${x+35}" y="${y-11}" width="22" height="22" rx="4" fill="url(#anod)" stroke="#000"/><circle cx="${x+46}" cy="${y}" r="4.5" fill="#59616a" stroke="#000"/>`;
- g+=hit('tv',s,`<rect x="${x+30}" y="${y-28}" width="32" height="56" fill="transparent" class="hl" stroke="none"/><g transform="rotate(${tv?0:90} ${x+46} ${y})"><rect x="${x+38}" y="${y-4}" width="34" height="8" rx="3.5" fill="url(#alum)" stroke="#4d5458" stroke-width="1.2"/><rect x="${x+60}" y="${y-5}" width="13" height="10" rx="4" fill="#15191c"/></g><circle cx="${x+46}" cy="${y}" r="3" fill="#c4cace" stroke="#333"/>`,`${SETUP[G.ps][s]} core tool ball valve ${tv?'open':'closed'}`);
+ g+=hit('tv',s,`<rect x="${x+30}" y="${y-28}" width="32" height="56" fill="transparent" class="hl" stroke="none"/><g transform="rotate(${tv?90-90*easeOpen(P0):90} ${x+46} ${y})"><rect x="${x+38}" y="${y-4}" width="34" height="8" rx="3.5" fill="url(#alum)" stroke="#4d5458" stroke-width="1.2"/><rect x="${x+60}" y="${y-5}" width="13" height="10" rx="4" fill="#15191c"/></g><circle cx="${x+46}" cy="${y}" r="3" fill="#c4cace" stroke="#333"/>`,`${SETUP[G.ps][s]} core tool ball valve ${tv?'open':'closed'}`);
  // upper body and male flare outlet
  g+=`<rect x="${x+57}" y="${y-9}" width="10" height="18" rx="2" fill="url(#brass)" stroke="#6b5a2e"/>`+[60,63].map(i=>`<line x1="${x+i}" y1="${y-8}" x2="${x+i}" y2="${y+8}" stroke="#8a6a22" stroke-width=".8"/>`).join('')+`<rect x="${x+67}" y="${y-5}" width="6" height="10" fill="url(#brass)" stroke="#6b5a2e"/>`;
  if(showNum()&&!sv())g+=T(x+24,y+(up?24:-14),P0.core?'core IN':'core out',10,700,'middle',P0.core?'var(--bad)':'var(--ok)');
@@ -255,7 +255,7 @@ function draw(){
  ids.forEach(id=>{const [x,y]=pt(id),busy=hoseAt(id)||G.gauge===id;const s2=/^(sys|side)/.test(id)?id.slice(-1):null;
   const tgt=(a,xx,lab)=>hit(a,xx,(G.pump==='vp'&&/^p(A|B|14)$/.test(id)?`<rect x="${x-11}" y="${y-26}" width="22" height="50" fill="transparent"/>`:`<circle cx="${x}" cy="${y}" r="24" fill="transparent"/>`)+`<circle cx="${x}" cy="${y}" r="16" fill="var(--blue)" opacity=".35" class="pulse"/><circle cx="${x}" cy="${y}" r="7" fill="var(--blue)"/>`,lab);
   if(id.startsWith('side')&&!G.port[s2].tool)return;
-  if(id.startsWith('side')&&G.port[s2].sideOpen&&!busy&&!Pn&&TL!=='gauge'){g+=hit('cap',s2,`<circle cx="${x}" cy="${y}" r="16" fill="var(--bad)" opacity=".3" class="pulse"/><circle cx="${x}" cy="${y}" r="6" fill="var(--bad)"/>`,`Open side port: tap to cap it`);return}
+  if(id.startsWith('side')&&G.port[s2].sideOpen&&!busy&&!Pn&&TL!=='gauge'){g+=hit('menu',id,`<circle cx="${x}" cy="${y}" r="16" fill="var(--bad)" opacity=".3" class="pulse"/><circle cx="${x}" cy="${y}" r="6" fill="var(--bad)"/>`,`Open side port: tap to cap it or put the gauge on`);return}
   if(Pn&&!busy&&id!=='p14')g+=tgt('port',id,pnm(id));
   else if(TL==='coretool'&&id.startsWith('sys')&&!busy)g+=tgt('tp','coretool:'+s2,`Core tool on or off: ${pnm(id)}`);
   else if(TL==='core'&&id.startsWith('sys')&&G.port[s2].tool&&!G.port[s2].anim)g+=tgt('tp','core:'+s2,`Pull core: ${pnm(id)}`);
@@ -282,15 +282,18 @@ const FX={};
 function fxPoint(loc){if(loc.port){const [x,y]=pt(loc.port);const d=DIR[loc.port]||[0,-1];return{x,y,ang:Math.atan2(d[1],d[0])*180/Math.PI}}
  if(loc.pumpback){const [dx,dy]=off('pump');return{x:556+dx,y:432+dy,ang:-90}}
  const h=G.hoses[loc.hose],p=h&&h[loc.end];if(p){const [x,y]=pt(p);return{x,y,ang:-90}}const d=G.dang&&G.dang[loc.hose];return d?{x:d[0],y:d[1],ang:90}:null}
+// exhaust vapor: more puffs, and bigger ones, as the load L goes from 0 to 1. The puffs stay in place, so it swells and thins smoothly.
+const VAPN=20;
+function vapSet(g,L){const k=Math.round(L*50);if(g._k===k)return;g._k=k;[...g.children].forEach((c,i)=>{c.style.opacity=Math.max(0,Math.min(1,L*VAPN-i)).toFixed(2);c.style.transform=`scale(${(.45+.75*L).toFixed(2)})`})}
 function fx(){
  const want=[];const pbOpen=G.N&&reach('PI').has('SL');Object.entries(G.leaks||{}).forEach(([k,L])=>{const p=fxPoint(L.loc);if(!p)return;if(L.loc.pumpback){if(pbOpen&&L.inn>40)want.push({k,...p,kind:'faint'});return}if(L.out>2000)want.push({k,...p,kind:'out',label:'nitrogen venting'});else if(L.inn>(L.loc.faint||L.loc.seep?40:200))want.push({k,...p,kind:L.loc.faint||L.loc.seep?'faint':'in'})});
- // v15.44: a pump working against air or with its gas ballast open blows vapor out of its exhaust; it thins out as the vacuum gets deeper
- if(G.pm.on&&G.N){const pi=G.stat.pumpIn||0,lv=pi>2e5?3:pi>4e4?2:pi>8e3||G.pm.ballast?1:0;if(lv){const [dx,dy]=off('pump'),q=G.pump==='vp'?[459,434]:[607,464];want.push({k:'vap',x:q[0]+dx,y:q[1]+dy,ang:-90,kind:'vap',lv})}}
+ // v15.45: exhaust vapor follows the pump's note: heavy while it pulls air, nitrogen or a lot of moisture, thinning to nothing as the gas load drops
+ {const L=G.pm.on&&G.N&&!G.done?pumpLoad():0;if(L>0){const [dx,dy]=off('pump'),q=G.pump==='vp'?[459,434]:[607,464];want.push({k:'vap',x:q[0]+dx,y:q[1]+dy,ang:-90,kind:'vap',L})}}
  if(G.purge){const h=G.hoses.N,e=h.a==='reg'?'b':'a',p=fxPoint({hose:'N',end:e});if(p){const pp=h[e]?DIR[h[e]]:[0,1];want.push({k:'purge',x:p.x,y:p.y,ang:Math.atan2(pp[1],pp[0])*180/Math.PI+(h[e]?90:0),kind:'out',label:'purging the hose'})}}
  const keys=new Set(want.map(w=>w.k));
  Object.keys(FX).forEach(k=>{if(!keys.has(k)){FX[k].remove();delete FX[k]}});
- want.forEach(w=>{const id=w.kind+(w.lv||'')+Math.round(w.x)+Math.round(w.y)+(w.label||'');if(FX[w.k]&&FX[w.k].dataset.id===id)return;if(FX[w.k])FX[w.k].remove();
-  const NS='http://www.w3.org/2000/svg',gg=document.createElementNS(NS,'g');gg.dataset.id=id;let h='';if(w.kind==='vap'){for(let i=0;i<w.lv*5;i++)h+=`<circle class="vp" cx="${(w.x+rnd(-5,5)).toFixed(1)}" cy="${w.y}" r="${rnd(5,8).toFixed(1)}" style="--dx:${rnd(-30,14).toFixed(1)}px;--dy:${rnd(-85,-45).toFixed(1)}px;animation-delay:${(-i*2.4/(w.lv*5)).toFixed(2)}s"/>`;gg.innerHTML=h;$('fx').appendChild(gg);FX[w.k]=gg;return}
+ want.forEach(w=>{const id=w.kind+Math.round(w.x)+Math.round(w.y)+(w.label||'');if(FX[w.k]&&FX[w.k].dataset.id===id){if(w.kind==='vap')vapSet(FX[w.k],w.L);return}if(FX[w.k])FX[w.k].remove();
+  const NS='http://www.w3.org/2000/svg',gg=document.createElementNS(NS,'g');gg.dataset.id=id;let h='';if(w.kind==='vap'){for(let i=0;i<VAPN;i++)h+=`<g style="transform-origin:${w.x}px ${w.y}px"><circle class="vp" cx="${(w.x+rnd(-5,5)).toFixed(1)}" cy="${w.y}" r="${rnd(5,8).toFixed(1)}" style="--dx:${rnd(-32,16).toFixed(1)}px;--dy:${rnd(-95,-55).toFixed(1)}px;animation-delay:${(-(i*7%VAPN)*2.4/VAPN).toFixed(2)}s"/></g>`;gg.innerHTML=h;$('fx').appendChild(gg);FX[w.k]=gg;vapSet(gg,w.L);return}
   const nn=w.kind==='faint'?5:w.kind==='out'?20:14,ar=w.ang*Math.PI/180;
   for(let i=0;i<nn;i++){const a=(w.ang+rnd(-38,38))*Math.PI/180,d=w.kind==='out'?rnd(55,125):rnd(w.kind==='faint'?18:40,w.kind==='faint'?34:90),dx=Math.cos(a)*d,dy=Math.sin(a)*d,del=rnd(0,.75).toFixed(2);
    h+=w.kind==='out'?`<circle class="po" cx="${w.x}" cy="${w.y}" r="${rnd(4,9).toFixed(1)}" fill="#bfe3f5" fill-opacity=".6" stroke="#3f8fb5" stroke-width="1.3" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;animation-delay:${del}s"/>`
@@ -344,9 +347,10 @@ function soundState(){const L=Object.values(G&&G.leaks||{}),st=G.stat||{},dt=Mat
  let out=L.reduce((s,l)=>s+(l.loc.pumpback?0:l.out),0),inn=L.reduce((s,l)=>s+(l.loc.pumpback?0:l.inn),0)+pfIn;esc=Math.max(out,pfOut);
  if(G.purge){escP=Math.max(escP,G.n2.set);esc=Math.max(esc,3000)}
  const fillRate=Math.max(0,(st.n2||0)/dt-out);return{escP,esc,inn,fillRate}}
+// how hard the pump is working on gas, 0 (deep vacuum) to 1 (pulling atmosphere). The pump's note and its exhaust vapor both follow it.
+const pumpLoad=()=>Math.max(0,Math.min(1,(Math.log10(Math.max(1,P('PI')))-Math.log10(1500))/(Math.log10(20000)-Math.log10(1500))));
 function sounds(){if(!AC||!SN.pump)return;const on=sound&&G&&!G.done,pon=on&&G.pm.on,t=AC.currentTime;
- const pi=Math.max(1,P('PI')),L=.85*Math.max(0,Math.min(1,(Math.log10(pi)-Math.log10(1500))/(Math.log10(20000)-Math.log10(1500))));
- SN.pump.set(pon,L,G&&G.pm.ballast?1:0);
+ SN.pump.set(pon,G&&G.N?.85*pumpLoad():0,G&&G.pm.ballast?1:0);
  const s=on?soundState():{escP:0,esc:0,inn:0,fillRate:0};
  SN.leak.set(s.escP,s.esc>0?Math.min(1,s.esc/3000):0);
  SN.fill.set(G&&G.n2?G.n2.set:0,s.fillRate>0?Math.min(1,Math.log10(1+s.fillRate/2000)/2):0);

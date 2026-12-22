@@ -17,7 +17,8 @@ function act0(a,x){
  case 'shaftin':{const p=G.port[x];if(!p.tool||p.anim||shOf(x)!=='park')break;
   if(hoseAt('sys'+x)){log('The hose is on the core tool where the shaft goes. Take the hose off first.','w');break}
   p.shCore=shCoreOf(x);p.sh='park';G.tool=null;if(FAST()){if(p.shCore){p.core=true;p.shCore=false}p.sh='tool';p.tv=false}else{p.anim={kind:'in',t0:performance.now()};log(p.shCore?'Putting the core back: shaft on, valve open, thread the core in, pull back, valve closed.':'Shaft going back on the core tool.')}break}
- case 'tv':{const p=G.port[x];if(!p.tool)break;if(G.tool==='core'){act('core',x);return}if(G.tool==='shaft:'+x){act('shaftin',x);return}if(G.tool==='gauge'){act('gauge','side'+x);return}if(p.anim)break;p.tv=!p.tv;log(`${SETUP[G.ps][x]} core tool ball valve ${p.tv?'opened':'closed'}.`);break}
+ case 'tv':{const p=G.port[x];if(!p.tool)break;if(G.tool==='core'){act('core',x);return}if(G.tool==='shaft:'+x){act('shaftin',x);return}if(G.tool==='gauge'){act('gauge','side'+x);return}if(p.anim)break;p.tv=!p.tv;
+  p.tvT=p.tv&&m.on&&P('F_'+x)>ATMU*1.03&&reach('U_'+x).has('PI')?G.t:null;log(`${SETUP[G.ps][x]} core tool ball valve ${p.tvT!=null?'opening slowly. Listen to the pump load up':p.tv?'opened':'closed'}.`);break}
  case 'svin':case 'svout':{const p=G.port[x],w=p.t;p.t=Math.max(0,Math.min(6,p.t+(a==='svin'?1:-1)));if(p.t===w){log(p.t===0?'Already backseated. The stem won\'t turn out farther.':'Already frontseated. The stem won\'t turn in farther.','w');break}
   log(`${SETUP[G.ps][x]}: ${svTxt(p.t)}.${p.t===6?' Frontseated closes off part of the system.':p.t===0?' The gauge port is closed off from the system.':''}`,p.t===6?'w':'');break}
  case 'bv':{const h=G.hoses[x];if(!hasBv(x)||(!h.a&&!h.b))break;h.bv=!h.bv;log(`${HOSES[x].n} ball valve ${h.bv?'opened':'closed'}.`);break}
