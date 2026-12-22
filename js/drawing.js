@@ -283,12 +283,13 @@ function fxPoint(loc){if(loc.port){const [x,y]=pt(loc.port);const d=DIR[loc.port
  if(loc.pumpback){const [dx,dy]=off('pump');return{x:556+dx,y:432+dy,ang:-90}}
  const h=G.hoses[loc.hose],p=h&&h[loc.end];if(p){const [x,y]=pt(p);return{x,y,ang:-90}}const d=G.dang&&G.dang[loc.hose];return d?{x:d[0],y:d[1],ang:90}:null}
 // exhaust vapor: more puffs, and bigger ones, as the load L goes from 0 to 1. The puffs stay in place, so it swells and thins smoothly.
-const VAPN=20;
+const VAPN=20,BALVAP=.25;
 function vapSet(g,L){const k=Math.round(L*50);if(g._k===k)return;g._k=k;[...g.children].forEach((c,i)=>{c.style.opacity=Math.max(0,Math.min(1,L*VAPN-i)).toFixed(2);c.style.transform=`scale(${(.45+.75*L).toFixed(2)})`})}
 function fx(){
  const want=[];const pbOpen=G.N&&reach('PI').has('SL');Object.entries(G.leaks||{}).forEach(([k,L])=>{const p=fxPoint(L.loc);if(!p)return;if(L.loc.pumpback){if(pbOpen&&L.inn>40)want.push({k,...p,kind:'faint'});return}if(L.out>2000)want.push({k,...p,kind:'out',label:'nitrogen venting'});else if(L.inn>(L.loc.faint||L.loc.seep?40:200))want.push({k,...p,kind:L.loc.faint||L.loc.seep?'faint':'in'})});
  // v15.45: exhaust vapor follows the pump's note: heavy while it pulls air, nitrogen or a lot of moisture, thinning to nothing as the gas load drops
- {const L=G.pm.on&&G.N&&!G.done?pumpLoad():0;if(L>0){const [dx,dy]=off('pump'),q=G.pump==='vp'?[459,434]:[607,464];want.push({k:'vap',x:q[0]+dx,y:q[1]+dy,ang:-90,kind:'vap',L})}}
+ // v15.46: an open gas ballast keeps feeding the pump air, so a light vapor stays until it is closed
+ {const L=G.pm.on&&G.N&&!G.done?Math.max(pumpLoad(),G.pm.ballast?BALVAP:0):0;if(L>0){const [dx,dy]=off('pump'),q=G.pump==='vp'?[459,434]:[607,464];want.push({k:'vap',x:q[0]+dx,y:q[1]+dy,ang:-90,kind:'vap',L})}}
  if(G.purge){const h=G.hoses.N,e=h.a==='reg'?'b':'a',p=fxPoint({hose:'N',end:e});if(p){const pp=h[e]?DIR[h[e]]:[0,1];want.push({k:'purge',x:p.x,y:p.y,ang:Math.atan2(pp[1],pp[0])*180/Math.PI+(h[e]?90:0),kind:'out',label:'purging the hose'})}}
  const keys=new Set(want.map(w=>w.k));
  Object.keys(FX).forEach(k=>{if(!keys.has(k)){FX[k].remove();delete FX[k]}});
