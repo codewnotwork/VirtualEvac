@@ -122,7 +122,8 @@ a{color:var(--blue)}
 #fx .po{animation:po .75s ease-out infinite;opacity:0}#fx .wisp{fill:none;stroke:var(--vap);stroke-linecap:round;stroke-dasharray:26 20;opacity:.75;animation:wisp 1.1s linear infinite}@keyframes wisp{to{stroke-dashoffset:-46}}@media(prefers-reduced-motion:reduce){#fx .wisp{animation:none}}#fx .pi{animation:pi .6s ease-in infinite;opacity:0}
 @keyframes po{0%{transform:translate(0,0) scale(.4);opacity:.95}100%{transform:translate(var(--dx),var(--dy)) scale(1.7);opacity:0}}
 @keyframes pi{0%{transform:translate(var(--dx),var(--dy));opacity:0}35%{opacity:.95}100%{transform:translate(0,0);opacity:0}}
-@media(prefers-reduced-motion:reduce){#fx .po,#fx .pi{animation:none;opacity:.6}}
+#fx .vp{fill:var(--vap);opacity:0;animation:vp 2.4s ease-out infinite}@keyframes vp{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.85}100%{transform:translate(var(--dx),var(--dy)) scale(2.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){#fx .po,#fx .pi{animation:none;opacity:.6}#fx .vp{animation:none;opacity:.25;transform:translate(calc(var(--dx)*.5),calc(var(--dy)*.5)) scale(1.4)}}
 @media(prefers-reduced-motion:no-preference){.flow{animation:fl .8s linear infinite}@keyframes fl{to{stroke-dashoffset:-20}}.pulse{animation:pu 2.6s ease-in-out infinite;animation-delay:var(--ph,0s)}@keyframes pu{50%{opacity:.25}}}
 
 #col{position:relative}
