@@ -52,7 +52,7 @@ function step(dt,sysSet){
  // pump
  const m=G.pm;
  if(!m.on){const pi=N.PI,ex=ATMU*pi.V;if(pi.n>ex){const d=(pi.n-ex)*(1-Math.exp(-8*dt));st.out+=d;pi.n-=d}}
- if(m.on){const Sp=G.pump==='vp'?230:172.8,base=G.pump==='vp'?15:25,pu=m.ballast?850:base+900*Math.pow(m.oil,1.2),pi=N.PI,tg=pu*pi.V;
+ if(m.on){const Sp=G.pump==='vp'?230:172.8,pu=m.ballast?850:pumpFloor(m.oil),pi=N.PI,tg=pu*pi.V;
   st.pumpIn=P('PI');if(pi.n>tg)pi.n=tg+(pi.n-tg)*Math.exp(-Sp*dt/pi.V)}
  // moisture in the low side
  // water spread thin (on surfaces, in the oil) has a lower vapor pressure than a pool of free water, so the stall drops as the water comes out (v28)
@@ -68,6 +68,11 @@ function step(dt,sysSet){
   if(st.n2near){const k=K.nk*Math.log(tgt/(tgt-ATMU))/G.n2T;[[st.n2near,K.nl*k],[st.n2far,k]].forEach(([id,kk])=>{const nd=N[id],p=P(id);if(p<tgt){const add=(tgt-p)*nd.V*(1-Math.exp(-kk*dt));nd.n+=add;st.n2+=add}})}}}
 function note(loc,kind,rate){const key=loc.port?'p:'+loc.port:'h:'+loc.hose+loc.end+(loc.faint?'f':'')+(loc.pumpback?'pb':'');const L=G.leaks[key]||(G.leaks[key]={loc,out:0,inn:0});
  if(kind==='out')L.out=Math.max(L.out,rate);else L.inn=Math.max(L.inn,rate)}
+
+// the deepest the pump can pull with its oil in this shape (gas ballast closed), microns
+function pumpFloor(oil){return(G.pump==='vp'?15:25)+900*Math.pow(oil,1.2)}
+// v41: milky oil, not the system, is what held this pull up
+function oilStall(p){return!!(p&&p.stall&&p.stallOil>.3&&pumpFloor(p.stallOil)>=.5*p.stall)}
 
 /* ================= skipping time ================= */
 // The job runs in real time. The tray has permanent buttons to skip 5, 10 or 15 minutes, and a button that runs the job at 5 times real speed.
@@ -100,11 +105,12 @@ function watch(dt,sysSet){
      if(f.pulls.length===1){f.ballastFirst=G.pm.ballast;f.coresOutAtPull=sv()?['H','L'].every(s=>G.port[s].t>0&&G.port[s].t<6):['H','L'].every(s=>!G.port[s].core);f.bothSides=['SH','SL'].every(x=>reach(x).has('PI'))&&['H','L'].every(s=>hoseAt('sys'+s)&&pumpPorts().includes(other(hoseAt('sys'+s),'sys'+s)))}}
    else pl.closed=false}
   pl.dur=(pl.dur||0)+dt;pl.min=Math.min(pl.min,pS);pl.ts=(pl.ts||0)+dt;if(pl.ts>=10){pl.ts=0;pl.samples.push(pS);if(pl.samples.length>13)pl.samples.shift()}
-  if(!pl.stall&&pl.dur>=180&&pl.samples.length>=13&&pS>TARGET&&pS<25000){const old=pl.samples[0];if(pS>.75*old)pl.stall=Math.round(gaugeAtSys()?G.gDisp:pS)}
+  if(!pl.stall&&pl.dur>=180&&pl.samples.length>=13&&pS>TARGET&&pS<25000){const old=pl.samples[0];if(pS>.75*old){pl.stall=Math.round(gaugeAtSys()?G.gDisp:pS);pl.stallOil=G.pm.ballast?0:G.pm.oil}}
   if(f.ballastCloseAt===null&&!G.pm.ballast&&f.ballastWasOpen)f.ballastCloseAt=pS;if(G.pm.ballast)f.ballastWasOpen=true;
   if(G.pm.oil>.3&&pS<1500)f.oilDirtyPull=true}
  if(G.pm.on){if(gaugeAtSys())f.gSysT=(f.gSysT||0)+dt;else if(G.gauge==='p14')f.gPumpT=(f.gPumpT||0)+dt}
- else if(pl)pl.closed=true;
+ // v41: a pull ends when the system is shut off from the pump, whether or not the pump keeps running (it does since v37)
+ if(!conn&&pl)pl.closed=true;
  // nitrogen breaks: the system goes above 25,000 microns with nitrogen
  const n2in=sysSet.has('RG')&&G.n2.cyl;let br=f.breaks[f.breaks.length-1];
  if(pS>25000&&f.minSys<25000&&n2in&&(!br||br.done)){const prev=f.pulls[f.pulls.length-1];br={t0:G.t,peak:0,held:0,stall:prev?prev.stall:null,pullDur:prev?prev.dur:0,pumpOn:conn};f.breaks.push(br);mark('N2 in','n');if(conn&&!f.msg.n2pump){f.msg.n2pump=true;log('Nitrogen is going straight into the running pump. Close the core tool ball valves first, so the nitrogen goes into the system only.','w')}}
