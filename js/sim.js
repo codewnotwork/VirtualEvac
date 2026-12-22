@@ -74,6 +74,13 @@ function pumpFloor(oil){return(G.pump==='vp'?15:25)+900*Math.pow(oil,1.2)}
 // v41: milky oil, not the system, is what held this pull up
 function oilStall(p){return!!(p&&p.stall&&p.stallOil>.3&&pumpFloor(p.stallOil)>=.5*p.stall)}
 
+// v42: what on the student's side can hold a pull up: gas ballast closed, each side open to its hose, tool problem fixed
+function rigOK(){const open=s=>{const p=G.port[s];return!!hoseAt('sys'+s)&&(!p.tool||p.tv)&&(sv()?p.t>0&&p.t<6:!p.core)};return{ballast:!G.pm.ballast,H:open('H'),L:open('L'),tf:!G.tf||!!G.tfFixed}}
+// v42: the ballast was open or a side was shut when this pull stalled, so the stall says nothing about moisture yet
+const ballastStall=p=>!!(p&&p.stall&&p.rig&&!p.rig.ballast),sideStall=p=>!!(p&&p.stall&&p.rig&&(!p.rig.H||!p.rig.L));
+// the thing that held a pull up is fixed: judge the same pull again from here
+function pullRestart(){const f=G.f,n=f.pulls.length,pl=f.pulls[n-1];if(!pl)return;pl.stall=null;pl.samples=[];pl.dur=0;if(G.asked)delete G.asked['q'+n];if(G.evs)delete G.evs['st'+n]}
+
 /* ================= skipping time ================= */
 // The job runs in real time. The tray has permanent buttons to skip 5, 10 or 15 minutes, and a button that runs the job at 5 times real speed.
 function skip(sec){if(!G||G.done)return;if(G.paused){log('The job is paused. Tap Resume first.','w');return}G.started=true;const g0=G.gauge?G.gDisp:null;for(let i=0;i<sec;i++){tick(1,true);if(G.done)break}
@@ -103,9 +110,10 @@ function watch(dt,sysSet){
  let pl=f.pulls[f.pulls.length-1];
  if(conn){if(!pl||pl.closed){if(!pl||pl.afterBreak||f.breaks.length>(pl.nb||0)){pl={t0:G.t,last:G.t,samples:[],stall:null,min:pS,nb:f.breaks.length,ballast0:G.pm.ballast,start:pS};f.pulls.push(pl);
      if(f.pulls.length===1){f.ballastFirst=G.pm.ballast;f.coresOutAtPull=sv()?['H','L'].every(s=>G.port[s].t>0&&G.port[s].t<6):['H','L'].every(s=>!G.port[s].core);f.bothSides=['SH','SL'].every(x=>reach(x).has('PI'))&&['H','L'].every(s=>hoseAt('sys'+s)&&pumpPorts().includes(other(hoseAt('sys'+s),'sys'+s)))}}
-   else pl.closed=false}
+   else{pl.closed=false;pl.samples=[];pl.ts=0}} // v42: the rise while it was valved off is not part of the pull, so it can't look like a stall
+  if(pl.stall&&pl.rig){const now=rigOK();if(Object.keys(now).some(k=>now[k]&&!pl.rig[k]))pullRestart()}
   pl.dur=(pl.dur||0)+dt;pl.min=Math.min(pl.min,pS);pl.ts=(pl.ts||0)+dt;if(pl.ts>=10){pl.ts=0;pl.samples.push(pS);if(pl.samples.length>13)pl.samples.shift()}
-  if(!pl.stall&&pl.dur>=180&&pl.samples.length>=13&&pS>TARGET&&pS<25000){const old=pl.samples[0];if(pS>.75*old){pl.stall=Math.round(gaugeAtSys()?G.gDisp:pS);pl.stallOil=G.pm.ballast?0:G.pm.oil}}
+  if(!pl.stall&&pl.dur>=180&&pl.samples.length>=13&&pS>TARGET&&pS<25000){const old=pl.samples[0];if(pS>.75*old){pl.stall=Math.round(gaugeAtSys()?G.gDisp:pS);pl.stallOil=G.pm.ballast?0:G.pm.oil;pl.rig=rigOK()}}
   if(f.ballastCloseAt===null&&!G.pm.ballast&&f.ballastWasOpen)f.ballastCloseAt=pS;if(G.pm.ballast)f.ballastWasOpen=true;
   if(G.pm.oil>.3&&pS<1500)f.oilDirtyPull=true}
  if(G.pm.on){if(gaugeAtSys())f.gSysT=(f.gSysT||0)+dt;else if(G.gauge==='p14')f.gPumpT=(f.gPumpT||0)+dt}
@@ -115,7 +123,8 @@ function watch(dt,sysSet){
  const n2in=sysSet.has('RG')&&G.n2.cyl;let br=f.breaks[f.breaks.length-1];
  if(pS>25000&&f.minSys<25000&&n2in&&(!br||br.done)){const prev=f.pulls[f.pulls.length-1];br={t0:G.t,peak:0,held:0,stall:prev?prev.stall:null,pullDur:prev?prev.dur:0,pumpOn:conn};f.breaks.push(br);mark('N2 in','n');if(conn&&!f.msg.n2pump){f.msg.n2pump=true;log('Nitrogen is going straight into the running pump. Close the core tool ball valves first, so the nitrogen goes into the system only.','w')}}
  if(br&&!br.done){br.peak=Math.max(br.peak,psig(pS));if(psig(pS)>=.5)br.held+=dt;if(br.peak>20&&!f.overP){f.overP=true;log(`The trainer is at ${Math.round(psig(pS))} psig of nitrogen. A vacuum break only needs 10 to 15 psig.`,'w')}
-  if(pS<25000){br.done=true;if(pl&&!pl.closed){}}}
+  // v42: nitrogen let in with the pump still open to the system: the pull after it is a new pull, judged on its own stall
+  if(pS<25000){br.done=true;if(pl&&!pl.closed&&(pl.nb||0)<f.breaks.length)pl.closed=true}}
  if(br&&!br.done&&!br.atm&&Math.min(P('SL'),P('SH'))>=ATMU){br.atm=true;log('Both sides of the system are up to 0 psig now.','g')}
  if(br&&!br.done&&n2in&&Object.values(G.leaks).some(L=>L.loc.port&&/^(sys|side)/.test(L.loc.port)&&L.out>2000)){const okS=G.n2.set>=5&&G.n2.set<=10;if(okS)br.sweepT=(br.sweepT||0)+dt;if(!br.swLog&&(br.sweepT||0)>=2){br.swLog=true;log('Nitrogen is sweeping through the trainer and venting out the other core tool. Keep it flowing at 5 to 10 psig for at least 30 seconds.','g')}if(!okS&&!br.swWarn){br.swWarn=true;log(`The regulator is at ${G.n2.set} psig. A sweep flows at 5 to 10 psig. Set it in that range.`,'w')}}
  {const hn=G.hoses.N;if((hn.a||hn.b)&&!hn.purged){
