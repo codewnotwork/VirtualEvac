@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evacuation Bench Game v15.43</title>
+<title>Evacuation Bench Game v15.44</title>
 <meta name="claude:search" content="An HVAC/R training game: a virtual evacuation bench with a refrigeration trainer, vacuum pump, micron gauge, core tools and a nitrogen cylinder. Students hook up, pull a vacuum, break with nitrogen and run a decay test, then get a graded debrief. Drawn in a flat illustrated style with a shop-yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-<h1>Evacuation Bench<small>v15.43</small></h1>
+<h1>Evacuation Bench<small>v15.44</small></h1>
 <span id="sum"></span>
 <button id="lvb">Levels</button><button id="lbb">Board</button><button id="hlp" class="g">How to play</button><button id="sgb" class="g">Study guide</button>
 <button id="setb">Job setup</button>
@@ -21,7 +21,7 @@
 
 <div class="dlg" id="welcome" hidden><div role="dialog" aria-label="How to play">
 <h2>Evacuation Bench</h2>
-<p style="margin:0">Evacuate a refrigeration trainer to the lab standard: below 300 microns, valved off, holding for 5 minutes.</p>
+<p style="margin:0">Evacuate a refrigeration trainer to the lab standard: below 300 microns, valved off, holding for 10 minutes.</p>
 <p style="margin:0">Tap any part of the bench to see what you can do there. The coach shows each step until you're ready to go on your own.</p>
 <div class="row"><button id="wgo">Start Level 1</button><button class="g" id="wlv">See all levels</button></div>
 <details id="wmore"><summary>More about how to play</summary>
@@ -29,7 +29,7 @@
 <li><b>Tap any port, core tool or the pump</b> to see what you can do there. Tap valves, the pump switch, the gas ballast, the oil window, the cylinder and the regulator to use them. The tray under the bench has the same hoses and tools.</li>
 <li><b>With coach</b> (Guided) shows the next step and lights up the part to tap and dims the rest of the screen. On a phone or tablet the next step is in the bar at the bottom of the screen. <b>Undo</b> takes back your last move. Practice gives hints only when you ask; Checkoff gives no help (change it in Job setup).</li>
 <li><b>The Valves tab</b> beside the job panel lists every valve and whether it's open, and you can tap one there to work it. It's handy on a phone. It's hidden in Checkoff.</li>
-<li><b>Pick your vacuum hoses</b> before you hook up: tap <b>Pick vacuum hoses</b> in the tray. What you pick shows up on the graph.</li>
+<li><b>Pick your vacuum hoses</b> before you hook up: tap <b>Hoses</b> in the tray. What you pick shows up on the graph.</li>
 <li><b>Purging the refrigerant hose:</b> press and hold the purge button for a few seconds, then let go. <b>Start at</b> in Job setup lets you skip ahead to a decision, like a stalled first pull.</li>
 <li><b>The clock starts on your first move.</b> Auto speed runs time fast while you wait and slows down when you need to decide something. Pause any time.</li>
 <li>When you're done, tap <b>Finish and grade this job</b> for your debrief.</li>
@@ -80,16 +80,17 @@
 <h3 id="sg2">2. The lab standard</h3>
 <ul>
 <li><b>Pull below 300 microns</b>, read at the system.</li>
-<li><b>Valve off</b> the pump and hoses, and watch the micron gauge for <b>5 minutes</b>.</li>
-<li><b>Pass:</b> the reading never goes above 300 microns during those 5 minutes.</li>
+<li><b>Valve off</b> the pump and hoses, and watch the micron gauge for <b>10 minutes</b>.</li>
+<li><b>Pass:</b> the reading never goes above 300 microns during those 10 minutes. In the lab, your instructor may call it sooner, because they are watching the rise with you.</li>
+<li>500 microns is the accepted minimum on most jobs, and you will hear that number in the field. We aim for better than the minimum.</li>
 </ul>
 
 <h3 id="sg3">3. Check the pump and your tools first</h3>
 <ul>
 <li>Look at the oil before every job. It should be clear and between the MIN and MAX lines. Milky or dark oil can't pull a deep vacuum. Change it. Tap the pump's oil window or sight glass to watch an oil change.</li>
 <li>Change oil warm, right after a job, so the dirt and moisture are still mixed in and drain out with it. Fieldpiece also says to drain the VP87 after every job and store it empty.</li>
-<li>The gas ballast helps the pump get rid of moisture on a wet system. Open it for the first part of the pull. Close it when the micron gauge reads about 3,000. Go by the gauge, not the sound: with the ballast open the pump keeps its loaded sound, and it still pulls below 1,000, just much more slowly.</li>
-<li><b>Pump test.</b> Put the micron gauge right on the pump (the VP87's 1/4" port, or the 1/4" port on the JB's intake) with nothing else open to it, and run the pump. A healthy pump with clean oil should go well below 150 microns. If it can't, change the oil and test again before you hook up.</li>
+<li>The gas ballast helps the pump get rid of moisture on a wet system. Open it for the first part of the pull. Close it when the micron gauge reads about 3,000. Go by the gauge, not the sound: with the ballast open the pump keeps its loaded sound, and it won't reliably pull below about 1,000.</li>
+<li><b>Pump test.</b> Put the micron gauge right on the pump (the VP87's 1/4" port, or the 1/4" port on the JB's intake) with nothing else open to it, and run the pump. A healthy pump with clean oil should go below 50 microns. If it can't, change the oil and test again before you hook up.</li>
 <li><b>Rig test.</b> Leave the gauge on the pump. Put both vacuum hoses on the core tools with the ball valves closed, so only your hoses and core tools are on the pump. The reading should come down close to the pump test (the game allows 120 microns more). If it doesn't, the leak is in your rig: check the hose gaskets, snug the flare nuts (don't crank them), and test again.</li>
 <li><b>Gauge check.</b> If the gauge reads high and slow on a pump you just proved, the sensor may be dirty (oil gets on it). Clean it the way the gauge's manual says and check it again.</li>
 <li>Why bother: when a system won't pull down, you need to know it's the system and not your tools. Five minutes of testing saves an hour of chasing a leak that isn't there.</li>
@@ -107,7 +108,7 @@
 <h3 id="sg5">5. First pull: see how low it gets</h3>
 <ul>
 <li>Watch the micron gauge. A dry, tight system drops fast and keeps dropping.</li>
-<li>If it reaches 300 microns, valve off and start your 5-minute hold.</li>
+<li>If it gets down to 300 microns without stalling, start watching closely. Valve off when the reading is stable, not the moment it touches 300. Then start your 10-minute hold.</li>
 <li>If it <b>stalls between 700 and 1,000 microns</b>, the system is wet. Do a <b>double evacuation</b>: break the vacuum with dry nitrogen and pull again.</li>
 <li>If the next pull <b>stalls above 300 microns</b>, do it once more: a <b>triple evacuation</b>.</li>
 <li>If it stalls well above 1,000 microns, look for a problem with the rig or the system before you break the vacuum: a loose fitting, a closed valve, dirty oil, the gas ballast left open, or a leak.</li>
@@ -136,7 +137,7 @@
 <li>Put the vacuum hoses back on and pull again.</li>
 </ol>
 
-<h3 id="sg7">7. The 5-minute hold (decay test)</h3>
+<h3 id="sg7">7. The 10-minute hold (decay test)</h3>
 <ul>
 <li>Valve off at the core tools: close both core tool ball valves. The micron gauge on the side port still reads the system. The pump and hoses are out of the test. Leave the pump running while it is isolated, so it isn't sitting with vacuum on its hoses. One catch: if a core tool ball valve doesn't seal fully, the running pump keeps pulling through it and can hide a leak, so make sure both valves are fully closed.</li>
 <li>Start a timer. A small rise that levels off is normal.</li>
@@ -214,7 +215,8 @@
    <li>Every part of the bench (each side of the trainer, each access fitting, each core tool body, each hose, the pump inlet, the evacuation manifold and the nitrogen regulator outlet) holds its own gas. Each open path lets gas flow from high to low pressure. Flow gets easier at higher pressure, so the pull is fast at first and slow near the bottom. Each hose is split into 3 sections. Volumes are estimates: about 200 cubic inches for the trainer, 3.6 per 3/8" hose. The vacuum hoses are modeled as 3/8" inside diameter (Appion MegaFlow) and drawn at about 1/2" outside diameter.</li>
    <li>Time: Auto speed (on by default) runs the job 20 times faster while the student is only waiting (pump pulling, nitrogen sitting, hold running) and drops to real time at each decision point: about 3,000 microns with the ballast open, a stall, below 300, the hold passing or failing, the nitrogen at 5 minutes. In Checkoff it runs at 10x and never slows or speaks. Turning Auto speed off brings back Speed 1x/5x. Skip 5, 10 and 15 minutes stay in the tray. Every option runs the model second by second, so stalls, oil, leaks and the hold are tracked the same way.</li>
    <li>Help levels (Job setup): Guided shows a Next step card and highlights the part to tap, and pauses on a serious mistake with Undo or Keep going. Practice has a checklist and a Show the next step button (counted as a hint). Checkoff has no help, no checklist and no undo. The score report shows the help level, hints and undos.</li>
-   <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v15.43 is the 15th major version and the 43rd overall. It was called v43 before.</li>
+   <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v15.44 is the 15th major version and the 44th overall. v15.43 was called v43 before.</li>
+   <li>v15.44 (Bryan's answers to the field standards report): the hold is 10 minutes (it was 5). 500 microns is taught as the accepted minimum, and 300 as our better target. The pump test passes under 50 microns (it was 150). An uncapped core tool side port keeps leaking air in under a vacuum, with or without a core. The pump blows vapor while it is pulling air. The study guide says to valve off when the reading is stable, with 300 as the cue to watch closely. The Level 2 nitrogen question no longer marks venting as wrong.</li>
    <li>v15.43 (Level 1 bench tour): the two hose items look for the Hoses button. They pointed at hose buttons that v12.37 replaced, so Level 1 could not be finished and Level 2 stayed locked. On an upright phone the Time button opens during the tour, so Auto speed can be reached.</li>
    <li>v15.42 (pull and break fixes from the v15.41 debug pass): a stall is judged again once the thing that held it up is fixed (gas ballast closed, second side opened, tool problem fixed), and a stall with the ballast open or a side shut calls for checking the rig, not nitrogen. Valving off early and opening back up no longer counts the rise as a stall. If nitrogen goes in while the pump is still open to the system, the next pull is judged on its own stall. Turning the pump off while it is open to the system is graded even if the pump is started again. A job picked up again in the middle of an oil change restarts the oil change steps.</li>
    <li>v15.41 (wet pump oil and repeat breaks): each pull after a nitrogen break is judged on its own stall again. Since v12.37 the pump keeps running during a break, and the game kept reusing the first pull's stall, so the coach called for breaks without end. When the pump oil turns cloudy on a wet job, the coach has the student change it while the nitrogen sits, before the next pull. When milky oil is what holds a pull up, the right call is to check the pump and oil, and the coach walks through the oil change (the JB pump gets isolated and turned off first).</li>
@@ -233,17 +235,17 @@
    <li>v10.28 model: water spread thin (on surfaces, in the oil) has a lower vapor pressure than free water, so each nitrogen break and pull lowers the next stall. First stalls read about 750 on the gauge with the VP87 and about 950 with the JB; a wet trainer needs one break and a very wet one two. Stall numbers in the coach and the grading now come from the micron gauge, not from inside the system. Leak trainers have almost no moisture, so a leak climbs nearly straight in a hold. Guided asks for the call at each stall before it shows how (not graded; the debrief shows how many were right). From Level 5 on, Guided shows the step in words and lights the part only after Show me where. Levels 2 to 10 end with two recall questions (not graded). The bad hose gasket or loose flare can be on either hose.</li>
    <li>Class board (v10.26): runs live only when the game can reach the Apps Script web app on the instructor's Google Sheet (v11.35: from GitHub Pages). Levels 2 to 10 post each finished Practice or Guided run (best per student shows). Board score = accuracy, −2 per hint or Undo, −1 per minute over par (max −10), capped at 70 for a critical error and 90 for Guided. The Log tab records opens, level starts, checklist steps, leaving and returning, quits and finishes. Par times and caps are set at the top of Code.gs.</li>
    <li>Levels: 11 levels (tour, hook-up drill, dry pull, oil and ballast, test your tools, double, triple, moisture or leak, find the fault, full job, checkoff). Passing one opens the next. Stars: 1 for every Outcome item right, 2 for every item right, 3 for every item right with no Guided help, hints or undos. Progress is saved in the browser on that device only; clearing browser data resets it. Add #instructor to the end of the link to open every level and show these notes.</li>
-   <li>Tool checks (Job setup, and levels 8, 10 and 11): the pump test passes under 150 microns; the rig test passes within 120 microns of the pump reading. Tool faults: a bad hose gasket at a core tool, a loose flare nut at the pump end of a hose, a dirty gauge sensor (reads about 1.25 times plus 420 microns, and slow). Levels 10 and 11 give a tool fault 1 time in 4.</li>
+   <li>Tool checks (Job setup, and levels 8, 10 and 11): the pump test passes under 50 microns; the rig test passes within 120 microns of the pump reading. Tool faults: a bad hose gasket at a core tool, a loose flare nut at the pump end of a hose, a dirty gauge sensor (reads about 1.25 times plus 420 microns, and slow). Levels 10 and 11 give a tool fault 1 time in 4.</li>
    <li>Ports and tools: tapping a port, core tool or pump opens a menu of what fits there. The tray still works (pick up, then tap). The refrigerant hose puts its ball-valve end at the system and its plain end at the regulator on its own.</li>
    <li>Debrief: the two most important misses first, the micron graph for the whole job, then every item with its source. Try again, same trainer rebuilds the exact same system (moisture, leak, setup, pump, oil and fault).</li>
    <li>Phones and tablets: below about 1,100 pixels wide, a bar at the bottom of the screen shows the micron reading and the next step, with a Show me button that scrolls to the part to tap.</li>
    <li>Moisture model: free water sits in the low side. It boils off toward the vapor pressure of water at its own temperature. Boiling cools it, so under a deep vacuum the water gets cold, boils slowly, and the pull stalls, usually between 700 and 1,000 microns at the gauge. A nitrogen break lets the water warm back up, so the next pull removes much more of it. Oil and surfaces also give off a little vapor that levels off between about 120 and 220 microns, so a dry system shows a small rise that levels off during the hold.</li>
    <li>Job types (full job, picked at random): dry (passes on the first pull), wet (one break usually does it), very wet (usually takes two breaks), and leak (rises in a straight line during the hold). Pumping long enough will also dry a wet system. The lab rule item catches students who skip the breaks.</li>
    <li>Lab rule as graded: a nitrogen break counts as justified only after the pull it follows has stalled above 300 microns (the reading dropped less than 20% over the last 2 job minutes, after at least 3 minutes of pulling). The break has to reach 10 to 15 psig (9.5 to 16 accepted) and stay above 0.5 psig for at least 5 minutes. A pull that stalls between 700 and 1,000 microns, or a second pull that stalls above 300, followed by a hold instead of a break, is a miss on the lab rule item.</li>
-   <li>Hold: the hold starts when the micron gauge on a side port still reads the system and the pump is cut off from it. It passes after 5 job minutes at or under 300 microns. Valving off at the core tools is a best-practice item. Valving off anywhere else still counts for the hold if the gauge reads the system.</li>
-   <li>Pump: VP87 rated 8 CFM, 15 microns. The JB DV-6 is modeled at 6 CFM and 25 microns. Gas ballast open limits the pump to about 2,000 microns. Water pumped with the ballast closed gets into the oil and raises the lowest reading the pump can reach. A very wet job can need an oil change partway through. The VP87 can change oil while running. The JB has to be off. A stopped JB that is still open to the system lets air leak back through it. The VP87 has an anti suck-back design, so it doesn't.</li>
+   <li>Hold: the hold starts when the micron gauge on a side port still reads the system and the pump is cut off from it. It passes after 10 job minutes at or under 300 microns (LAB.holdMin in js/setup.js). Valving off at the core tools is a best-practice item. Valving off anywhere else still counts for the hold if the gauge reads the system.</li>
+   <li>Pump: VP87 rated 8 CFM, 15 microns. The JB DV-6 is modeled at 6 CFM and 25 microns. Gas ballast open levels the pull off near 1,000 microns. Water pumped with the ballast closed gets into the oil and raises the lowest reading the pump can reach. A very wet job can need an oil change partway through. The VP87 can change oil while running. The JB has to be off. A stopped JB that is still open to the system lets air leak back through it. The VP87 has an anti suck-back design, so it doesn't.</li>
    <li>Port setup C: the service valve gauge ports are modeled with no Schrader core. Core tools go on them as isolation valves with a side port. The stem has to be cracked off the backseat to open the gauge port to the system. This is an assumption to confirm with the instructor.</li>
-   <li>Taking the micron gauge or the refrigerant hose off a side port leaves the port open until the student taps it to cap it. If the system is in a vacuum, room air rushes in, with a hiss, and that counts against "No air let into the system".</li>
+   <li>Taking the micron gauge or the refrigerant hose off a side port leaves the port open until the student caps it or puts something back on it. The Schrader core holds pressure in, but under a vacuum the port keeps leaking room air in, and that counts against "No air let into the system".</li>
    <li>Find the fault: dirty pump oil, gas ballast left open, a core still in under the micron gauge, a loose flare at the pump end of a hose, a core tool ball valve closed, the micron gauge on the pump (VP87 only), a bad hose gasket, or a dirty gauge sensor. A wrong guess removes that choice and asks for another test. After the right answer the student picks what showed it (for example, "the rig test read high"), and that is graded.</li>
    <li>Evacuation manifold (JB only): an upright brass column on the pump intake with a hose port on each side of a tee head, and one quarter-turn valve between the pump and the tee. Closing the valve isolates the pump from both hoses.</li>
    <li>Nitrogen fill: once nitrogen is open to the system, the far side of the trainer comes up to 0 psig in 2 to 5 seconds. The time is picked at random for each job. The log says when both sides are at 0 psig.</li>

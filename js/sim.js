@@ -25,7 +25,7 @@ function edges(){
   if(sv()){if(p.t>0)e(S,'P_'+s,p.t===6?.5:30)}
   else{if(!p.core)e(S,'P_'+s,30);else if(!p.tool&&hose)e(S,'P_'+s,1.2)}
   if(p.tool){e('P_'+s,'F_'+s,30);if(p.tv)e('F_'+s,'U_'+s,25);
-   if(p.sideOpen&&G.gauge!=='side'+s&&!hoseAt('side'+s)){if(p.sideT==null)p.sideT=G.t;if(G.t-p.sideT<PUFF)e('F_'+s,'ATM',.02,{port:'side'+s,puff:p.sideT})}else p.sideT=null;
+   if(p.sideOpen&&G.gauge!=='side'+s&&!hoseAt('side'+s)){if(p.sideT==null)p.sideT=G.t;if(G.t-p.sideT<PUFF)e('F_'+s,'ATM',.02,{port:'side'+s,puff:p.sideT});else e('F_'+s,'ATM',SEEP,{port:'side'+s,seep:true})}else p.sideT=null;
    if(!hose&&shOf(s)!=='tool'&&!p.anim)e('U_'+s,'ATM',30,{port:'sys'+s})}
   else if(!hose){const open=sv()?p.t>0:!p.core;if(open)e('P_'+s,'ATM',30,{port:'sys'+s})}});
  if(G.pump==='jb'){if(G.pm.v1)e('PI','MT',25);['1','2'].forEach(i=>{e('MT','M'+i,30);if(!hoseAt('m'+i))e('M'+i,'ATM',30,{port:'m'+i})});if(!G.pm.on)e('PI','ATM',.0015,{pumpback:true})}
@@ -37,13 +37,14 @@ function edges(){
  if(G.fault==='hoseLeak'&&!G.fixed){const h=G.hoses.V2,end=pumpPorts().includes(h.b)?'b':pumpPorts().includes(h.a)?'a':null;if(end)e(HC('V2')[end==='a'?0:NC-1],'ATM',K.lc,{hose:'V2',end,faint:true})}
  return E}
 let EC=null;const dirty=()=>{EC=null};
-// v37: the core tool side port has a Schrader core. Taking something off it gives a short puff, sized to the pressure behind it, then the core seals.
-const PUFF=.6;
-function reach(from,stop){const E=EC||(EC=edges()),seen=new Set([from]),q=[from];while(q.length){const x=q.shift();for(const e of E){const y=e.a===x?e.b:e.b===x?e.a:null;if(y&&!seen.has(y)&&!(stop||[]).includes(y)){seen.add(y);q.push(y)}}}return seen}
+// v12.37: the core tool side port has a Schrader core. Taking something off it gives a short puff, sized to the pressure behind it.
+// v15.44: the core holds pressure in, but it isn't reliable under a vacuum, so an uncapped side port keeps leaking room air in (about like a small leak job).
+const PUFF=.6,SEEP=.003;
+function reach(from,stop,noSeep){const E=EC||(EC=edges()),seen=new Set([from]),q=[from];while(q.length){const x=q.shift();for(const e of E){if(noSeep&&e.loc&&e.loc.seep)continue;const y=e.a===x?e.b:e.b===x?e.a:null;if(y&&!seen.has(y)&&!(stop||[]).includes(y)){seen.add(y);q.push(y)}}}return seen}
 function step(dt,sysSet){
  const N=G.N;if(!EC)EC=edges();const st=G.stat,pSys=P('SL');
  for(const ed of EC){const pa=P(ed.a),pb=P(ed.b),dp=pa-pb;if(Math.abs(dp)<1e-9)continue;
-  const src=dp>0?ed.a:ed.b,dst=dp>0?ed.b:ed.a,A=src==='ATM'?null:N[src],B=dst==='ATM'?null:N[dst];
+  if(ed.loc&&ed.loc.seep&&ed.b==='ATM'&&dp>0)continue;const src=dp>0?ed.a:ed.b,dst=dp>0?ed.b:ed.a,A=src==='ATM'?null:N[src],B=dst==='ATM'?null:N[dst];
   const Va=A?A.V:1e9,Vb=B?B.V:1e9,Ve=1/(1/Va+1/Vb),ec=ed.loc&&ed.loc.puff!=null?ed.c*Math.max(0,1-(G.t-ed.loc.puff)/PUFF):ed.c,C=(ed.a==='ATM'||ed.b==='ATM')?ec:ec*(1+(pa+pb)/2/1500);
   const n=Math.abs(dp)*Ve*(1-Math.exp(-C*dt/Ve));
   if(A){if(src==='SL'&&A.n>0)G.wv=Math.max(0,G.wv-n*G.wv/A.n);A.n-=n}if(B)B.n+=n;
@@ -132,16 +133,16 @@ function watch(dt,sysSet){
    else if(reach(HC('N')[1]).has('SL')&&(P('SL')<ATMU*.98||n2in)){hn.airIn=true;hn.purged=true;f.airSys+=1.5*ATMU*(hn.air==null?1:hn.air);f.msg.hoseAir=true;log('The refrigerant hose was full of room air, and that air just went into the system. Purge the hose with nitrogen before you open it to the system.','w')}}}
  br=f.breaks[f.breaks.length-1];if(pS>25000&&!n2in&&f.minSys<25000&&!(br&&!br.done)&&!f.msg.airBreak&&!f.msg.sysIn){f.msg.airBreak=true;log('The system went back up to atmosphere without nitrogen: air got in. Never open a system in a vacuum to the room. Break a vacuum with dry nitrogen only.','w')}
  // hold (valved off, gauge reading the system)
- const iso=!conn&&!sysSet.has('ATM')&&gn&&gaugeAtSys()&&reach(gn).has('SL');let hd=f.holds[f.holds.length-1];
+ const iso=!conn&&!reach('SL',null,true).has('ATM')&&gn&&gaugeAtSys()&&reach(gn).has('SL');let hd=f.holds[f.holds.length-1];
  if(iso&&pS<25000){if(!hd||hd.done){hd={t0:G.t,start:G.gDisp,max:G.gDisp,samples:[],atTools:atTools(),pass:false,done:false,dur:0,ts:0};f.holds.push(hd);mark('Valved off','h');G.sw.hold=G.t}
   hd.dur+=dt;hd.max=Math.max(hd.max,G.gDisp);hd.ts+=dt;if(hd.ts>=15){hd.ts=0;hd.samples.push(Math.round(G.gDisp))}
   if(!hd.pass&&!hd.failed&&hd.max>HOLD&&hd.start<=HOLD){hd.failed=true}
-  if(!hd.pass&&hd.dur>=300&&hd.start<=HOLD&&!hd.failed){hd.pass=true;f.holdOk=true;hd.endGauge=G.gDisp}}
+  if(!hd.pass&&hd.dur>=HOLDS&&hd.start<=HOLD&&!hd.failed){hd.pass=true;f.holdOk=true;hd.endGauge=G.gDisp}}
  else if(hd&&!hd.done){hd.done=true;hd.end=G.gDisp;G.sw.hold=null}
  // pump test: gauge on the pump's 1/4" port, pump running, nothing open to it. Rig test: same gauge, both vacuum hoses on closed core tools.
  {const atP=G.gauge==='p14'&&G.pm.on&&!sysSet.has('PI'),hs=['V1','V2'].filter(k=>{const h=G.hoses[k];return pumpPorts().includes(h.a)||pumpPorts().includes(h.b)}),rig=hs.length===2&&['V1','V2'].every(k=>{const h=G.hoses[k];return/^sys/.test(h.a)||/^sys/.test(h.b)})&&['H','L'].every(s=>G.port[s].tool&&!G.port[s].tv);
   const kind=!atP?null:hs.length===0?'pump':rig?'rig':null;if(kind!==f.tk){f.tk=kind;f.tkT=0}if(kind){f.tkT+=dt;if(f.tkT>=45){const v=Math.round(G.gDisp),pre=f.pulls.length===0;
-   if(kind==='pump'){if(!f.pumpTest||f.pumpTest.v!==v){const was=f.pumpTest;f.pumpTest={v,pre,ok:v<150,bal:G.pm.ballast,oil:G.pm.oil};if(!was||was.ok!==f.pumpTest.ok)log(`Pump test: ${v.toLocaleString()} microns at the pump with nothing connected. `+(v<150?'The pump and its oil are healthy.':'Too high for a bare pump. Check the oil and the gas ballast. If those are fine, suspect the gauge sensor.'),v<150?'g':'w')}}
+   if(kind==='pump'){if(!f.pumpTest||f.pumpTest.v!==v){const was=f.pumpTest;f.pumpTest={v,pre,ok:v<PUMPOK,bal:G.pm.ballast,oil:G.pm.oil};if(!was||was.ok!==f.pumpTest.ok)log(`Pump test: ${v.toLocaleString()} microns at the pump with nothing connected. `+(v<PUMPOK?'The pump and its oil are healthy.':'Too high for a bare pump. Check the oil and the gas ballast. If those are fine, suspect the gauge sensor.'),v<PUMPOK?'g':'w')}}
    else{const ref=f.pumpTest?f.pumpTest.v:60;const ok=v<ref+120;if(!f.rigTest||f.rigTest.ok!==ok){f.rigTest={v,pre,ok};log(`Rig test: ${v.toLocaleString()} microns with both hoses on. `+(ok?'Close to the pump test, so the hoses and fittings are tight.':`Much higher than the pump alone${f.pumpTest?` (${f.pumpTest.v.toLocaleString()})`:''}. Something in the hoses or fittings is leaking. Check each hose gasket and flare nut.`),ok?'g':'w')}else f.rigTest.v=v}}}}
  // auto-speed events: slow to real time and say why (Practice)
  const np=f.pulls.length,nb=f.breaks.length,nh=f.holds.length,brk=f.breaks[nb-1];
@@ -149,7 +150,7 @@ function watch(dt,sysSet){
  if(pl&&pl.stall&&conn&&gaugeAtSys())ev('st'+np,`The pull has stalled at about ${pl.stall.toLocaleString()} microns. The graph has gone flat. Decide your next step.`);
  if(conn&&gaugeAtSys()&&G.gDisp<TARGET)ev('lo'+np,'The system is below 300 microns.',false);
  if(conn&&gaugeAtSys()&&G.gDisp<TARGET&&pl&&pl.samples.length>=13&&pS>.85*pl.samples[0])ev('lv'+np,'Below 300 and the graph has leveled off. Time to valve off.');
- if(hd&&!hd.done){ev('h0'+nh,'Valved off. The 5-minute hold has started. Watch the graph.',false);if(hd.dur>=60)ev('h1'+nh,'One minute into the hold. Is the reading leveling off or still climbing?',false);if(hd.pass)ev('hp'+nh,'5 minutes at or under 300 microns. Make your call.');if(hd.failed)ev('hf'+nh,'The reading went above 300 during the hold.',false);if(!hd.pass&&hd.dur>=300)ev('hd'+nh,hd.start>HOLD?'5 minutes are up. It started above 300, so it can\'t pass. Make your call.':'5 minutes are up. It went above 300, so the hold didn\'t pass. Make your call.')}
+ if(hd&&!hd.done){ev('h0'+nh,'Valved off. The 10-minute hold has started. Watch the graph.',false);if(hd.dur>=60)ev('h1'+nh,'One minute into the hold. Is the reading leveling off or still climbing?',false);if(hd.pass)ev('hp'+nh,'10 minutes at or under 300 microns. Make your call.');if(hd.failed)ev('hf'+nh,'The reading went above 300 during the hold.',false);if(!hd.pass&&hd.dur>=HOLDS)ev('hd'+nh,hd.start>HOLD?'10 minutes are up. It started above 300, so it can\'t pass. Make your call.':'10 minutes are up. It went above 300, so the hold didn\'t pass. Make your call.')}
  if(brk&&!brk.done){if(brk.peak>=10)ev('b1'+nb,'The system is up to 10 psig with nitrogen.',false);if(brk.held>=300)ev('b5'+nb,'The nitrogen has sat for 5 minutes.')}
  }
 function ev(k,msg,stay=true){const E=G.evs||(G.evs={});if(E[k])return;E[k]=true;if(!auto||G.mode==='checkoff')return;G.slowUntil=stay?Infinity:performance.now()+6000;if(G.mode==='practice'&&msg){log(msg,'g');ting()}}
@@ -163,7 +164,7 @@ const MSG={
  pumpIn:'Air is being pulled into an open hose port on the evacuation manifold. Close the manifold valve or put a hose on the port.',
  hoseIn:'Air is being pulled in through a hose end that isn\'t connected. Connect the hose, or close the core tool ball valve and take the hose off.',
  hoseOut:'Nitrogen is blowing out of a hose end that isn\'t connected.'};
-function leakMsgs(){Object.values(G.leaks).forEach(L=>{const l=L.loc;if(l.faint||l.pumpback)return;let k=null;
+function leakMsgs(){Object.values(G.leaks).forEach(L=>{const l=L.loc;if(l.faint||l.pumpback||l.seep)return;let k=null;
  if(L.inn>200){k=l.port?(/^(sys|side)/.test(l.port)?(reach(fit(l.port)).has('SL')?'sysIn':null):(G.pm.on&&reach(fit(l.port)).has('PI')?'pumpIn':null)):'hoseIn'}else if(L.out>2000&&!l.port&&l.hose!=='N')k='hoseOut';
  if(k&&!G.f.msg[k]){G.f.msg[k]=true;log(MSG[k],'w')}})}
 

@@ -283,12 +283,15 @@ function fxPoint(loc){if(loc.port){const [x,y]=pt(loc.port);const d=DIR[loc.port
  if(loc.pumpback){const [dx,dy]=off('pump');return{x:556+dx,y:432+dy,ang:-90}}
  const h=G.hoses[loc.hose],p=h&&h[loc.end];if(p){const [x,y]=pt(p);return{x,y,ang:-90}}const d=G.dang&&G.dang[loc.hose];return d?{x:d[0],y:d[1],ang:90}:null}
 function fx(){
- const want=[];const pbOpen=G.N&&reach('PI').has('SL');Object.entries(G.leaks||{}).forEach(([k,L])=>{const p=fxPoint(L.loc);if(!p)return;if(L.loc.pumpback){if(pbOpen&&L.inn>40)want.push({k,...p,kind:'faint'});return}if(L.out>2000)want.push({k,...p,kind:'out',label:'nitrogen venting'});else if(L.inn>(L.loc.faint?40:200))want.push({k,...p,kind:L.loc.faint?'faint':'in'})});
+ const want=[];const pbOpen=G.N&&reach('PI').has('SL');Object.entries(G.leaks||{}).forEach(([k,L])=>{const p=fxPoint(L.loc);if(!p)return;if(L.loc.pumpback){if(pbOpen&&L.inn>40)want.push({k,...p,kind:'faint'});return}if(L.out>2000)want.push({k,...p,kind:'out',label:'nitrogen venting'});else if(L.inn>(L.loc.faint||L.loc.seep?40:200))want.push({k,...p,kind:L.loc.faint||L.loc.seep?'faint':'in'})});
+ // v15.44: a pump working against air or with its gas ballast open blows vapor out of its exhaust; it thins out as the vacuum gets deeper
+ if(G.pm.on&&G.N){const pi=G.stat.pumpIn||0,lv=pi>2e5?3:pi>4e4?2:pi>8e3||G.pm.ballast?1:0;if(lv){const [dx,dy]=off('pump'),q=G.pump==='vp'?[459,434]:[607,464];want.push({k:'vap',x:q[0]+dx,y:q[1]+dy,ang:-90,kind:'vap',lv})}}
  if(G.purge){const h=G.hoses.N,e=h.a==='reg'?'b':'a',p=fxPoint({hose:'N',end:e});if(p){const pp=h[e]?DIR[h[e]]:[0,1];want.push({k:'purge',x:p.x,y:p.y,ang:Math.atan2(pp[1],pp[0])*180/Math.PI+(h[e]?90:0),kind:'out',label:'purging the hose'})}}
  const keys=new Set(want.map(w=>w.k));
  Object.keys(FX).forEach(k=>{if(!keys.has(k)){FX[k].remove();delete FX[k]}});
- want.forEach(w=>{const id=w.kind+Math.round(w.x)+Math.round(w.y)+(w.label||'');if(FX[w.k]&&FX[w.k].dataset.id===id)return;if(FX[w.k])FX[w.k].remove();
-  const NS='http://www.w3.org/2000/svg',gg=document.createElementNS(NS,'g');gg.dataset.id=id;let h='';const nn=w.kind==='faint'?5:w.kind==='out'?20:14,ar=w.ang*Math.PI/180;
+ want.forEach(w=>{const id=w.kind+(w.lv||'')+Math.round(w.x)+Math.round(w.y)+(w.label||'');if(FX[w.k]&&FX[w.k].dataset.id===id)return;if(FX[w.k])FX[w.k].remove();
+  const NS='http://www.w3.org/2000/svg',gg=document.createElementNS(NS,'g');gg.dataset.id=id;let h='';if(w.kind==='vap'){for(let i=0;i<w.lv*5;i++)h+=`<circle class="vp" cx="${(w.x+rnd(-5,5)).toFixed(1)}" cy="${w.y}" r="${rnd(5,8).toFixed(1)}" style="--dx:${rnd(-30,14).toFixed(1)}px;--dy:${rnd(-85,-45).toFixed(1)}px;animation-delay:${(-i*2.4/(w.lv*5)).toFixed(2)}s"/>`;gg.innerHTML=h;$('fx').appendChild(gg);FX[w.k]=gg;return}
+  const nn=w.kind==='faint'?5:w.kind==='out'?20:14,ar=w.ang*Math.PI/180;
   for(let i=0;i<nn;i++){const a=(w.ang+rnd(-38,38))*Math.PI/180,d=w.kind==='out'?rnd(55,125):rnd(w.kind==='faint'?18:40,w.kind==='faint'?34:90),dx=Math.cos(a)*d,dy=Math.sin(a)*d,del=rnd(0,.75).toFixed(2);
    h+=w.kind==='out'?`<circle class="po" cx="${w.x}" cy="${w.y}" r="${rnd(4,9).toFixed(1)}" fill="#bfe3f5" fill-opacity=".6" stroke="#3f8fb5" stroke-width="1.3" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;animation-delay:${del}s"/>`
     :`<line class="pi" x1="${w.x}" y1="${w.y}" x2="${(w.x-Math.cos(a)*(w.kind==='faint'?5:10)).toFixed(1)}" y2="${(w.y-Math.sin(a)*(w.kind==='faint'?5:10)).toFixed(1)}" stroke="${w.kind==='faint'?'#8fb7d4':'#4aa3df'}" stroke-width="${w.kind==='faint'?1.4:3}" stroke-linecap="round" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;animation-delay:${del}s"/>`}

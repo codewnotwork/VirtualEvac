@@ -1,8 +1,8 @@
-const VER='v15.43'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
+const VER='v15.44'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
- lab:['Lab standard: below 300 microns, valved off, hold at or under 300 for 5 minutes; stall 700 to 1,000 means double evacuation, a later stall above 300 means triple; nitrogen break 10 to 15 psig for 5 minutes, or a flow-through sweep at 5 to 10 psig for at least 30 seconds',''],
+ lab:['Lab standard: below 300 microns, valved off, hold at or under 300 for 10 minutes; stall 700 to 1,000 means double evacuation, a later stall above 300 means triple; nitrogen break 10 to 15 psig for 5 minutes, or a flow-through sweep at 5 to 10 psig for at least 30 seconds',''],
   fpt:['Fieldpiece, Three Tips for Your Next System Evacuation (triple evacuation: break with nitrogen for 5 minutes, flow nitrogen through the system)','https://www.fieldpiece.com/news-articles/three-tips-for-your-next-system-evacuation/'],
   hvsw:['HVAC School, Sweeping With Nitrogen (a sweep flows nitrogen through the system and out; low pressure, about 30 seconds)','https://hvacrschool.com/sweeping-with-nitrogen/'],
  tec:['Tecumseh Hermetic Compressor Service Handbook, pp. 7, 83 and 85 (vacuum pump not compressor, both sides, micron gauge, triple evacuation: 1,500 microns, break to 2 psig, hold 5 minutes)','https://tecumseh.com/userfiles/documents/marketing-brochures/tecumseh-service-handbook_na_en.pdf'],
@@ -26,8 +26,9 @@ const SRC={
 // 50 to 110 microns on the VP87 and 40 to 90 on the JB. Confirmed by the instructor 2026-12-19 (a dry trainer that rises about 100 microns after valve-off and then holds steady is realistic). Keep the top under about 290 so a tight, dry trainer still passes.
 // LAB SETTING (instructor): a pull that stalls again within this fraction of the stall before the break (0.9 = within 10 percent) is treated as "suspect a leak: valve off and watch the hold" instead of another break. Confirmed by the instructor 2026-12-19.
 // LAB SETTING (instructor): true offers students the fourth hold call, "Can't tell yet: break once and compare the stalls", on a hold that started above 300 or failed. false hides it. Kept on by the instructor 2026-12-19.
-const LAB={dryLevelsOff:[140,285],stuckRatio:.9,unsureCall:true};
-const ATMU=760000,TS=1,TARGET=300,HOLD=300,K={kc:3e-5,h:.9,lc:.03,h2:12,p2a:LAB.dryLevelsOff[0],p2b:LAB.dryLevelsOff[1],nk:1,nl:1.3,mf:1e6};
+// LAB SETTING (instructor): how long the hold (decay test) runs, in minutes. The student text says 10 in words, so change it there too. Set to 10 by the instructor 2026-12-22 (was 5).
+const LAB={holdMin:10,dryLevelsOff:[140,285],stuckRatio:.9,unsureCall:true};
+const ATMU=760000,TS=1,TARGET=300,HOLD=300,HOLDS=LAB.holdMin*60,PUMPOK=50,K={kc:3e-5,h:.9,lc:.03,h2:12,p2a:LAB.dryLevelsOff[0],p2b:LAB.dryLevelsOff[1],nk:1,nl:1.3,mf:1e6};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a),r1=x=>Math.round(x*10)/10,r2=x=>Math.round(x*100)/100;
@@ -88,7 +89,7 @@ function newJob(LV){LV=LV||null;lbQuit();if($('rpdlg'))$('rpdlg').hidden=true;if
  {const tf=LV&&LV.tf?LV.tf:(G.toolCheck?'maybe':null);G.tf=G.faultTf?G.faultTf:LV&&LV.same?LV.tfSame:tf==='pick'?pick(Object.keys(TF)):tf==='maybe'?(Math.random()<.25?pick(Object.keys(TF)):null):null;G.tfFixed=false;G.tfK=LV&&LV.same&&LV.tfKSame?LV.tfKSame:pick(['V1','V2'])}
  pressurize();
  G.init={sa:SA,tf:G.tf,tfK:G.tfK,cond,ps,pump,jt,md:mv,level:LV?LV.id:null,fault:G.fault,g:{m:G.m,peq2:G.peq2,n2T:G.n2T,lk:G.lk,p0:G.p0,story:G.story},oil:G.pm.oil};
- log(jt==='fault'?'A classmate set up this evacuation and something is wrong. Start the pump, watch the micron gauge, prove the problem with a test and name the fault. Then fix it and finish the job: below 300, valve off, a 5-minute hold and your call.':`New job. ${G.story} Read the job tag, check the pump, hook up, and evacuate it.`,'g');
+ log(jt==='fault'?'A classmate set up this evacuation and something is wrong. Start the pump, watch the micron gauge, prove the problem with a test and name the fault. Then fix it and finish the job: below 300, valve off, a 10-minute hold and your call.':`New job. ${G.story} Read the job tag, check the pump, hook up, and evacuate it.`,'g');
  $('res').hidden=true;render();warnsUI();if(SA)setupStart(SA)}
 const VH14={c:2.5,e:8};
 function needVh(){return!!(G&&G.vhPick&&!G.vh&&!G.done)}
@@ -118,6 +119,6 @@ function setupStart(sa){const a=act,f=G.f,pp=pumpPorts();G.prefill=true;G.tagRea
  if(sa==='hold'){a('tv','H');a('tv','L');a('power');for(let i=0;i<40;i++)tick(1,true)}
  G.prefill=false;SNAP=[];G.saT=G.t;f.prePull=f.pulls.reduce((s,p)=>s+(p.dur||0),0);G.pm.wasOn=G.pm.on;G.pm.offChecked=false;G.started=true;G.slowUntil=performance.now()+2500;
  const pl=f.pulls[f.pulls.length-1],rd=Math.round(G.gDisp).toLocaleString();G.log=[];
- log(`Start at: ${SATXT[sa]}. The game hooked up, ${sv()?'cracked the service valves off the backseat':'pulled the cores'}${G.pump==='jb'?', opened the manifold valve':''}, opened the gas ballast, started the pump and opened the core tool ball valves for you, and closed the ballast near 3,000 microns. `+(sa==='stall'?`The first pull has stalled at about ${(pl&&pl.stall||Math.round(G.gDisp)).toLocaleString()} microns. What does the lab rule say to do next?`:sa==='below'?`The system is at ${rd} microns and still dropping. Let it pull until the graph levels off, then valve off at the core tools (leave the pump running) and prove it holds.`:`It was valved off at the core tools at about ${Math.round(f.holds.length?f.holds[f.holds.length-1].start:G.gDisp).toLocaleString()} microns. Watch the full 5-minute hold, then make your call. Only your read is graded.`)+' Only what you do from here is scored.','g');
+ log(`Start at: ${SATXT[sa]}. The game hooked up, ${sv()?'cracked the service valves off the backseat':'pulled the cores'}${G.pump==='jb'?', opened the manifold valve':''}, opened the gas ballast, started the pump and opened the core tool ball valves for you, and closed the ballast near 3,000 microns. `+(sa==='stall'?`The first pull has stalled at about ${(pl&&pl.stall||Math.round(G.gDisp)).toLocaleString()} microns. What does the lab rule say to do next?`:sa==='below'?`The system is at ${rd} microns and still dropping. Let it pull until the graph levels off, then valve off at the core tools (leave the pump running) and prove it holds.`:`It was valved off at the core tools at about ${Math.round(f.holds.length?f.holds[f.holds.length-1].start:G.gDisp).toLocaleString()} microns. Watch the full 10-minute hold, then make your call. Only your read is graded.`)+' Only what you do from here is scored.','g');
  dirty();render()}
 
