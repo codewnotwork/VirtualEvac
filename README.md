@@ -32,6 +32,15 @@ The scripts are plain (not modules) and share one global scope, so a name declar
 
 Version history lives in Git. The pre-split single-file game is commit `9bc89ae`.
 
+## Version numbers
+
+Versions are `major.iteration`. The first number counts major versions. The second counts every version ever made and never resets. v15.43 is the 15th major version and the 43rd overall (it was called v43).
+
+- Small release: raise only the second number (15.43, then 15.44).
+- Major release: raise both (15.43, then 16.44).
+
+The version appears in three places: `VER` in `js/setup.js`, and the `<title>` and page heading in `index.html`. Keep the leading `v` in `VER`, so the Google Sheet stores it as text (a plain 15.50 would turn into 15.5). Code comments and commits from before this change use the old single numbers, which match the second number.
+
 ## How the leaderboard connects
 
 The game is static, so scores are stored in the instructor's Google Sheet. `LB_URL` near the top of `js/leaderboard.js` holds the Apps Script web app address (ends in `/exec`). The game sends each request as a plain-text POST with `{"fn": "...", "args": [...]}`; `doPost` in `Code.gs` answers only the calls on its list. If `LB_URL` is empty, the game still plays and the board says it is offline.
