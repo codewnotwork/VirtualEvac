@@ -99,7 +99,8 @@ function tick(dtReal,skipping){
  if(!EC)EC=edges();const sysSet=reach('SL');G.stat.pumpConn=G.pm.on&&sysSet.has('PI');
  {const f=G.f,pS0=Math.max(P('SL'),P('SH'));if(sysSet.has('PI')&&G.jt!=='fault'&&G.jt!=='tour'){if(!f.firstOpen){f.firstOpen={on:G.pm.on,p:pS0};if(!G.pm.on&&pS0<=ATMU*1.03)log('You opened the system to the pump before the pump was running. Start the pump first, then open the ball valves, so nothing can flow back into the system through a stopped pump.','w')}
   const vk=f.pulls.length+'/'+f.breaks.length;if(!G.pm.on&&pS0>ATMU*1.03&&f.ventK!==vk){f.ventK=vk;f.vented=(f.vented||0)+1;log('The system still had nitrogen pressure, and you opened it to a pump that isn\'t running. The nitrogen vents out through the stopped pump, and once it is down to 0 psig, room air can work back in the same way. Start the pump first, with the gas ballast open, then open the ball valves.','w')}}
-  if(G.jt==='hook'&&G.stat.pumpConn&&!G.hookT){const allOpen=['H','L'].every(s=>G.port[s].tv)&&(G.pump!=='jb'||G.pm.v1);if(!G.hookC)G.hookC=performance.now();if(allOpen||performance.now()-G.hookC>8000){G.hookT=1;setTimeout(finishHook,30)}}
+  if(G.jt==='hook'&&G.stat.pumpConn&&!G.hookT){const allOpen=['H','L'].every(s=>G.port[s].tv)&&(G.pump!=='jb'||G.pm.v1);if(!G.hookC)G.hookC=performance.now();if(allOpen||performance.now()-G.hookC>8000){G.hookT=1;G.hookEnd=performance.now();G.hookBal=G.pm.ballast;if(allOpen&&!FAST())payStart();else setTimeout(finishHook,30)}}
+  if(G.payoff)payStep(dtReal)
   {const hs=['H','L'].filter(s=>hoseAt('sys'+s)),nO=hs.filter(s=>G.port[s].tv).length;if(f.prevOpen===0&&nO>0&&nO<hs.length)f.opening=true;if(nO===hs.length||nO===0)f.opening=false;f.prevOpen=nO}}
  if(G.n2.cyl&&G.n2.set>0&&sysSet.has('RG')){const h=G.hoses.N,p=h.a==='reg'?h.b:h.a,sd=p&&/[HL]$/.test(p)?p.slice(-1):'H';G.stat.n2near='S'+sd;G.stat.n2far='S'+(sd==='H'?'L':'H')}
  const sub=Math.max(1,Math.ceil(dt/.005)),h=dt/sub;G.stat.dt=dt;for(let i=0;i<sub;i++)step(h,sysSet);if(EC&&EC.some(e=>e.loc&&e.loc.puff!=null&&G.t-e.loc.puff>=PUFF))dirty();['H','L'].forEach(s=>{const p=G.port[s];if(p.tvT!=null&&easeOpen(p)>=1){p.tvT=null;dirty()}});
@@ -160,8 +161,15 @@ function watch(dt,sysSet){
  }
 function ev(k,msg,stay=true){const E=G.evs||(G.evs={});if(E[k])return;E[k]=true;if(!auto||G.mode==='checkoff')return;G.slowUntil=stay?Infinity:performance.now()+6000;if(G.mode==='practice'&&msg){log(msg,'g');ting()}}
 // Auto speed: fast while the student is only waiting on the pump, the nitrogen or the hold; real time for anything that needs a decision.
-function rate(){if(!auto)return speed;if(!G)return 1;const now=performance.now();if(G.pending||G.tool||G.oilAnim||G.purge||['H','L'].some(s=>G.port[s].anim||G.port[s].tvT!=null))return 1;if(now<(G.slowUntil||0))return 1;
+function rate(){if(!G)return 1;if(G.payoff)return['H','L'].some(s=>G.port[s].tvT!=null)?1:18;if(G.jt==='tour')return G.tour.i>=4&&!tourReady()?PAYRATE:1;if(!auto)return speed;const now=performance.now();if(G.pending||G.tool||G.oilAnim||G.purge||['H','L'].some(s=>G.port[s].anim||G.port[s].tvT!=null))return 1;if(now<(G.slowUntil||0))return 1;
  const f=G.f,br=f.breaks[f.breaks.length-1],hd=f.holds[f.holds.length-1],wait=G.stat.pumpConn||(br&&!br.done&&!G.n2.cyl)||(br&&!br.done&&br.peak>=1)||(hd&&!hd.done)||G.sw.run;return wait?(G.mode==='checkoff'?10:20):1}
+// v16.47: the hook-up drill is timed and graded when it is opened to the running pump, then the student gets to watch it pull down before the score
+const PAYRATE=12,PAYMAX=16;
+function payStart(){G.payoff={r:0};G.tool=null;G.pending=null;G.paused=false;closeMenu();payUI();setTimeout(()=>{if(G&&G.payoff)render()},0)}
+function payStep(dt){const y=G.payoff;y.r+=dt;if(!y.end&&G.pm.ballast&&G.gauge&&G.gDisp<3000){G.pm.ballast=false;dirty();log('Gas ballast closed near 3,000 microns.');setTimeout(()=>{if(G&&!G.done)render()},0)}
+ if(!y.end&&gaugeAtSys()&&G.gDisp<295)y.end=y.r+1.5;if(y.r>=Math.min(PAYMAX,y.end||PAYMAX)&&!y.fin){y.fin=1;setTimeout(payEnd,0)}}
+function payEnd(){if(G&&G.payoff&&!G.done){G.payoff=null;payUI();finishHook()}}
+function payUI(){let b=$('payskip');if(!b){b=document.createElement('button');b.id='payskip';b.className='g';b.textContent='Skip to my score';b.onclick=payEnd;$('bw').appendChild(b)}b.hidden=!(G&&G.payoff)}
 function checkOff(){const f=G.f;if(G.pm.wasOn&&!G.pm.offChecked){G.pm.offChecked=true;const open=reach('PI').has('SL');if(open){f.offOpen=true;if(G.pump==='jb'){f.suck=true;log('The pump stopped while it was still open to the system. Air and oil can leak back through a stopped pump. Isolate the pump before you turn it off.','w')}else log('The pump stopped while it was still open to the system. This pump has an anti suck-back design, but the habit is to isolate the pump first.','w')}}}
 function atTools(){return['H','L'].every(s=>{const p=G.port[s];return!p.tool||!p.tv||!hoseAt('sys'+s)})&&['H','L'].some(s=>G.port[s].tool)}
 const MSG={

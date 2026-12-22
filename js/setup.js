@@ -1,4 +1,4 @@
-const VER='v15.46'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
+const VER='v16.47'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
@@ -84,13 +84,15 @@ function newJob(LV){LV=LV||null;lbQuit();if($('rpdlg'))$('rpdlg').hidden=true;if
  G.vhPick=(jt==='full'||jt==='hook')&&!SA;setVh(G.vhPick?null:'38');
  if(SA)G.pm.oil=0;G.oil0=G.pm.oil;G.hoseLen=pick([36,60,72]);G.hoses.N.air=1;buildNodes();
  G.p0=jt==='fault'||jt==='tour'||SA?0:jt==='hook'&&!(LV&&LV.p0!=null)?Math.round(rnd(2,5)*2)/2:LV&&LV.p0!=null?(LV.p0==='pos'?Math.round(rnd(2,5)*2)/2:LV.p0):Math.random()<.5?Math.round(rnd(2,5)*2)/2:0;G.story=story(G.p0,G.lk>0);if($('skip'))$('skip').hidden=true;
+ if(jt==='tour')setupTour();
  if(jt==='fault'){G.forceFault=LV&&LV.fault;setupFault()}
  if(LV&&LV.same){G.tf=LV.tfSame||null;Object.assign(G,LV.same.g);G.pm.oil=LV.same.oil;G.oil0=LV.same.oil}
  {const tf=LV&&LV.tf?LV.tf:(G.toolCheck?'maybe':null);G.tf=G.faultTf?G.faultTf:LV&&LV.same?LV.tfSame:tf==='pick'?pick(Object.keys(TF)):tf==='maybe'?(Math.random()<.25?pick(Object.keys(TF)):null):null;G.tfFixed=false;G.tfK=LV&&LV.same&&LV.tfKSame?LV.tfKSame:pick(['V1','V2'])}
  pressurize();
  G.init={sa:SA,tf:G.tf,tfK:G.tfK,cond,ps,pump,jt,md:mv,level:LV?LV.id:null,fault:G.fault,g:{m:G.m,peq2:G.peq2,n2T:G.n2T,lk:G.lk,p0:G.p0,story:G.story},oil:G.pm.oil};
  log(jt==='fault'?'A classmate set up this evacuation and something is wrong. Start the pump, watch the micron gauge, prove the problem with a test and name the fault. Then fix it and finish the job: below 300, valve off, a 10-minute hold and your call.':`New job. ${G.story} Read the job tag, check the pump, hook up, and evacuate it.`,'g');
- $('res').hidden=true;render();warnsUI();if(SA)setupStart(SA)}
+ if(jt==='tour'){G.log=[];log('The rig is hooked up and the system is at 0 psig.')}
+ $('res').hidden=true;payUI();render();warnsUI();if(SA)setupStart(SA)}
 const VH14={c:2.5,e:8};
 function needVh(){return!!(G&&G.vhPick&&!G.vh&&!G.done)}
 function setVh(v){G.vh=v;const sm=v==='14';Object.assign(HOSES.V1,{c:sm?'#c62828':'#2b3135',n:sm?'Red 1/4" hose':'Vacuum hose 1',short:sm?'Red 1/4"':'Vac 1'});Object.assign(HOSES.V2,{c:sm?'#1f5fd1':'#2b3135',n:sm?'Blue 1/4" hose':'Vacuum hose 2',short:sm?'Blue 1/4"':'Vac 2'});
