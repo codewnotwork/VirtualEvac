@@ -1,8 +1,8 @@
-const VER='v15.44'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
+const VER='v15.45'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
- lab:['Lab standard: below 300 microns, valved off, hold at or under 300 for 10 minutes; stall 700 to 1,000 means double evacuation, a later stall above 300 means triple; nitrogen break 10 to 15 psig for 5 minutes, or a flow-through sweep at 5 to 10 psig for at least 30 seconds',''],
+ lab:['Lab standard: below 300 microns, valved off, hold at or under 300 for 10 minutes; stall 700 to 1,000 means double evacuation, a later stall above 300 means triple; nitrogen break 10 to 15 psig for 5 minutes and then swept down to about 5 psig, or a flow-through sweep at 5 to 10 psig for at least 30 seconds',''],
   fpt:['Fieldpiece, Three Tips for Your Next System Evacuation (triple evacuation: break with nitrogen for 5 minutes, flow nitrogen through the system)','https://www.fieldpiece.com/news-articles/three-tips-for-your-next-system-evacuation/'],
   hvsw:['HVAC School, Sweeping With Nitrogen (a sweep flows nitrogen through the system and out; low pressure, about 30 seconds)','https://hvacrschool.com/sweeping-with-nitrogen/'],
  tec:['Tecumseh Hermetic Compressor Service Handbook, pp. 7, 83 and 85 (vacuum pump not compressor, both sides, micron gauge, triple evacuation: 1,500 microns, break to 2 psig, hold 5 minutes)','https://tecumseh.com/userfiles/documents/marketing-brochures/tecumseh-service-handbook_na_en.pdf'],
