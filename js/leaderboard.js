@@ -27,8 +27,8 @@ const lbCls=()=>lbGet('evb_class');
 const lbJoined=()=>!!(getName()&&lbCls());
 const lbMode=()=>G?(G.mode==='checkoff'?'Checkoff':G.guided?'Guided':'Practice'):'';
 const lbJob=()=>!G?0:G.jt==='hook'?Math.round(G.drill?G.drill.t:G.rt0?(performance.now()-G.rt0)/1000:0):Math.round(G.t||0);
-function lbWhat(){if(!G)return'';return G.level?`Level ${G.level} ${LEVELS[G.level-1].t}`:`Own job: ${{full:'full job',hook:'hook-up drill',fault:'find the fault',tour:'bench tour'}[G.jt]||G.jt}`}
-function lbWhere(){if(!G)return'';let a='';try{if(G.jt==='tour')a=`found ${G.tour.i} of ${TOUR.length} parts`;else{const cl=checklist(),d=cl.filter(c=>c[1]);a=d.length?`${d.length} of ${cl.length} checklist steps done (last: ${d[d.length-1][0]})`:'no checklist steps done yet'}}catch(e){}
+function lbWhat(){if(!G)return'';return G.level?`Level ${G.level} ${LEVELS[G.level-1].t}`:`Own job: ${{full:'full job',hook:'hook-up drill',fault:'find the fault',tour:'first pull'}[G.jt]||G.jt}`}
+function lbWhere(){if(!G)return'';let a='';try{if(G.jt==='tour')a=`step ${G.tour.i} of ${TOUR.length}`;else{const cl=checklist(),d=cl.filter(c=>c[1]);a=d.length?`${d.length} of ${cl.length} checklist steps done (last: ${d[d.length-1][0]})`:'no checklist steps done yet'}}catch(e){}
  let nx='';try{if(!G.done)nx=nextStep().t}catch(e){}return a+(nx?`. Next step was: ${nx}`:'')}
 function lbEv(ev,detail,now){if(!lbOnline())return;LB.q.push({t:Date.now(),sid:LB.sid,dev:LB.dev,name:getName(),cls:lbCls(),ev,level:G&&G.level||'',mode:G&&ev!=='open'&&ev!=='join'&&ev!=='board'?lbMode():'',job:G&&ev!=='open'?lbJob():0,detail:String(detail||'').slice(0,400),ver:VER});if(LB.q.length>300)LB.q.splice(0,LB.q.length-300);if(now)lbFlush()}
 function lbFlush(){if(LB.busy||!LB.q.length||!lbOnline())return;const b=LB.q.splice(0,100);LB.busy=true;lbCall('logEvents',[b],()=>{LB.busy=false;if(LB.q.length)lbFlush()},()=>{LB.busy=false;LB.q=b.concat(LB.q).slice(-300)})}
@@ -98,7 +98,7 @@ function lbDraw(){$('lbtabs').innerHTML=lbTabs();const b=LB.b,me=nkey(getName())
  const bar=(v,max)=>`<span class="lbbar"><i style="width:${Math.max(2,Math.round(100*v/max))}%"></i></span>`;
  const dt=ms=>ms?new Date(ms).toLocaleDateString([],{month:'short',day:'numeric'}):'';
  const x=k=>inst?`<td><button class="lbx" data-hide="${esc(k)}" aria-label="Hide this entry">✕</button></td>`:'';
- if(LB.tab===0){const L=b.overall||[];sub.textContent=`Each student's best score on every level added up (out of ${LBLV.length*100}), then total time. Levels 2 to 10 count; the bench tour and Checkoff don't.`;
+ if(LB.tab===0){const L=b.overall||[];sub.textContent=`Each student's best score on every level added up (out of ${LBLV.length*100}), then total time. Levels 2 to 10 count; Level 1 and Checkoff don't.`;
   pod.innerHTML=lbPod(L.slice(0,3).map(e=>[e.name,`${e.total} / ${LBLV.length*100} · ${clock(e.sec)}`]));
   tb.innerHTML=L.length?`<table class="lbtab"><thead><tr><th>Rank</th><th>Name</th><th>Total</th><th class="nar">Total time</th><th>Levels</th>${inst?'<th></th>':''}</tr></thead><tbody>${L.map((e,i)=>`<tr class="${mine&&e.key===me?'me':''}"><td class="rk">${i+1}</td><td>${esc(e.name)}${tag(e)}</td><td class="sc"><b>${e.total}</b>${bar(e.total,LBLV.length*100)}</td><td class="nar">${clock(e.sec)}</td><td>${e.n} of ${LBLV.length}</td>${x(e.key)}</tr>`).join('')}</tbody></table>`:'<p>No runs posted yet. Finish any level from 2 to 10 to get on the board.</p>';
   const mm=mine&&L.findIndex(e=>e.key===me);
