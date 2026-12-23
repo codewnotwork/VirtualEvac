@@ -123,12 +123,15 @@ function watch(dt,sysSet){
   if(!pl.stall&&pl.dur>=180&&pl.samples.length>=13&&pS>TARGET&&pS<25000){const old=pl.samples[0];if(pS>.75*old){pl.stall=Math.round(gaugeAtSys()?G.gDisp:pS);pl.stallOil=G.pm.ballast?0:G.pm.oil;pl.rig=rigOK()}}
   if(f.ballastCloseAt===null&&!G.pm.ballast&&f.ballastWasOpen)f.ballastCloseAt=pS;if(G.pm.ballast)f.ballastWasOpen=true;
   if(G.pm.oil>.3&&pS<1500)f.oilDirtyPull=true}
- if(G.pm.on){if(gaugeAtSys())f.gSysT=(f.gSysT||0)+dt;else if(G.gauge==='p14')f.gPumpT=(f.gPumpT||0)+dt}
+ // v16.48: time on the pump counts only while the pump is open to the system, so a long pump or rig test isn't held against the gauge
+ if(G.pm.on){if(gaugeAtSys())f.gSysT=(f.gSysT||0)+dt;else if(conn&&G.gauge==='p14')f.gPumpT=(f.gPumpT||0)+dt}
  // v41: a pull ends when the system is shut off from the pump, whether or not the pump keeps running (it does since v37)
  if(!conn&&pl)pl.closed=true;
  // nitrogen breaks: the system goes above 25,000 microns with nitrogen
  const n2in=sysSet.has('RG')&&G.n2.cyl;let br=f.breaks[f.breaks.length-1];
  if(pS>25000&&f.minSys<25000&&n2in&&(!br||br.done)){const prev=f.pulls[f.pulls.length-1];br={t0:G.t,peak:0,held:0,stall:prev?prev.stall:null,pullDur:prev?prev.dur:0,pumpOn:conn};f.breaks.push(br);mark('N2 in','n');if(conn&&!f.msg.n2pump){f.msg.n2pump=true;log('Nitrogen is going straight into the running pump. Close the core tool ball valves first, so the nitrogen goes into the system only.','w')}}
+ // v16.48: oil that is cloudy during a break has to be changed. f.oilC: seen (cloudy in the break), skip (pulled again without a change), ok (changed)
+ if(br&&!br.done&&G.pm.oil>OILWET&&!G.oilAnim){if(!conn)f.oilC=f.oilC==='skip'?'skip':'seen';else if(f.oilC==='seen')f.oilC='skip'}
  if(br&&!br.done){if(conn&&br.conn===false)br.openP=psig(pS);br.conn=conn;br.peak=Math.max(br.peak,psig(pS));if(psig(pS)>=.5)br.held+=dt;if(br.peak>20&&!f.overP){f.overP=true;log(`The trainer is at ${Math.round(psig(pS))} psig of nitrogen. A vacuum break only needs 10 to 15 psig.`,'w')}
   // v42: nitrogen let in with the pump still open to the system: the pull after it is a new pull, judged on its own stall
   if(pS<25000){br.done=true;if(pl&&!pl.closed&&(pl.nb||0)<f.breaks.length)pl.closed=true}}
@@ -149,7 +152,7 @@ function watch(dt,sysSet){
  {const atP=G.gauge==='p14'&&G.pm.on&&!sysSet.has('PI'),hs=['V1','V2'].filter(k=>{const h=G.hoses[k];return pumpPorts().includes(h.a)||pumpPorts().includes(h.b)}),rig=hs.length===2&&['V1','V2'].every(k=>{const h=G.hoses[k];return/^sys/.test(h.a)||/^sys/.test(h.b)})&&['H','L'].every(s=>G.port[s].tool&&!G.port[s].tv);
   const kind=!atP?null:hs.length===0?'pump':rig?'rig':null;if(kind!==f.tk){f.tk=kind;f.tkT=0}if(kind){f.tkT+=dt;if(f.tkT>=45){const v=Math.round(G.gDisp),pre=f.pulls.length===0;
    if(kind==='pump'){if(!f.pumpTest||f.pumpTest.v!==v){const was=f.pumpTest;f.pumpTest={v,pre,ok:v<PUMPOK,bal:G.pm.ballast,oil:G.pm.oil};if(!was||was.ok!==f.pumpTest.ok)log(`Pump test: ${v.toLocaleString()} microns at the pump with nothing connected. `+(v<PUMPOK?'The pump and its oil are healthy.':'Too high for a bare pump. Check the oil and the gas ballast. If those are fine, suspect the gauge sensor.'),v<PUMPOK?'g':'w')}}
-   else{const ref=f.pumpTest?f.pumpTest.v:60;const ok=v<ref+120;if(!f.rigTest||f.rigTest.ok!==ok){f.rigTest={v,pre,ok};log(`Rig test: ${v.toLocaleString()} microns with both hoses on. `+(ok?'Close to the pump test, so the hoses and fittings are tight.':`Much higher than the pump alone${f.pumpTest?` (${f.pumpTest.v.toLocaleString()})`:''}. Something in the hoses or fittings is leaking. Check each hose gasket and flare nut.`),ok?'g':'w')}else f.rigTest.v=v}}}}
+   else{const ref=f.pumpTest?f.pumpTest.v:60;const ok=v<ref+120;if(!f.rigTest||f.rigTest.ok!==ok){f.rigTest={v,pre,ok};if(ok&&G.warns){G.warns=G.warns.filter(w=>!/^Rig test:/.test(w));warnsUI()}log(`Rig test: ${v.toLocaleString()} microns with both hoses on. `+(ok?'Close to the pump test, so the hoses and fittings are tight.':`Much higher than the pump alone${f.pumpTest?` (${f.pumpTest.v.toLocaleString()})`:''}. Something in the hoses or fittings is leaking. Check each hose gasket and flare nut.`),ok?'g':'w')}else f.rigTest.v=v}}}}
  // auto-speed events: slow to real time and say why (Practice)
  const np=f.pulls.length,nb=f.breaks.length,nh=f.holds.length,brk=f.breaks[nb-1];
  if(conn&&G.pm.ballast&&pS<3500&&pS>800)ev('bal'+np,'The gauge reads about 3,000 microns. Time to close the gas ballast.');
