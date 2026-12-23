@@ -91,7 +91,7 @@ function sysArt(){
  const yH=portY('H'),yL=portY('L');let g='';
  g+=T(170,138,G.name,15,700)+T(170,154,'R-404A',12,400,'middle','var(--mute)');
  g+=G.tagRead?tagArt():mv('tag',tagArt());
- const RD='#d0342c',OR='#e08a1e',BL='#1f6fd1',BBG='light-dark(#eceeef,#262c30)';
+ const RD='#d0342c',OR='#e08a1e',BL='#1f6fd1',BBG='var(--panel)';
  const wl=(x,y,t,sz=11)=>`<text x="${x}" y="${y}" font-size="${sz}" font-weight="700" fill="#fff" text-anchor="middle" font-family="Barlow">${t}</text>`;
  const hl=(x,y,t,an='middle')=>`<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="${an}" font-family="Barlow" stroke="${BBG}" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
  const fl=(pts,c,w=6)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${BBG}" stroke-width="${w+6}" stroke-linejoin="round"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
