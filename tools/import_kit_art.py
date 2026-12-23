@@ -57,34 +57,36 @@ def tidy(e):
     e = re.sub(r'></(rect|path|line|circle|polyline|ellipse|polygon|stop)>', '/>', e)
     # labels on the panel follow the theme, like the rest of the bench
     e = e.replace(KIT_PANEL, PANEL)
-    e = e.replace('stroke="#eceeef"', f'stroke="{PANEL}"')
+    e = e.replace('stroke="#eceeef"', f'stroke="{PANEL}"').replace('fill="#eceeef"', f'fill="{PANEL}"')
     if e.startswith('<text') and 'fill="#1C2023"' in e:
         e = e.replace('fill="#1C2023"', 'fill="var(--ink)"')
     return e
 
 
-def inline_sight_glass(cx, cy, k=.36):
-    """The kit's own sight glass (brass body, flare nut each side), sized to sit in a trainer's line at cx, cy.
-    Its copper stubs are left off, because the trainer draws the line it sits in."""
-    keep = [e for e in children((KIT / 'sight-glass.svg').read_text()) if not e.startswith('<defs') and 'url(#sgCu)' not in e]
-    art = ''.join(tidy(e) for e in keep).replace('url(#sgBr)', 'url(#brass)').replace('url(#sgGl)', '#dff1f5')
-    art = re.sub(r' stroke-width="[.\d]+"', '', art.replace('stroke="#fff" stroke-width="2"', 'stroke="#fff"'))
-    return f'<g transform="translate({cx} {cy}) scale({k}) translate(-110 -45)" stroke-width="2.4">{art}</g>'
+PAGE_GRADIENTS = {'dome', 'anod', 'alum', 'brass', 'led'}
+GRADIENTS = {}   # gradients the kept art uses, by id
 
 
-def swap_sight_glass(art):
-    """Setup A's trainer came from Recovery with a plain round sight glass (three circles). Bryan's pick for the
-    sight glass has a connection on each side, so put the kit's sight glass in its place."""
-    ring = re.search(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="8" fill="#c9a85a"[^>]*/>', art)
-    if not ring:
-        return art      # the kit's trainer has been redrawn: nothing to swap
-    cx, cy = ring.groups()
-    dots = rf'(?:<circle cx="{re.escape(cx)}" cy="{re.escape(cy)}"[^>]*/>)+'
-    return re.sub(dots, lambda m: inline_sight_glass(cx, cy), art, count=1)
+def note_gradients(svg, art):
+    """Remember the gradients that art points to, unless it carries its own copy or the page (index.html) has them."""
+    for gid in re.findall(r'url\(#(\w+)\)', art):
+        if gid in PAGE_GRADIENTS or f'id="{gid}"' in art:
+            continue
+        g = re.search(rf'<(linearGradient|radialGradient) id="{gid}".*?</\1>', svg, re.S)
+        GRADIENTS[gid] = tidy(g.group(0))
+
+
+def part(name):
+    """A small kit part (port, cap) without its defs, to be placed live by js/drawing.js."""
+    svg = (KIT / name).read_text()
+    art = ''.join(tidy(e) for e in children(svg) if not e.startswith('<defs'))
+    note_gradients(svg, art)
+    return art
 
 
 def trainer(name, ports, stop_after=None):
-    els, keep = children((KIT / name).read_text()), []
+    svg = (KIT / name).read_text()
+    els, keep = children(svg), []
     for e in els:
         if e.startswith('<defs'):          # dome, anod, alum, brass, led: the page already has these
             continue
@@ -93,25 +95,31 @@ def trainer(name, ports, stop_after=None):
         keep.append(tidy(e))
         if stop_after and stop_after in e:   # everything after this was drawn by another game
             break
-    return ''.join(keep)
+    art = ''.join(keep)
+    note_gradients(svg, art)
+    return art
 
 
 def main():
     manifest = json.loads((KIT / 'manifest.json').read_text())
     src = {f['file']: f['from'] for f in manifest['files']}
     art = {
-        # Setup A: Recovery's trainer (liquid line port low on the red liquid line, suction port high)
-        'A': swap_sight_glass(trainer('system-trainer.svg', [320, 412], stop_after='>Evaporator<')),
+        # Setup A: Recovery's trainer (liquid line above the wood panel, its port on the drop below; suction port high)
+        'A': trainer('system-trainer.svg', [320, 412], stop_after='>Evaporator<'),
         # Setup B: Evacuation's rack, redrawn for the kit (red liquid line, finned condenser, unit cooler, new drier)
         'B': trainer('system-trainer__discharge-port.svg', [230, 320]),
     }
+    port, cap = part('schrader-port.svg'), part('service-port-cap.svg')
+    defs = '<defs>' + ''.join(GRADIENTS.values()) + '</defs>'
     head = ('/* ================= shared kit art =================\n'
             ' * Built by tools/import_kit_art.py from the hvac-bench-art kit. Do not edit by hand:\n'
             ' * change the kit, then rerun the script.\n'
-            f" *   A: kit/system-trainer.svg (from {src.get('system-trainer.svg')}), with kit/sight-glass.svg in its liquid line\n"
+            f" *   A: kit/system-trainer.svg (from {src.get('system-trainer.svg')})\n"
             f" *   B: kit/system-trainer__discharge-port.svg (from {src.get('system-trainer__discharge-port.svg')})\n"
+            ' *   port and cap: kit/schrader-port.svg and kit/service-port-cap.svg, placed by js/drawing.js\n'
             ' * Setup C needs no file: the kit\'s setup C trainer is the game\'s own drawing. */\n')
-    OUT.write_text(head + 'const KIT_TRAINER=' + json.dumps(art, ensure_ascii=False) + ';\n')
+    OUT.write_text(head + 'const KIT_TRAINER=' + json.dumps(art, ensure_ascii=False) + ';\n'
+                   + ''.join(f'const {k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in (('KIT_DEFS', defs), ('KIT_PORT', port), ('KIT_CAP', cap))))
     print(f'wrote {OUT} ({OUT.stat().st_size:,} bytes)')
 
 
