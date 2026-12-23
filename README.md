@@ -11,9 +11,9 @@ An interactive vacuum evacuation trainer for HVAC/R students (GRCC). Students ho
 | `index.html` | Page layout only: the bench, tray, dialogs and panels, plus the tags that load the files below. GitHub Pages serves it. |
 | `css/game.css` | All the styles. |
 | `js/` | The game code, in the order the page loads it (see the map below). |
-| `apps-script/Code.gs` | The class leaderboard service. It runs as an Apps Script web app on the instructor's Google Sheet and saves runs, serves the board, and keeps the usage log. |
+| `apps-script/Code.gs` | The class leaderboard service. It runs as an Apps Script web app on the instructor's Google Sheet and saves runs and student progress, serves the board, and keeps the usage log. |
 | `tools/import_kit_art.py` | Rebuilds `js/art.js` from the shared art kit: `python3 tools/import_kit_art.py ../hvac-bench-art/kit` |
-| `tests/` | Headless-Chrome test that plays the game against a simulated Sheet (`node tests/lbtest-pages.js`, needs Playwright). |
+| `tests/` | Headless-Chrome test that plays the game against a simulated Sheet (`node tests/lbtest-pages.js` for the board, `node tests/progress-test.js` for saved progress; both need Playwright). |
 
 ## Code map: which file to open
 
@@ -28,9 +28,17 @@ The scripts are plain (not modules) and share one global scope, so a name declar
 | `js/art.js` | The shared kit's trainer drawings (setups A and B), built from the hvac-bench-art repo by `tools/import_kit_art.py`. Don't edit it by hand. | Nothing: change the kit and rerun the script |
 | `js/drawing.js` | Drawing the bench and gear (pump, gauges, core tools, hoses, regulator), the air inrush effect, and sounds | How something looks or sounds |
 | `js/panels.js` | Screens and panels: coach, debrief, levels, guide, welcome, weak spots, bench sheet, the progress code, and the main animation loop | Text and layout of panels, levels, coaching, the loop |
+| `js/progress.js` | Saving each student's levels to the Sheet's Progress tab: the merge (the same block is in `Code.gs`), the save timing, and joining under a name | How progress is saved, merged or brought back |
 | `js/leaderboard.js` | The class board: `LB_URL`, the calls to the Apps Script, board score, join dialog, the board, instructor tools, usage log, then the start-up lines and `window.__T` (the test hook) | The leaderboard, or how the game starts |
 
 Version history lives in Git. The pre-split single-file game is commit `9bc89ae`.
+
+## Saved progress
+
+A student who joins the class has their levels saved to the Sheet's **Progress** tab, one row per name and class code. Each name can be used once per class. Saves are merged on both ends, so nothing a student has earned is ever overwritten.
+
+- **A phone lost its data:** type `yes` in the **Let back in** column of the student's row, then have them join again with the same name and class code. The `yes` clears itself.
+- **A second device:** the student copies their code from Levels > Move my progress and loads it there.
 
 ## Version numbers
 

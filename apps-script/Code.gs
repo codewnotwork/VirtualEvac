@@ -3,7 +3,7 @@
 
 /**
  * Evacuation Bench: class leaderboard, Checkoff record and usage log, as a small web service (game v35 and later;
- * the Checkoffs tab, Missed items and Class weak spots need game v37).
+ * the Checkoffs tab, Missed items and Class weak spots need game v37; saved progress needs game v50).
  *
  * The game itself is hosted on GitHub Pages. This script only saves runs and serves the board.
  * The game sends every request here as a POST with a plain-text JSON body: {"fn": "...", "args": [...]}.
@@ -23,6 +23,8 @@
  *   Classes  the class codes students can join (leave it empty to accept any code)
  *   Archive  runs moved out by "Reset this section"
  *   Checkoff archive  Checkoffs moved out by "Reset this section"
+ *   Progress  one row per student: their levels. If a phone loses them, type yes under Let back in
+ *   Progress archive  saved progress moved out by "Reset this section"
  *
  * To hide a name by hand, type yes in the Hidden column of their Runs rows.
  */
@@ -65,17 +67,20 @@ var HEAD = {
   Log: ['Time', 'Class', 'Name', 'Device', 'Session', 'Event', 'Level', 'Mode', 'Job time (s)', 'Detail', 'Version'],
   Classes: ['Class code', 'Added', 'Last reset', 'Note'],
   Archive: null, // the first 23 Runs columns, then "Archived", then "Missed items" (added in v37, so older Archive tabs line up)
-  'Checkoff archive': null
+  'Checkoff archive': null,
+  Progress: ['ID', 'Class', 'Name', 'Let back in', 'Levels passed', 'Stars', 'First saved', 'Last saved', 'Key', 'Progress data', 'Version', 'Device'],
+  'Progress archive': null
 };
 HEAD.Archive = HEAD.Runs.slice(0, 23).concat(['Archived', 'Missed items']);
 HEAD['Checkoff archive'] = HEAD.Checkoffs.concat(['Archived']);
+HEAD['Progress archive'] = HEAD.Progress.concat(['Archived']);
 var R = {}; HEAD.Runs.forEach(function (h, i) { R[h] = i; });
 
 // ---------------- web app ----------------
 
 // The calls the game is allowed to make. Anything else is refused.
 var API = {
-  joinClass: function (a) { return joinClass(a[0], a[1]); },
+  joinClass: function (a) { return joinClass(a[0], a[1], a[2]); },
   postRun: function (a) { return postRun(a[0]); },
   postCheckoff: function (a) { return postCheckoff(a[0]); },
   logEvents: function (a) { return logEvents(a[0]); },
@@ -87,7 +92,9 @@ var API = {
   adminReset: function (a) { return adminReset(a[0], a[1]); },
   adminAddClass: function (a) { return adminAddClass(a[0], a[1]); },
   adminUsage: function (a) { return adminUsage(a[0], a[1]); },
-  adminWeak: function (a) { return adminWeak(a[0], a[1]); }
+  adminWeak: function (a) { return adminWeak(a[0], a[1]); },
+  progressInfo: function () { return progressInfo(); },
+  saveProgress: function (a) { return saveProgress(a[0]); }
 };
 
 /** The game calls this. Body: {"fn": "getBoard", "args": ["HVA111"]}. Reply: {"result": ...} or {"error": "..."}. */
@@ -107,7 +114,7 @@ function doPost(e) {
 function doGet() {
   var ready = false;
   try { ready = !!ss_(); } catch (e) {}
-  return json_({ ok: true, service: 'Evacuation Bench leaderboard', sheet: ready ? 'connected' : 'not connected: run setup()',
+  return json_({ ok: true, service: 'Evacuation Bench leaderboard', script: 'v50', savesProgress: true, sheet: ready ? 'connected' : 'not connected: run setup()',
     passcode: PropertiesService.getScriptProperties().getProperty('INSTRUCTOR_CODE') ? 'set' : 'not set' });
 }
 
@@ -121,20 +128,25 @@ function setup() {
   Object.keys(HEAD).forEach(function (n) { sheet_(n); });
   PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
   var code = PropertiesService.getScriptProperties().getProperty('INSTRUCTOR_CODE');
-  Logger.log('Tabs ready: Runs, Checkoffs, Log, Classes, Archive, Checkoff archive.' + (code ? '' : ' Next: add INSTRUCTOR_CODE in Project Settings > Script Properties.'));
+  Logger.log('Tabs ready: Runs, Checkoffs, Log, Classes, Archive, Checkoff archive, Progress, Progress archive.' + (code ? '' : ' Next: add INSTRUCTOR_CODE in Project Settings > Script Properties.'));
   return 'ok';
 }
 
 // ---------------- student calls ----------------
 
-/** Checks a name and class code. Returns the cleaned values. */
-function joinClass(name, code) {
+/**
+ * Checks a name and class code. Returns the cleaned values.
+ * Game v50 and later sends opt = {save: 1, ...}: then the name also gets a row on the Progress tab, and the reply has that row's key
+ * and saved levels. A name can be used once per class, so a name someone else has is refused.
+ */
+function joinClass(name, code, opt) {
   var n = cleanName_(name), c = cleanCode_(code);
   if (!n) return { ok: false, msg: 'Type a name to show on the board.' };
   if (!c) return { ok: false, msg: 'Type the class code your instructor gave you.' };
   var codes = classCodes_();
   if (codes.length && codes.indexOf(c) < 0) return { ok: false, msg: 'That class code isn\'t on the list. Check it with your instructor.' };
-  return { ok: true, name: n, code: c };
+  var out = { ok: true, name: n, code: c };
+  return opt && opt.save ? openProgress_(out, opt) : out;
 }
 
 /** Saves one finished level run and returns the official score and where it ranks. */
@@ -196,6 +208,7 @@ function logEvents(list) {
   });
   withLock_(function () {
     var sh = sheet_('Log');
+    room_(sh, rows.length);
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
   });
   return { ok: true, n: rows.length };
@@ -289,9 +302,11 @@ function adminReset(pass, code) {
       if (String(v[i][R['Class']]) === code) arch.push(v[i].slice(0, 23).concat([now, v[i][23] == null ? '' : v[i][23]])); else keep.push(v[i]);
     }
     moveCheckoffs_(code, now);
+    moveProgress_(code, now);
     moved = arch.length;
     if (!moved) return;
     var a = sheet_('Archive');
+    room_(a, arch.length);
     a.getRange(a.getLastRow() + 1, 1, arch.length, arch[0].length).setValues(arch);
     if (v.length > 1) sh.getRange(2, 1, v.length - 1, v[0].length).clearContent();
     if (keep.length) sh.getRange(2, 1, keep.length, keep[0].length).setValues(keep);
@@ -308,6 +323,7 @@ function moveCheckoffs_(code, now) {
   for (var i = 1; i < v.length; i++) { if (String(v[i][1]) === code) arch.push(v[i].concat([now])); else keep.push(v[i]); }
   if (!arch.length) return;
   var a = sheet_('Checkoff archive');
+  room_(a, arch.length);
   a.getRange(a.getLastRow() + 1, 1, arch.length, arch[0].length).setValues(arch);
   sh.getRange(2, 1, v.length - 1, v[0].length).clearContent();
   if (keep.length) sh.getRange(2, 1, keep.length, keep[0].length).setValues(keep);
@@ -392,6 +408,146 @@ function adminUsage(pass, code) {
   return { ok: true, code: code, since: since, list: list, now: Date.now() };
 }
 
+// ---------------- saved progress (game v50 and later) ----------------
+//
+// One row per student on the Progress tab. A student is class code + name (capitals and extra spaces don't matter); there is no password.
+// A name can be used once per class. If a student's phone loses its data: type yes in the Let back in column of their row, then have
+// them join again with the same name and class code. Their levels come back, and the yes clears itself.
+// Key is a random code for the row. A device gets it when the student joins, and can only save with it, so a phone from an
+// earlier semester can't add to a new student's row. Every save is merged with the row, so an older or emptier device can't
+// wipe better progress. To free up a name, delete the row (the student's own phone adds it back the next time they play on it).
+
+var PROGRESS_MAX = 20000;  // longest save accepted, in characters (a normal one is under 3,000)
+var P = {}; HEAD.Progress.forEach(function (h, i) { P[h] = i; });
+
+/** Lets the game ask whether this script can save progress. */
+function progressInfo() { return { ok: true }; }
+
+/** The rest of joinClass: finds or adds the student's row. */
+function openProgress_(out, opt) {
+  var id = out.code + '|' + nameKey_(out.name), dev = cleanText_(opt.dev, 16), row = progRow_(id), added = false;
+  if (!row) withLock_(function () {
+    row = progRow_(id); // look again: someone may have taken the name a moment ago
+    if (row) return;
+    var v = progVals_(id, out.code, out.name, new Date(), { p: {}, pb: {} }, opt.ver, dev);
+    v[P['Key']] = Utilities.getUuid();
+    progWrite_(sheet_('Progress'), 0, v);
+    row = { v: v }; added = true;
+  });
+  // whose name is it? The device that holds the row's key, one the instructor lets back in, or the device that
+  // added the name a moment ago and never got the reply. Anyone else has to pick a different name.
+  var key = String(row.v[P['Key']]), letIn = yes_(row.v[P['Let back in']]);
+  var again = dev && !row.v[P['Levels passed']] && dev === String(row.v[P['Device']]);
+  if (!added && !letIn && !again && String(opt.own || '') !== key) return { ok: false, taken: true, msg: out.name + ' is taken in ' + out.code + '. Pick a different name.' };
+  if (letIn) withLock_(function () { var r = progRow_(id); if (r) sheet_('Progress').getRange(r.n, P['Let back in'] + 1).setValue(''); });
+  var d = progData_(row.v);
+  out.id = id; out.key = key; out.p = d.p; out.pb = d.pb;
+  return out;
+}
+
+/** Merges one device's progress into the student's row and returns the result. gone: the row was deleted or the section was reset. */
+function saveProgress(r) {
+  r = r || {};
+  var id = String(r.id || '').slice(0, 60), mine = { p: pgObj(r.p), pb: pgObj(r.pb) };
+  if (JSON.stringify(mine).length > PROGRESS_MAX) return { ok: false, msg: 'That save is too big.' };
+  var no = { ok: false, gone: true, msg: 'Join your class again to save your progress.' };
+  var row = progRow_(id);
+  if (!progOwns_(row, r.key)) return no;
+  var was = progData_(row.v), now = pgMerge(was, mine);
+  if (JSON.stringify(now) === JSON.stringify(was)) return { ok: true, p: was.p, pb: was.pb }; // nothing new: no lock, no write
+  var out = no;
+  withLock_(function () {
+    var row = progRow_(id); // read again inside the lock, in case another device just saved
+    if (!progOwns_(row, r.key)) return;
+    var m = pgMerge(progData_(row.v), mine), v = progVals_(id, row.v[P['Class']], row.v[P['Name']], row.v[P['First saved']], m, r.ver, cleanText_(r.dev, 16));
+    if (v[P['Progress data']].length > PROGRESS_MAX) { out = { ok: false, msg: 'That save is too big.' }; return; }
+    v[P['Key']] = row.v[P['Key']]; v[P['Let back in']] = row.v[P['Let back in']];
+    progWrite_(sheet_('Progress'), row.n, v);
+    out = { ok: true, p: m.p, pb: m.pb };
+  });
+  return out;
+}
+
+function moveProgress_(code, now) {
+  var sh = sheet_('Progress'), v = sh.getDataRange().getValues(), keep = [], arch = [];
+  for (var i = 1; i < v.length; i++) (String(v[i][P['Class']]) === code ? arch : keep).push(v[i]);
+  if (!arch.length) return;
+  var a = sheet_('Progress archive');
+  arch.forEach(function (r) { progWrite_(a, 0, r.concat([now])); });
+  sh.getRange(2, 1, v.length - 1, v[0].length).clearContent();
+  if (keep.length) sh.getRange(2, 1, keep.length, keep[0].length).setValues(keep);
+}
+
+function progRow_(id) {
+  var sh = sheet_('Progress'), last = sh.getLastRow(); if (!id || last < 2) return null;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return { n: i + 2, v: sh.getRange(i + 2, 1, 1, HEAD.Progress.length).getValues()[0] };
+  return null;
+}
+function progOwns_(row, key) { return !!row && !!row.v[P['Key']] && String(row.v[P['Key']]) === String(key || ''); }
+function progData_(v) {
+  var d = null; try { d = JSON.parse(v[P['Progress data']]); } catch (e) {}
+  return pgMerge(d, null);
+}
+function progVals_(id, code, name, first, m, ver, dev) {
+  var lv = pgObj(m.p.lv), ks = Object.keys(lv).filter(function (k) { return lv[k].s > 0; });
+  return [id, String(code), String(name), '', ks.join(', '), ks.reduce(function (a, k) { return a + lv[k].s; }, 0), first, new Date(), '', JSON.stringify(m), cleanText_(ver, 8), dev];
+}
+/** Writes one row (n = 0 adds one). Text columns are set to plain text first, so Sheets can't turn a name or code into a date or number. */
+function progWrite_(sh, n, v) {
+  if (!n) room_(sh, 1);
+  var g = sh.getRange(n || sh.getLastRow() + 1, 1, 1, v.length), D = 'm/d/yyyy h:mm';
+  g.setNumberFormats([['@', '@', '@', '@', '@', '0', D, D, '@', '@', '@', '@', D].slice(0, v.length)]);
+  g.setValues([v]);
+}
+/* PROGRESS MERGE: this block is the same, word for word, in js/progress.js. Change both (tests/progress-test.js checks). */
+function pgObj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+function pgNum(v, hi) { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(hi, v)) : 0; }
+function pgLevel(x) { x = pgObj(x); return { s: Math.round(pgNum(x.s, 3)), t: pgNum(x.t, 1e6), r: pgNum(x.r, 999), n: pgNum(x.n, 999) }; }
+/** Joins two saves, {p: progress, pb: best drill times}. Order doesn't matter: the best of each level wins, the rest comes from the newer one. */
+function pgMerge(a, b) {
+  a = pgObj(a); b = pgObj(b);
+  var N = pgObj(a.p), O = pgObj(b.p), out = {}, k, i;
+  if (pgNum(O.at, 1e15) > pgNum(N.at, 1e15)) { var sw = N; N = O; O = sw; }
+  [O, N].forEach(function (s) { Object.keys(s).forEach(function (k) { if (k !== '__proto__' && s[k] != null) out[k] = s[k]; }); });
+  // levels: most stars, fastest passing time, best share of items right
+  var ln = pgObj(N.lv), lo = pgObj(O.lv), lv = {};
+  for (i = 1; i <= 40; i++) {
+    if (!ln[i] && !lo[i]) continue;
+    if (!ln[i] || !lo[i]) { lv[i] = pgLevel(ln[i] || lo[i]); continue; }
+    var x = pgLevel(ln[i]), y = pgLevel(lo[i]), q = (y.n ? y.r / y.n : -1) > (x.n ? x.r / x.n : -1) ? y : x;
+    lv[i] = { s: Math.max(x.s, y.s), t: x.s && y.s ? (x.t && y.t ? Math.min(x.t, y.t) : x.t || y.t) : y.s ? y.t : x.t, r: q.r, n: q.n };
+  }
+  out.lv = lv;
+  // gear met: either save; trainer types last seen: the later date
+  var g = {}, sn = {};
+  [O, N].forEach(function (s) {
+    var m = pgObj(s.gm), e = pgObj(s.seen);
+    for (k in m) if (m[k] && k !== '__proto__') g[k] = 1;
+    for (k in e) if (k !== '__proto__') sn[k] = Math.max(sn[k] || 0, pgNum(e[k], 1e15));
+  });
+  if (N.gm || O.gm) out.gm = g;
+  if (N.seen || O.seen) out.seen = sn;
+  // hold reads are running counts, so take the longer record, not the sum
+  if (N.reads && O.reads) {
+    var tot = function (r) { var t = pgObj(r.t), c = 0; for (var j in t) c += pgNum(pgObj(t[j]).n, 1e6); return c; };
+    var rd = tot(O.reads) > tot(N.reads) ? O.reads : N.reads, best = Math.max(pgNum(N.reads.best, 1e6), pgNum(O.reads.best, 1e6));
+    out.reads = { t: rd.t, cur: rd.cur, best: best };
+  }
+  // streak: the later day; the longer streak if it's the same day
+  if (N.day && O.day) {
+    var dn = function (d) { var m = String(pgObj(d).last || '').split('-'); return pgNum(m[0], 9999) * 10000 + pgNum(m[1], 12) * 100 + pgNum(m[2], 31); };
+    var a1 = dn(N.day), b1 = dn(O.day);
+    out.day = b1 > a1 || (b1 === a1 && pgNum(O.day.streak, 1e5) > pgNum(N.day.streak, 1e5)) ? O.day : N.day;
+  }
+  if (N.lvn || O.lvn) out.lvn = Math.max(pgNum(N.lvn, 1e6), pgNum(O.lvn, 1e6));
+  if (N.at || O.at) out.at = pgNum(N.at, 1e15);
+  var pb = {};
+  [pgObj(a.pb), pgObj(b.pb)].forEach(function (s) { for (var j in s) { var v = pgNum(s[j], 1e6); if (v && j !== '__proto__') pb[j] = pb[j] ? Math.min(pb[j], v) : v; } });
+  return { p: out, pb: pb };
+}
+/* END PROGRESS MERGE */
+
 // ---------------- helpers ----------------
 
 function score_(r) {
@@ -470,6 +626,12 @@ function sheet_(name) {
   return sh;
 }
 
+/** Makes sure n more rows fit below the data. A new tab has only 1,000 rows. */
+function room_(sh, n) {
+  var short = sh.getLastRow() + n - sh.getMaxRows();
+  if (short > 0) sh.insertRowsAfter(sh.getMaxRows(), short + 500);
+}
+
 function rows_(name) {
   var sh = sheet_(name), v = sh.getDataRange().getValues();
   return v.slice(1);
@@ -489,7 +651,11 @@ function checkPass_(pass) {
 function withLock_(fn) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  try { return fn(); } finally { lock.releaseLock(); }
+  try {
+    var out = fn();
+    SpreadsheetApp.flush(); // write it out before the next call gets the lock, so two students can't take the same name
+    return out;
+  } finally { lock.releaseLock(); }
 }
 
 function cleanText_(s, max) {
@@ -502,7 +668,8 @@ function cleanName_(s) {
   if (/^[=+\-@']/.test(s)) s = s.replace(/^[=+\-@']+/, '').trim();
   return s;
 }
-function hidden_(row) { return /^\s*(yes|y|true|x)\s*$/i.test(String(row[R['Hidden']] || '')); }
+function yes_(v) { return /^\s*(yes|y|true|x)\s*$/i.test(String(v || '')); }
+function hidden_(row) { return yes_(row[R['Hidden']]); }
 function cleanCode_(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20); }
 function nameKey_(s) { return cleanName_(s).toLowerCase(); }
 function clampInt_(v, lo, hi) { v = Math.round(Number(v)); if (!isFinite(v)) v = lo; return Math.max(lo, Math.min(hi, v)); }
