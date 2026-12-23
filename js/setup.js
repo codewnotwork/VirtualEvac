@@ -1,4 +1,4 @@
-const VER='v16.50'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
+const VER='v16.51'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
@@ -63,7 +63,7 @@ const portY=s=>s==='L'?(G.ps==='C'?420:320):(G.ps==='A'?412:G.ps==='C'?345:230);
 // the upper of the two ports: its core tool's side port points up, the lower one's points down
 const upP=s=>portY(s)<portY(s==='H'?'L':'H');
 const sv=()=>SETUP[G.ps].sv;
-function story(p0,lk){if(lk)return`Before you got here: the system was repaired and pressure tested with dry nitrogen at 150 psig. The tech watched it for 10 minutes and saw no drop on the gauge. The nitrogen was let down`+(p0>0?`, but about ${p0} psig is still in the system.`:' to 0 psig.');if(p0>0)return Math.random()<.4?`Before you got here: the system was repaired, swept with dry nitrogen and pressure tested. The cylinder was shut off with about ${p0} psig of nitrogen still in the system.`:`Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop. The nitrogen was let down, but about ${p0} psig is still in the system.`;
+function story(p0,lk){if(lk)return`Before you got here: the system was repaired and pressure tested with dry nitrogen at 150 psig. The tech watched an analog gauge for 10 minutes and saw no drop. The nitrogen was let down`+(p0>0?`, but about ${p0} psig is still in the system.`:' to 0 psig.');if(p0>0)return Math.random()<.4?`Before you got here: the system was repaired, swept with dry nitrogen and pressure tested. The cylinder was shut off with about ${p0} psig of nitrogen still in the system.`:`Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop. The nitrogen was let down, but about ${p0} psig is still in the system.`;
  return 'Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop, and the nitrogen was let down to 0 psig.'}
 function pressurize(){if(!(G.p0>0))return;const Pp=ATMU*(14.696+G.p0)/14.696;['SH','SL'].forEach(k=>G.N[k].n=Pp*G.N[k].V);G.gDisp=Pp}
 function newJob(LV){LV=LV||null;lbQuit();if($('rpdlg'))$('rpdlg').hidden=true;if(JOBINIT){RES0=null;jobClear()}

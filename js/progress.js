@@ -94,19 +94,13 @@ const pgPerson=id=>String(id||'').split('|').slice(1).join('|');
 const pgPrev=()=>pgGet('evb_pgid')||(lbJoined()?lbCls()+'|'+nkey(getName()):'');
 /* the name the board and the saves use: the one checked when they joined, whatever is typed on a score report later */
 const lbName=()=>pgGet('evb_pgkey')&&pgGet('evb_pgnm')||getName();
-/* a second step in the join window: b = [[label, what it does], ...] */
-function pgStep(t,p,b){$('jpt').textContent=t;$('jpp').innerHTML=p;$('jpb').innerHTML=b.map(([l],i)=>`<button${i?' class="g"':''}>${l}</button>`).join('');[...$('jpb').children].forEach((e,i)=>e.onclick=b[i][1]);
- $('jperr').textContent='';$('jform').hidden=true;$('jpin').hidden=false;setTimeout(()=>$('jpb').children[0].focus(),30)}
-function pgForm(msg){$('jpin').hidden=true;$('jform').hidden=false;$('jerr').textContent=msg||'';$('jnm').focus()}
-/* Join was tapped. A new name on a device that holds someone's levels: is it the same person? Then the script checks the name. */
-function pgJoin(n,c){const prev=pgPrev();if(PG.on&&prev&&pgPerson(prev)!==nkey(n)&&pgPassed(prog())){
-  pgStep('Who is playing?',`This device has levels saved under another name. Is <b>${esc(n)}</b> the same person?`,[['Same person, new name',()=>pgCheck(n,c,true)],['Different student',()=>pgCheck(n,c,false)]]);return}
- pgCheck(n,c,true)}
-function pgCheck(n,c,mine){const er=$('jform').hidden?$('jperr'):$('jerr'),bs=[$('jgo'),...$('jpb').children],lock=v=>bs.forEach(b=>b.disabled=v);lock(true);er.textContent='Checking…';
- lbCall('joinClass',[n,c,{save:1,own:pgKeyOf(c.toUpperCase().replace(/[^A-Z0-9-]/g,'')+'|'+nkey(n)),dev:LB.dev,ver:VER}],x=>{lock(false);if($('joindlg').hidden)return;
+function pgForm(msg){$('jerr').textContent=msg||'';$('jnm').focus()}
+/* Join was tapped, and the script checks the name. A different name is a different student (a shared computer), with their own levels. */
+function pgJoin(n,c){const prev=pgPrev(),mine=!prev||pgPerson(prev)===nkey(n);$('jgo').disabled=true;$('jerr').textContent='Checking…';
+ lbCall('joinClass',[n,c,{save:1,own:pgKeyOf(c.toUpperCase().replace(/[^A-Z0-9-]/g,'')+'|'+nkey(n)),dev:LB.dev,ver:VER}],x=>{$('jgo').disabled=false;if($('joindlg').hidden)return;
   if(!x||!x.ok){pgForm(x&&x.msg||'That didn\'t work. Try again.');return}
   if(x.key)pgEnter(x,mine);lbJoinDone(x);if(x.key)pgWelcome()},
-  ()=>{lock(false);er.textContent='No connection to the board. Check your internet and try again.'})}
+  ()=>{$('jgo').disabled=false;$('jerr').textContent='No connection to the board. Check your internet and try again.'})}
 /* each name used on this device keeps its levels and key here, so going back to it isn't "taken" */
 function pgSlot(id){try{return JSON.parse(lbGet('evb_pg@'+id)||'null')}catch(e){return null}}
 function pgStash(){const id=pgPrev(),now=pgNow();if(id)lbSet('evb_pg@'+id,JSON.stringify({p:now.p,pb:now.pb,key:pgGet('evb_pgkey')}))}
