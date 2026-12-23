@@ -17,7 +17,7 @@ module.exports=function(codePath){
   getDataRange(){this.trim();return new Range(this,1,1,Math.max(1,this.d.length),this.getMaxc())}
   getRange(r,c,nr=1,nc=1){if(r+nr-1>this.max)throw new Error('The coordinates of the range are outside the dimensions of the sheet.');return new Range(this,r,c,nr,nc)}setFrozenRows(){}}
  const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>{order.push(n);return sheets[n]=new Sheet(n)},getUrl:()=>'https://docs.google.com/spreadsheets/d/FAKE/edit',getId:()=>'FAKE'};
- const ctx={SpreadsheetApp:{getActive:()=>ss,openById:()=>ss},
+ const ctx={SpreadsheetApp:{getActive:()=>ss,openById:()=>ss,flush(){}},
   PropertiesService:{getScriptProperties:()=>({getProperty:k=>k in props?props[k]:null,setProperty:(k,v)=>{props[k]=String(v)}})},
   CacheService:{getScriptCache:()=>({get:k=>{const e=cache[k];return e&&e.x>Date.now()?e.v:null},put:(k,v,s)=>{cache[k]={v,x:Date.now()+s*1000}},remove:k=>{delete cache[k]}})},
   LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},Utilities:{sleep(){},getUuid:()=>crypto.randomUUID()},Logger:{log:(...a)=>console.log('[Logger]',...a)},

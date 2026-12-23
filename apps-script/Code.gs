@@ -651,7 +651,11 @@ function checkPass_(pass) {
 function withLock_(fn) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  try { return fn(); } finally { lock.releaseLock(); }
+  try {
+    var out = fn();
+    SpreadsheetApp.flush(); // write it out before the next call gets the lock, so two students can't take the same name
+    return out;
+  } finally { lock.releaseLock(); }
 }
 
 function cleanText_(s, max) {
