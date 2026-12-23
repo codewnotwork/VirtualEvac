@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evacuation Bench Game v16.47</title>
+<title>Evacuation Bench Game v16.48</title>
 <meta name="claude:search" content="An HVAC/R training game: a virtual evacuation bench with a refrigeration trainer, vacuum pump, micron gauge, core tools and a nitrogen cylinder. Students hook up, pull a vacuum, break with nitrogen and run a decay test, then get a graded debrief. Drawn in a flat illustrated style with a shop-yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-<h1>Evacuation Bench<small>v16.47</small></h1>
+<h1>Evacuation Bench<small>v16.48</small></h1>
 <span id="sum"></span>
 <button id="lvb">Levels</button><button id="lbb">Board</button><button id="hlp" class="g">How to play</button><button id="sgb" class="g">Study guide</button>
 <button id="setb">Job setup</button>
@@ -218,7 +218,8 @@
    <li>Every part of the bench (each side of the trainer, each access fitting, each core tool body, each hose, the pump inlet, the evacuation manifold and the nitrogen regulator outlet) holds its own gas. Each open path lets gas flow from high to low pressure. Flow gets easier at higher pressure, so the pull is fast at first and slow near the bottom. Each hose is split into 3 sections. Volumes are estimates: about 200 cubic inches for the trainer, 3.6 per 3/8" hose. The vacuum hoses are modeled as 3/8" inside diameter (Appion MegaFlow) and drawn at about 1/2" outside diameter.</li>
    <li>Time: Auto speed (on by default) runs the job 20 times faster while the student is only waiting (pump pulling, nitrogen sitting, hold running) and drops to real time at each decision point: about 3,000 microns with the ballast open, a stall, below 300, the hold passing or failing, the nitrogen at 5 minutes. In Checkoff it runs at 10x and never slows or speaks. Turning Auto speed off brings back Speed 1x/5x. Skip 5, 10 and 15 minutes stay in the tray. Every option runs the model second by second, so stalls, oil, leaks and the hold are tracked the same way.</li>
    <li>Help levels (Job setup): Guided shows a Next step card and highlights the part to tap, and pauses on a serious mistake with Undo or Keep going. Practice has a checklist and a Show the next step button (counted as a hint). Checkoff has no help, no checklist and no undo. The score report shows the help level, hints and undos.</li>
-   <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v16.47 is the 16th major version and the 47th overall. v15.43 was called v43 before.</li>
+   <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v16.48 is the 16th major version and the 48th overall. v15.43 was called v43 before.</li>
+   <li>v16.48: pulling again on oil that turned cloudy during a nitrogen break costs one Best practice item. It can't fail a level, and changing the oil at any point before the finish clears it. Oil that turns milky is still graded by the clean oil item instead, never both. Cloudy oil is easier to see in the oil window. Fixes from a full test of all 11 levels. Phone: a button in the bar opens the call, the fault list and Finish; the rise per minute during a hold keeps updating; warning cards no longer cover the Finish question; the panel closes after Still wet or Can't tell yet. Coach: it points out a side left shut or a vacuum hose that came off during a pull, waits for an oil change on the JB DV-6, and always names a next step. Grading: time the gauge spends on the pump for the pump and rig tests no longer counts against it. Drawing: graph times no longer overlap on long jobs, and two labels moved off other parts.</li>
    <li>v16.47 (a new student's first five minutes): Level 1 is a first pull on a rig that is already hooked up, in 6 taps, instead of a 13-part tour. Taps that land close to a part count. The Level 2 drill is still timed and graded when the system is opened to the running pump, then it shows the pull down to 300 at 18x (16 seconds at most, with a skip button) before the score. A clean level ends on one card with the next level as the main button and the replay without the coach under it. The highlight follows the bench when an upright phone resizes it. The JB DV-6 gas ballast is drawn as a black hand valve that sits higher when it is open.</li>
    <li>v15.46 (gas ballast vapor): a light vapor stays at the pump exhaust while the gas ballast is open, even in a deep vacuum. It stops when the ballast is closed.</li>
    <li>v15.45 (nitrogen break and pump vapor): after the 5-minute soak, the micron gauge comes off, the nitrogen is swept out the far core tool down to about 5 psig, the hose and gauge go back on, and the ball valves ease open to the running pump over about 4 seconds. A new Best practice item grades the sweep-down (7.5 psig or less when the system is opened to the pump, gauge off during the sweep). Exhaust vapor follows the same gas load as the pump's note and stops in a deep vacuum. The note about calling the hold sooner in the lab is gone.</li>

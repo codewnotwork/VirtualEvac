@@ -121,7 +121,7 @@ function sysArt(){
   +(G.port[s].tool?'':`<rect x="277" y="${y-5}" width="6" height="10" fill="#d8bd72" stroke="#6b5a2e" stroke-width=".8"/>`+[278.5,280.3,282].map(x=>`<line x1="${x}" y1="${y-5}" x2="${x}" y2="${y+5}" stroke="#6b5a2e" stroke-width=".6"/>`).join(''))
   +(G.port[s].tool||hoseAt('sys'+s)?'':`<rect x="275" y="${y-9}" width="10" height="18" rx="2" fill="#1d1f20"/><line x1="277" y1="${y-9}" x2="277" y2="${y+9}" stroke="#3b444a"/>`)});
  return g}
-function oilCol(o){const a=[[201,150,60],[214,196,160]],c=a[0].map((v,i)=>Math.round(v+(a[1][i]-v)*Math.min(1,o*1.2)));return`rgb(${c.join(',')})`}
+function oilCol(o){const a=[[201,150,60],[226,214,188]],q=Math.max(0,Math.min(1,(o-.12)/.1)),k=Math.min(1,o*.8+.45*q),c=a[0].map((v,i)=>Math.round(v+(a[1][i]-v)*k));return`rgb(${c.join(',')})`}
 function oilExtras(o,ov){let g='';const jc=o.jx+17,fx=o.fx,fy=o.fy;
  if(ov.jug>0)g+=`<g opacity="${ov.jug}"><path d="M${o.jx} ${o.jy} h34 l-3 44 h-28z" fill="#e8eaeb" fill-opacity=".85" stroke="#59616a"/><rect x="${o.jx+3}" y="${o.jy+44-40*ov.jugFill}" width="28" height="${40*ov.jugFill}" fill="${ov.old}" opacity=".9"/><text x="${jc}" y="${o.jy+56}" font-size="7" text-anchor="middle" fill="var(--mute)" font-family="Barlow">used oil</text></g>`;
  if(ov.stream==='drain')g+=`<path d="M${o.dx} ${o.dy} Q${(o.dx+jc)/2} ${o.dy-3} ${jc} ${o.jy+30}" fill="none" stroke="${ov.old}" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 3" class="flow"/>`;
@@ -185,7 +185,7 @@ function pumpArt(){const m=G.pm;let g='';const ov=oilView(),oc=ov.c;
   g+=`<rect x="546" y="424" width="20" height="16" rx="2" fill="url(#brass)" stroke="#6b5a2e"/>`+[550,554,558,562].map(x=>`<line x1="${x}" y1="425" x2="${x}" y2="439" stroke="#8a6a22" stroke-width=".8"/>`).join('');
   g+=`<rect x="549" y="350" width="14" height="76" rx="2" fill="url(#brass)" stroke="#6b5a2e" stroke-width="1.2"/><rect x="530" y="350" width="52" height="12" rx="2" fill="url(#brass)" stroke="#6b5a2e" stroke-width="1.2"/><rect x="526" y="352" width="6" height="8" fill="url(#brass)" stroke="#6b5a2e"/><rect x="580" y="352" width="6" height="8" fill="url(#brass)" stroke="#6b5a2e"/><rect x="551" y="340" width="10" height="11" rx="2" fill="url(#brass)" stroke="#6b5a2e"/><rect x="549.5" y="335" width="13" height="6" rx="2" fill="url(#brass)" stroke="#6b5a2e"/>`;
   {const o=m.v1,y=398;g+=hit('mv','1',PAD(556,y,19)+`<circle cx="556" cy="${y}" r="6.5" fill="#c9a24a" stroke="#6b5a2e" class="hl"/><g transform="rotate(${o?-90:0} 556 ${y})"><rect x="553" y="${y-4}" width="32" height="8" rx="3.5" fill="#1f5fa8" stroke="#0d2f57"/></g><circle cx="556" cy="${y}" r="2.2" fill="#c4cace" stroke="#333" stroke-width=".6"/>`,`Evacuation manifold valve ${o?'open':'closed'}`)+plab(o?568:592,y+3,o?'open':'closed','start')}
-  g+=T(526,600,'Vacuum pump (JB DV-6) + evacuation manifold',12,700);
+  g+=T(526,600,'Vacuum pump (JB DV-6) + manifold',12,700);
  }
  return g}
 function regGauge(cx,cy,r,v,mx,unit){const fr=Math.max(0,Math.min(v,mx))/mx,A=q=>(225-270*q)*Math.PI/180,a=A(fr);let t='';

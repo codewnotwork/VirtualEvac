@@ -36,7 +36,7 @@ function phSheet(){const B=document.body;if(typeof G!=='undefined'&&G&&G.done&&!
  // a button in the menu opens its dialog, so the menu closes behind it
  document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('button')&&PH.mode){const keep=e.target.id==='snd';if(!keep)phClose()}});
  // Finish and Leave in the graph and job panel close the panel, so their "Are you sure?" card and the debrief aren't left under it
- document.addEventListener('click',e=>{if(PH.mode&&e.target.closest('#finside,#leave,#finc'))phClose()});
+ document.addEventListener('click',e=>{if(PH.mode&&e.target.closest('#finside,#leave,#finc,[data-call="wet"],[data-call="unsure"]'))phClose()}); // v16.48: after Still wet or Can't tell yet the next step is on the bench
  document.addEventListener('click',e=>{const tb=e.target.closest('#timeb');if(tb&&tb._k){G.slowUntil=0;phClose();live();return}if(tb){const on=!document.body.classList.contains('timeopen');phClose();document.body.classList.toggle('timeopen',on)}
   else if(document.body.classList.contains('timeopen')&&e.target.closest('.tg-time [data-skip],.tg-time #rate'))phClose()});
  // a new debrief always shows
