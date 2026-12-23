@@ -41,8 +41,7 @@ function lbQuit(){if(G&&G.started&&!G.done)lbEv('quit',`Left ${lbWhat()} unfinis
 /* called by stepSound() when a checklist step turns done */
 function lbStep(t){lbEv('step',t)}
 /* the run's numbers for the board */
-function lbRunData(){const its=G.res.its,f=G.f,crit=[];
- if(f.airSys/ATMU>=.05||f.msg.airBreak)crit.push('air let into the system');if(f.msg.sysIn)crit.push('a system in a vacuum opened to the room');if(f.vented)crit.push('nitrogen vented through a stopped pump');
+function lbRunData(){const its=G.res.its,crit=critErrs();
  return{level:G.level,cond:G.jt==='full'?G.cond:'',right:its.filter(i=>i.ok&&!i.na).length,graded:its.length,hints:G.hints||0,undos:G.undos||0,guided:!!G.guided,crit:crit.join('; '),sec:Math.max(1,G.jt==='hook'?(G.drill?G.drill.t:1):Math.round(G.t)),mode:lbMode(),
   trainer:G.jt==='full'?{dry:'dry and tight',double:'wet',triple:'very wet',leak:'leaking'}[G.cond]:G.jt==='fault'?'fault: '+G.fault:G.jt==='hook'?'hook-up':'',name:lbName(),cls:lbCls(),dev:LB.dev,sid:LB.sid,ver:VER,
   missed:its.filter(i=>!i.ok&&!i.na).map(i=>i.h).join('; ')}}
@@ -50,7 +49,7 @@ function lbRunData(){const its=G.res.its,f=G.f,crit=[];
 function cpHide(){['cp','who','cpm','cpt'].forEach(id=>{const e=$(id);if(!e)return;const l=e.closest('label');(l||e).hidden=true})}
 /* v37: every finished Checkoff is saved to the private Checkoffs tab (never the board) */
 function lbCheckoff(r){const el=$('lbline');if(!r)return;r.name=getName();r.cls=lbCls();
- r.passed=!r.crit&&r.right===r.graded;r.pump=G.pump==='vp'?'VP87':'JB DV-6';r.setup=sv()?'SV':'Core';r.toolFault=G.tf?TF[G.tf].replace(/,.*$/,''):'';r.faultFound=G.tf?(G.tfFixed&&G.tfFixedPre?'Yes':G.tfFixed?'Late':'No'):'';
+ r.passed=coPass(G.res.its);r.pump=G.pump==='vp'?'VP87':'JB DV-6';r.setup=sv()?'SV':'Core';r.toolFault=G.tf?TF[G.tf].replace(/,.*$/,''):'';r.faultFound=G.tf?(G.tfFixed&&G.tfFixedPre?'Yes':G.tfFixed?'Late':'No'):'';
  if(el)el.innerHTML='<div class="small lbl" id="lbps">Saving your Checkoff for your instructor…</div>';
  const done=x=>{const m=$('lbps');if(!m)return;if(!x||!x.ok){m.innerHTML=`Checkoff not saved: ${esc(x&&x.msg||'the sheet did not answer')}. <button class="g" id="lbretry">Try again</button> Or use Copy score report below.`;$('lbretry').onclick=()=>lbCheckoff(r);return}
   m.textContent=`Checkoff saved for your instructor (${r.cls}). Checkoffs never show on the class board.`;cpHide()};
@@ -77,7 +76,7 @@ function lbPost(r){const el=$('lbline');if(!r)return;r.name=lbName();r.cls=lbCls
   cpHide();m.innerHTML=`Posted to ${esc(r.cls)}${x.score!==s.score?` (official score ${x.score})`:''}: you're <b>#${x.rank} of ${x.of}</b> on Level ${x.level}${x.best>x.score?`. Your best here is still ${x.best}`:x.newBest&&x.of>0?'. That\'s your best here':''}. <button class="g" id="lbsee">See the board</button>`;$('lbsee').onclick=()=>lbOpen(r.level)};
  lbCall('postRun',[r],done,e=>done({ok:false,msg:e&&e.message||'no connection'}))}
 /* join: name + class code, checked by the sheet */
-function lbJoin(cb){LB.joinCb=cb||null;$('jnm').value=lbName();$('jcl').value=lbCls();$('jerr').textContent='';$('jform').hidden=false;$('jpin').hidden=true;$('jgo').disabled=false;$('joindlg').hidden=false;setTimeout(()=>($('jnm').value?$('jcl'):$('jnm')).focus(),30)}
+function lbJoin(cb){LB.joinCb=cb||null;$('jnm').value=lbName();$('jcl').value=lbCls();$('jerr').textContent='';$('jgo').disabled=false;$('joindlg').hidden=false;setTimeout(()=>($('jnm').value?$('jcl'):$('jnm')).focus(),30)}
 function lbJoinGo(){const n=$('jnm').value.trim(),c=$('jcl').value.trim();if(!n){$('jerr').textContent='Type the name you want on the board.';$('jnm').focus();return}if(!c){$('jerr').textContent='Type the class code your instructor gave you.';$('jcl').focus();return}
  pgJoin(n,c)}
 function lbJoinDone(x){const was=getName();setName(x.name);$('nm').value=x.name;lbSet('evb_class',x.code);lbSet('evb_joinskip','');$('jerr').textContent='';$('joindlg').hidden=true;lbEv('join',was&&nkey(was)!==nkey(x.name)?`Changed name from ${was} to ${x.name}, class ${x.code}`:`Joined ${x.code} as ${x.name}`,true);lbWho();pgLine();const cb=LB.joinCb;LB.joinCb=null;if(cb)cb()}

@@ -38,6 +38,7 @@ Version history lives in Git. The pre-split single-file game is commit `9bc89ae`
 A student who joins the class has their levels saved to the Sheet's **Progress** tab, one row per name and class code. Each name can be used once per class. Saves are merged on both ends, so nothing a student has earned is ever overwritten.
 
 - **A phone lost its data:** type `yes` in the **Let back in** column of the student's row, then have them join again with the same name and class code. The `yes` clears itself.
+- **A shared computer:** each name keeps its own levels there, and a student who comes back types their name again.
 - **A second device:** the student copies their code from Levels > Move my progress and loads it there.
 
 ## Version numbers
