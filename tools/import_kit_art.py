@@ -15,7 +15,8 @@ import json, re, sys, pathlib
 
 KIT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '../hvac-bench-art/kit')
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'js' / 'art.js'
-PANEL = 'light-dark(#eceeef,#262c30)'
+KIT_PANEL = 'light-dark(#eceeef,#262c30)'
+PANEL = 'var(--panel)'   # the same pair, in css/game.css: light-dark() needs iOS 17.5
 
 
 def children(svg):
@@ -55,6 +56,7 @@ def is_port(e, ys):
 def tidy(e):
     e = re.sub(r'></(rect|path|line|circle|polyline|ellipse|polygon|stop)>', '/>', e)
     # labels on the panel follow the theme, like the rest of the bench
+    e = e.replace(KIT_PANEL, PANEL)
     e = e.replace('stroke="#eceeef"', f'stroke="{PANEL}"')
     if e.startswith('<text') and 'fill="#1C2023"' in e:
         e = e.replace('fill="#1C2023"', 'fill="var(--ink)"')

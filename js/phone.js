@@ -1,9 +1,10 @@
 /* ================= phone layout (v38) =================
    On a phone the page never scrolls. The bench fills the screen and the controls sit beside it (landscape) or above and
    below it (portrait). The menu bar, the graph and job panel and the debrief open over the bench and close again.
-   Phone landscape: shorter than 561 px. Phone portrait: narrower than 761 px. Tablets and computers keep the normal page. */
+   Phone landscape: shorter than 561 px, or a folding phone opened flat (up to 680 px tall and 1000 px wide, touch only).
+   Phone portrait: narrower than 761 px. Tablets and computers keep the normal page. */
 const PH={mode:null,home:new Map()};
-function phoneMode(){const w=innerWidth,h=innerHeight;return w>h?(h<=560?'land':''):(w<=760?'port':'')}
+function phoneMode(){const w=innerWidth,h=innerHeight;return w>h?(h<=560||(h<=680&&w<=1000&&matchMedia('(pointer:coarse)').matches)?'land':''):(w<=760?'port':'')}
 // put a node into the side column, leaving a marker so it can go back where it came from
 function phTake(id,into){const n=$(id);if(!n||n.parentNode===into)return;if(!PH.home.has(id)){const m=document.createComment('ph:'+id);n.parentNode.insertBefore(m,n);PH.home.set(id,m)}into.appendChild(n)}
 function phGive(id){const n=$(id),m=PH.home.get(id);if(n&&m&&m.parentNode)m.parentNode.insertBefore(n,m)}
@@ -43,5 +44,9 @@ function phSheet(){const B=document.body;if(typeof G!=='undefined'&&G&&G.done&&!
  new MutationObserver(()=>{if(!$('res').hidden){document.body.classList.remove('reshide');phClose()}}).observe($('res'),{attributes:true,attributeFilter:['hidden']});
  new MutationObserver(()=>{const s=$('sum'),p=$('phsum');if(p&&s)p.textContent=s.textContent}).observe($('sum'),{childList:true,characterData:true,subtree:true});
  if(window.ResizeObserver){const ro=new ResizeObserver(phSize);ro.observe($("sdtop"));ro.observe($("sdmid"))}
- addEventListener('resize',phoneApply);addEventListener('orientationchange',()=>setTimeout(phoneApply,150));
+ // iPhones have no full screen for web pages, so the button would do nothing there
+ {const d=document,el=d.documentElement;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled)||!(el.requestFullscreen||el.webkitRequestFullscreen)){$('phfs').hidden=true;d.body.classList.add('nofs')}}
+ // an iPhone can leave the page pushed up after its keyboard closes, which puts every tap off target
+ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(PH.mode&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))scrollTo(0,0)},80));
+ addEventListener('resize',phoneApply);addEventListener('orientationchange',()=>[150,600].forEach(ms=>setTimeout(phoneApply,ms)));
  phoneApply()})();

@@ -128,3 +128,23 @@ body.phl #dock .dkt:has(.dka)>.small{display:none}
 /* upright: a question gives the bench back the message strip's room; and the strip's clipped third line no longer peeks out under it */
 body.php #sdmid:has(#dock.ask) .strip{display:none}
 body.phone .strip{padding-bottom:0;margin-bottom:0}
+/* v16.49: iPhones have no full screen button, so Undo and Pause move over into its place */
+body.nofs.php #phacts{right:calc(58px + env(safe-area-inset-right))}
+/* v16.49: holding or tapping the bench quickly doesn't bring up the iPhone's callout, magnifier or gray flash */
+#bench,.tray,.purgeb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* v16.49: sideways with the browser's bars showing, most phones have 280 to 350 px of height, not the full 390. The step's own words come first:
+   the message strip gives up its room once hoses are listed, and on the shortest screens the four tools share one row */
+@media(max-height:400px){body.phl #sdmid:has(.tray .chip) .strip{display:none}}
+@media(max-height:375px){body.phl .tray .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.phl .tray .tile{flex-direction:column;justify-content:center;gap:1px;height:52px;padding:2px 1px;font-size:11px;line-height:1;text-align:center}
+ body.phl .tray .tile img{width:100%;height:25px}body.phl .tray .chip{min-height:32px;padding:2px 7px}
+ body.phl #dock:not([hidden]){padding:4px 9px}body.phl #dock.ask .dka button{min-height:34px;font-size:13px}}
+/* v16.49: upright on a short phone (iPhone SE), a question takes the tools' room so all of it shows and the bench stays a useful size */
+@media(max-height:620px){body.php #sdmid:has(#dock.ask) .tray{display:none}body.php #dock.ask:not([hidden]),body.php #dock.ask .dkt:has(.dka){max-height:46vh}}
+/* v16.49: the shortest of all (small Androids sideways, 280 to 310 px) */
+@media(max-height:310px){body.phl #side:not([hidden]),body.phl #sdmid{gap:4px}body.phl #sdtop button,body.phl #phacts button{height:32px;min-height:32px;padding-block:0}
+ body.phl .tray .tile{height:44px}body.phl .tray .tile img{height:19px}body.phl .tray .chip,body.phl .tray .purgeb{min-height:28px;padding-block:0}body.phl #dock.ask .dka{gap:4px}body.phl #dock.ask .dka button{min-height:32px;line-height:1.1}}
+/* v16.49: big phones sideways (376 to 440 px) go to one row of tools while the purge button shows, so the step's words stay whole */
+@media(max-height:440px){body.phl #sdmid:has(#purge) .strip{display:none}body.phl .tray:has(#purge) .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.phl .tray:has(#purge) .tile{flex-direction:column;justify-content:center;gap:1px;height:52px;padding:2px 1px;font-size:11px;line-height:1;text-align:center}body.phl .tray:has(#purge) .tile img{width:100%;height:25px}}
+@media(max-height:310px){body.phl .tray:has(#purge) .tile{height:44px}body.phl .tray:has(#purge) .tile img{height:19px}}

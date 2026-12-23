@@ -164,7 +164,8 @@ function watch(dt,sysSet){
  }
 function ev(k,msg,stay=true){const E=G.evs||(G.evs={});if(E[k])return;E[k]=true;if(!auto||G.mode==='checkoff')return;G.slowUntil=stay?Infinity:performance.now()+6000;if(G.mode==='practice'&&msg){log(msg,'g');ting()}}
 // Auto speed: fast while the student is only waiting on the pump, the nitrogen or the hold; real time for anything that needs a decision.
-function rate(){if(!G)return 1;if(G.payoff)return['H','L'].some(s=>G.port[s].tvT!=null)?1:18;if(G.jt==='tour')return G.tour.i>=4&&!tourReady()?PAYRATE:1;if(!auto)return speed;const now=performance.now();if(G.pending||G.tool||G.oilAnim||G.purge||['H','L'].some(s=>G.port[s].anim||G.port[s].tvT!=null))return 1;if(now<(G.slowUntil||0))return 1;
+// v16.49: real time while a menu is open: on a small phone a tap near two parts asks which one, and the pull ran on past the ballast point meanwhile
+function rate(){if(!G)return 1;if(G.payoff)return['H','L'].some(s=>G.port[s].tvT!=null)?1:18;if(G.jt==='tour')return G.tour.i>=4&&!tourReady()?PAYRATE:1;if(!auto)return speed;const now=performance.now();if(G.menu||G.pending||G.tool||G.oilAnim||G.purge||['H','L'].some(s=>G.port[s].anim||G.port[s].tvT!=null))return 1;if(now<(G.slowUntil||0))return 1;
  const f=G.f,br=f.breaks[f.breaks.length-1],hd=f.holds[f.holds.length-1],wait=G.stat.pumpConn||(br&&!br.done&&!G.n2.cyl)||(br&&!br.done&&br.peak>=1)||(hd&&!hd.done)||G.sw.run;return wait?(G.mode==='checkoff'?10:20):1}
 // v16.47: the hook-up drill is timed and graded when it is opened to the running pump, then the student gets to watch it pull down before the score
 const PAYRATE=12,PAYMAX=16;
