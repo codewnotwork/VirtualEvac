@@ -88,7 +88,7 @@ function tagShow(){const c=$('tagcard');if(!G||!c)return;const P0=G.p0>0;
  c.innerHTML=`<div class="tagh">JOB TAG</div><p class="tagl">Before you got here:</p><p class="tagb">${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(G.story.replace(/^Before you got here: /,'')))}</p><p class="tagn ${P0?'pos':''}">${P0?`Now: about ${G.p0} psig of nitrogen is still in the system.`:'Now: 0 psig. No nitrogen pressure is left in the system.'}</p>${G.mode!=='checkoff'&&P0?`<p class="tagp">Plan: open the gas ballast and start the pump first. Then open the core tool ball valves, so the nitrogen goes out through the running pump and no air gets in.</p>`:''}<div class="row"><button id="tagok">Got it</button></div>`;
  c.hidden=false;$('tagok').onclick=()=>{c.hidden=true};$('tagok').focus()}
 function sysArt(){
- const yH=portY('H'),yL=portY('L');let g='';
+ const yH=portY('H'),yL=portY('L');let g=KIT_DEFS;
  g+=T(170,138,G.name,15,700)+T(170,154,'R-404A',12,400,'middle','var(--mute)');
  g+=G.tagRead?tagArt():mv('tag',tagArt());
  const RD='#d0342c',OR='#e08a1e',BL='#1f6fd1',BBG='var(--panel)';
@@ -116,10 +116,9 @@ function sysArt(){
   g+=`<rect x="236" y="${yL-9}" width="18" height="18" fill="#c9a85a" stroke="#6b5a2e"/>`+fl([[270,yL+14],[270,565],[250,565]],BL,8);
   g+=svValve('L',270,yL,'Suction service valve',232,yL+40);
  }
- // v40: the kit's Schrader access port: copper stub, brass hex body, threaded 1/4" male flare nose. The black cap covers the nose while it's on.
- if(!sv())['H','L'].forEach(s=>{const y=portY(s);g+=`<rect x="260" y="${y-5}" width="9" height="10" rx="1" fill="#b87333" stroke="#7a4a1f" stroke-width=".8"/><path d="M268 ${y-9} h8 l1.8 2.5 v13 l-1.8 2.5 h-8 l-1.8 -2.5 v-13z" fill="#c9a85a" stroke="#6b5a2e"/><line x1="269" y1="${y-4}" x2="275" y2="${y-4}" stroke="#6b5a2e" stroke-width=".7"/><line x1="269" y1="${y+4}" x2="275" y2="${y+4}" stroke="#6b5a2e" stroke-width=".7"/>`
-  +(G.port[s].tool?'':`<rect x="277" y="${y-5}" width="6" height="10" fill="#d8bd72" stroke="#6b5a2e" stroke-width=".8"/>`+[278.5,280.3,282].map(x=>`<line x1="${x}" y1="${y-5}" x2="${x}" y2="${y+5}" stroke="#6b5a2e" stroke-width=".6"/>`).join(''))
-  +(G.port[s].tool||hoseAt('sys'+s)?'':`<rect x="275" y="${y-9}" width="10" height="18" rx="2" fill="#1d1f20"/><line x1="277" y1="${y-9}" x2="277" y2="${y+9}" stroke="#3b444a"/>`)});
+ // v53: the kit's Schrader port and brass cap. A cap that comes off sits on the top deck until its port is free again.
+ if(!sv())['H','L'].forEach((s,i)=>{const y=portY(s),off=G.port[s].tool||hoseAt('sys'+s);
+  g+=`<g transform="translate(259 ${y}) scale(.25) translate(0 -32)">${KIT_PORT}</g><g transform="${off?`translate(${272+i*26} 379) scale(.36)`:`translate(275 ${y}) rotate(90) scale(.26)`} translate(-32 -57)">${KIT_CAP}</g>`});
  return g}
 function oilCol(o){const a=[[201,150,60],[226,214,188]],q=Math.max(0,Math.min(1,(o-.12)/.1)),k=Math.min(1,o*.8+.45*q),c=a[0].map((v,i)=>Math.round(v+(a[1][i]-v)*k));return`rgb(${c.join(',')})`}
 function oilExtras(o,ov){let g='';const jc=o.jx+17,fx=o.fx,fy=o.fy;
