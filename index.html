@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evacuation Bench Game v16.49</title>
+<title>Evacuation Bench Game v16.50</title>
 <meta name="claude:search" content="An HVAC/R training game: a virtual evacuation bench with a refrigeration trainer, vacuum pump, micron gauge, core tools and a nitrogen cylinder. Students hook up, pull a vacuum, break with nitrogen and run a decay test, then get a graded debrief. Drawn in a flat illustrated style with a shop-yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-<h1>Evacuation Bench<small>v16.49</small></h1>
+<h1>Evacuation Bench<small>v16.50</small></h1>
 <span id="sum"></span>
 <button id="lvb">Levels</button><button id="lbb">Board</button><button id="hlp" class="g">How to play</button><button id="sgb" class="g">Study guide</button>
 <button id="setb">Job setup</button>
@@ -39,14 +39,15 @@
 </div></div>
 <div class="dlg" id="levels" hidden><div role="dialog" aria-label="Levels" class="sg">
 <div class="row" style="justify-content:space-between"><h2>Levels</h2><button id="lvx" class="g">Close</button></div>
-<p class="small expl" style="margin:4px 0 10px">Each level teaches one part of the job and takes a few minutes. Pass a level to open the next one. Your progress is saved in this browser.</p>
+<p class="small expl" style="margin:4px 0 10px">Each level teaches one part of the job and takes a few minutes. Pass a level to open the next one.</p>
+<p class="small" id="lvsave" style="margin:0 0 10px" aria-live="polite">Your progress is saved in this browser.</p>
 <div class="today"><h3 style="margin:0">Today</h3><div id="lvres"></div><div id="lvcont"></div>
 <p class="small" style="margin:8px 0 0"><b>Job of the day.</b> <span id="lvday"></span></p><div class="qd"><button data-day="1" id="daygo">Play today's job</button></div>
 <div id="lvweak"></div><p class="small" id="lvreads" style="margin:8px 0 0"></p>
 <details class="qdd" style="margin-top:8px"><summary class="small"><b>Quick drills</b> (3)</summary><p class="small expl" style="margin:4px 0 0">About 2 minutes each, in Practice. The game hooks up and runs the first pull, then you make the decisions. They don't post to the board.</p><div class="qd" id="lvqd"></div></details></div>
 <h3 style="margin:14px 0 6px">All levels</h3>
 <div id="lvgrid" class="lvgrid"></div>
-<details style="margin-top:12px"><summary>Move my progress to another device</summary><p class="small" style="margin:6px 0">Your progress lives in this browser. Copy your progress code and paste it on the other device (or keep it somewhere safe in case this browser gets cleared).</p><div class="row"><button class="g" id="pcget">Show my progress code</button><button class="g" id="pcload">Load a code</button><button class="g" id="lcard">Print a lab card</button></div><textarea id="pctxt" rows="3" style="width:100%;margin-top:6px;font:16px/1.3 ui-monospace,monospace" placeholder="Paste a progress code here, then tap Load a code" aria-label="Progress code"></textarea><span class="small" id="pcmsg" aria-live="polite"></span></details>
+<details style="margin-top:12px"><summary>Move my progress to another device</summary><p class="small" style="margin:6px 0">Copy your progress code and load it on the other device. It brings your name, class and levels (or keep it somewhere safe in case this browser gets cleared).</p><div class="row"><button class="g" id="pcget">Show my progress code</button><button class="g" id="pcload">Load a code</button><button class="g" id="lcard">Print a lab card</button></div><textarea id="pctxt" rows="3" style="width:100%;margin-top:6px;font:16px/1.3 ui-monospace,monospace" placeholder="Paste a progress code here, then tap Load a code" aria-label="Progress code"></textarea><span class="small" id="pcmsg" aria-live="polite"></span></details>
 <input type="checkbox" id="lvguide" hidden>
 <p class="small expl" style="margin:8px 0 0">Want to set up your own job instead? Close this and use <b>Job setup</b>.</p>
 </div></div>
@@ -218,7 +219,8 @@
    <li>Every part of the bench (each side of the trainer, each access fitting, each core tool body, each hose, the pump inlet, the evacuation manifold and the nitrogen regulator outlet) holds its own gas. Each open path lets gas flow from high to low pressure. Flow gets easier at higher pressure, so the pull is fast at first and slow near the bottom. Each hose is split into 3 sections. Volumes are estimates: about 200 cubic inches for the trainer, 3.6 per 3/8" hose. The vacuum hoses are modeled as 3/8" inside diameter (Appion MegaFlow) and drawn at about 1/2" outside diameter.</li>
    <li>Time: Auto speed (on by default) runs the job 20 times faster while the student is only waiting (pump pulling, nitrogen sitting, hold running) and drops to real time at each decision point: about 3,000 microns with the ballast open, a stall, below 300, the hold passing or failing, the nitrogen at 5 minutes. In Checkoff it runs at 10x and never slows or speaks. Turning Auto speed off brings back Speed 1x/5x. Skip 5, 10 and 15 minutes stay in the tray. Every option runs the model second by second, so stalls, oil, leaks and the hold are tracked the same way.</li>
    <li>Help levels (Job setup): Guided shows a Next step card and highlights the part to tap, and pauses on a serious mistake with Undo or Keep going. Practice has a checklist and a Show the next step button (counted as a hint). Checkoff has no help, no checklist and no undo. The score report shows the help level, hints and undos.</li>
-   <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v16.49 is the 16th major version and the 49th overall. v15.43 was called v43 before.</li>
+   <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v16.50 is the 16th major version and the 50th overall. v15.43 was called v43 before.</li>
+   <li>v16.50 (saved progress): join your class and your levels are saved with your class too. Each name can be used once per class. To play on a second device, use Move my progress in Levels. If your phone loses your levels, ask your instructor.</li>
    <li>v16.49 (iPhones and short screens): colors show on iPhones older than iOS 17.5. Levels, Job setup and the other pop-ups end above the browser's bars, so their last buttons can be tapped, and the coach's highlight sits on the part. Sideways, the next step's words, the hose buttons and the purge button all fit on short phones; upright on an iPhone SE, a question shows in full. Folding phones opened flat get the phone layout. Text boxes no longer zoom the page on an iPhone, the Full screen button is hidden where the phone doesn't offer it, and the sound stops when you leave the game.</li>
    <li>v16.48: pulling again on oil that turned cloudy during a nitrogen break costs one Best practice item. It can't fail a level, and changing the oil at any point before the finish clears it. Oil that turns milky is still graded by the clean oil item instead, never both. Cloudy oil is easier to see in the oil window. Fixes from a full test of all 11 levels. Phone: a button in the bar opens the call, the fault list and Finish; the rise per minute during a hold keeps updating; warning cards no longer cover the Finish question; the panel closes after Still wet or Can't tell yet. Coach: it points out a side left shut or a vacuum hose that came off during a pull, waits for an oil change on the JB DV-6, and always names a next step. Grading: time the gauge spends on the pump for the pump and rig tests no longer counts against it. Drawing: graph times no longer overlap on long jobs, and two labels moved off other parts.</li>
    <li>v16.47 (a new student's first five minutes): Level 1 is a first pull on a rig that is already hooked up, in 6 taps, instead of a 13-part tour. Taps that land close to a part count. The Level 2 drill is still timed and graded when the system is opened to the running pump, then it shows the pull down to 300 at 18x (16 seconds at most, with a skip button) before the score. A clean level ends on one card with the next level as the main button and the replay without the coach under it. The highlight follows the bench when an upright phone resizes it. The JB DV-6 gas ballast is drawn as a black hand valve that sits higher when it is open.</li>
@@ -291,7 +293,8 @@
 <li>Only each student's best run on each level shows, ranked by score, then by time. Level 1 and Checkoff never post.</li></ol></details>
 <details class="lbd" id="lbinst"><summary>Instructor tools</summary><div id="lbinb"></div></details>
 </div></div>
-<div class="dlg" id="joindlg" hidden><div role="dialog" aria-label="Join the class board"><h2>Join the class board</h2><p class="small" style="margin:0">Your finished level runs post to your class leaderboard. Use your real name or a screen name: your choice. Ask your instructor for the class code.</p><label>Name on the board<input id="jnm" type="text" maxlength="24" autocomplete="nickname"></label><label>Class code<input id="jcl" type="text" maxlength="20" autocapitalize="characters" placeholder="Like BENCH-01"></label><p id="jerr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p><div class="row"><button id="jgo">Join</button><button id="jx" class="g">Not now</button></div><p class="small" style="margin:0">This device remembers you. To change it later, tap Board, then Change name or class.</p></div></div>
+<div class="dlg" id="joindlg" hidden><div role="dialog" aria-label="Join the class board"><div id="jform" class="jstep"><h2>Join the class board</h2><p class="small" style="margin:0">Your scores post to the class board, and your levels are saved. Use your real name or a screen name. Your instructor has the class code.</p><label>Name on the board<input id="jnm" type="text" maxlength="24" autocomplete="nickname"></label><label>Class code<input id="jcl" type="text" maxlength="20" autocapitalize="characters" placeholder="Like BENCH-01"></label><p id="jerr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p><div class="row"><button id="jgo">Join</button><button id="jx" class="g">Not now</button></div><p class="small" style="margin:0">This device remembers you. To change it later, tap Board, then Change name or class.</p></div>
+<div id="jpin" class="jstep" hidden><h2 id="jpt"></h2><p class="small" id="jpp" style="margin:0"></p><p id="jperr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p><div class="row" id="jpb"></div></div></div></div>
 <script src="js/setup.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/actions.js"></script>
@@ -300,6 +303,7 @@
 <script src="js/drawing.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/phone.js"></script>
+<script src="js/progress.js"></script>
 <script src="js/leaderboard.js"></script>
 </body>
 </html>

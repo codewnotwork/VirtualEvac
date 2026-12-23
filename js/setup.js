@@ -1,4 +1,4 @@
-const VER='v16.49'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
+const VER='v16.50'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
