@@ -349,7 +349,7 @@ function soundState(){const L=Object.values(G&&G.leaks||{}),st=G.stat||{},dt=Mat
  const fillRate=Math.max(0,(st.n2||0)/dt-out);return{escP,esc,inn,fillRate}}
 // how hard the pump is working on gas, 0 (deep vacuum) to 1 (pulling atmosphere). The pump's note and its exhaust vapor both follow it.
 const pumpLoad=()=>Math.max(0,Math.min(1,(Math.log10(Math.max(1,P('PI')))-Math.log10(1500))/(Math.log10(20000)-Math.log10(1500))));
-function sounds(){if(!AC||!SN.pump)return;const on=sound&&G&&!G.done,pon=on&&G.pm.on,t=AC.currentTime;
+function sounds(){if(!AC||!SN.pump)return;const on=sound&&G&&!G.done&&!introOn(),pon=on&&G.pm.on,t=AC.currentTime;
  SN.pump.set(pon,G&&G.N?.85*pumpLoad():0,G&&G.pm.ballast?1:0);
  const s=on?soundState():{escP:0,esc:0,inn:0,fillRate:0};
  SN.leak.set(s.escP,s.esc>0?Math.min(1,s.esc/3000):0);

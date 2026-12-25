@@ -448,6 +448,6 @@ let PCARM=0;$('pcload').onclick=()=>{const t=$('pctxt').value.trim().replace(/\s
 $('hlp')&&($('hlp').onclick=()=>{$('wmore').open=true;$('wgo').textContent='Got it';$('wgo').dataset.close='1';$('wlv').hidden=true;$('welcome').hidden=false});
 const instr=()=>{$('inst').hidden=location.hash!=='#instructor'};addEventListener('hashchange',instr);instr();
 let acc=0,acc2=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G&&!G.done&&G.started&&!G.paused){oilAnimStep();if(G.purge)purgeStep(dt);if(animStep(performance.now()))drawShafts(performance.now());tick(dt);acc+=dt;acc2+=dt;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G&&!G.done&&G.started&&!G.paused&&!introOn()){oilAnimStep();if(G.purge)purgeStep(dt);if(animStep(performance.now()))drawShafts(performance.now());tick(dt);acc+=dt;acc2+=dt;
  if(acc>.1){acc=0;flowMarks();draw();sounds()}if(acc2>.5){acc2=0;live();jobSave()}}requestAnimationFrame(loop)}
 function flowMarks(){G.flowing={};const pon=G.pm.on;Object.keys(G.hoses).forEach(k=>{const c=HC(k)[1];if(pon&&reach(c).has('PI')&&P(c)>2000)G.flowing[k]=true;if(k==='N'&&G.stat.n2>1)G.flowing[k]=true})}

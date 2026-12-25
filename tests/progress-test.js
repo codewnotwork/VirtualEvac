@@ -55,7 +55,7 @@ function script(){
  await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/';
  const br=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{}),errs=[];
  const dev=async(vp={width:390,height:664})=>{const c=await br.newContext({viewport:vp,hasTouch:vp.width<900,isMobile:vp.width<900,deviceScaleFactor:2});await c.route(/^https:/,r=>r.abort());return c};
- const open=async c=>{const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL0);await sleep(700);return p};
+ const open=async c=>{const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL0);await sleep(700);if(await p.isVisible('#ride'))await p.click('#rskip');return p};
  const shot=async(p,n)=>{if(process.env.SHOTS){fs.mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:`${process.env.SHOTS}/${n}.png`})}};
  const vis=(p,s)=>p.isVisible(s),txt=async(p,s)=>(await p.textContent(s)).replace(/\s+/g,' ').trim();
  const type=async(p,n,c='bench-01')=>{await sleep(100);/* the window moves the focus as it opens */await p.fill('#jnm',n);await p.fill('#jcl',c);await p.click('#jgo');await sleep(400+delay)};
