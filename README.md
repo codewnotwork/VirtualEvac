@@ -9,11 +9,12 @@ An interactive vacuum evacuation trainer for HVAC/R students (GRCC). Students ho
 | Path | What it is |
 |---|---|
 | `index.html` | Page layout only: the bench, tray, dialogs and panels, plus the tags that load the files below. GitHub Pages serves it. |
-| `css/game.css` | All the styles. |
+| `css/` | The styles: `game.css`, `phone.css` for the phone layout, and `intro.css` for the X-Ray intro. |
 | `js/` | The game code, in the order the page loads it (see the map below). |
 | `apps-script/Code.gs` | The class leaderboard service. It runs as an Apps Script web app on the instructor's Google Sheet and saves runs and student progress, serves the board, and keeps the usage log. |
 | `tools/import_kit_art.py` | Rebuilds `js/art.js` from the shared art kit: `python3 tools/import_kit_art.py ../hvac-bench-art/kit` |
-| `tests/` | Headless-Chrome test that plays the game against a simulated Sheet (`node tests/lbtest-pages.js` for the board, `node tests/progress-test.js` for saved progress; both need Playwright). |
+| `tools/make_intro_data.js` | Rebuilds `js/intro-data.js`, the X-Ray intro's bench picture and readings, from the game itself: `node tools/make_intro_data.js`. Rerun it when the setup A trainer, the VP87 or the vacuum model changes. |
+| `tests/` | Headless-Chrome test that plays the game against a simulated Sheet (`node tests/lbtest-pages.js` for the board, `node tests/progress-test.js` for saved progress, `node tests/intro-test.js` for the X-Ray intro; all need Playwright). |
 
 ## Code map: which file to open
 
@@ -29,6 +30,9 @@ The scripts are plain (not modules) and share one global scope, so a name declar
 | `js/drawing.js` | Drawing the bench and gear (pump, gauges, core tools, hoses, regulator), the air inrush effect, and sounds | How something looks or sounds |
 | `js/panels.js` | Screens and panels: coach, debrief, levels, guide, welcome, weak spots, bench sheet, the progress code, and the main animation loop | Text and layout of panels, levels, coaching, the loop |
 | `js/progress.js` | Saving each student's levels to the Sheet's Progress tab: the merge (the same block is in `Code.gs`), the save timing, and joining under a name | How progress is saved, merged or brought back |
+| `js/intro.js` | The X-Ray intro's seven stops: captions, cameras, pictures of the air and moisture, and when it opens | Changing the intro's words or pictures |
+| `js/intro-kit.js` | The intro's engine, from the shared intro kit in the hvac-bench-art repo | How the intro plays: buttons, X-Ray sweep, camera |
+| `js/intro-data.js` | The intro's bench picture and readings. Don't edit it by hand. | Nothing: rerun `tools/make_intro_data.js` |
 | `js/leaderboard.js` | The class board: `LB_URL`, the calls to the Apps Script, board score, join dialog, the board, instructor tools, usage log, then the start-up lines and `window.__T` (the test hook) | The leaderboard, or how the game starts |
 
 Version history lives in Git. The pre-split single-file game is commit `9bc89ae`.

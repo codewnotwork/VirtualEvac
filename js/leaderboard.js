@@ -150,8 +150,8 @@ function lbUsage(){const box=$('iusage'),sel=$('iuse');if(!box)return;const c=se
 /* ---------- wiring ---------- */
 $('lbb').onclick=()=>lbOpen();$('lbx').onclick=()=>{$('board').hidden=true;clearInterval(LB.timer)};$('lbrf').onclick=()=>lbLoad();$('lbj2').onclick=()=>lbJoin(()=>{LB.cls=lbCls();lbLoad()});
 $('jgo').onclick=lbJoinGo;$('jx').onclick=()=>{$('joindlg').hidden=true;LB.joinCb=null;lbSet('evb_joinskip',String(Date.now()))};['jnm','jcl'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')lbJoinGo()});
-if(lbOnline()){lbEv('open',`${innerWidth}×${innerHeight} ${/iPhone|Android.+Mobile/.test(navigator.userAgent)?'phone':/iPad|Android|Tablet/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))?'tablet':'computer'}${lbJoined()?'':' (not joined)'}`,true);if(!lbJoined())setTimeout(()=>lbJoin(),400)}
+if(lbOnline()){lbEv('open',`${innerWidth}×${innerHeight} ${/iPhone|Android.+Mobile/.test(navigator.userAgent)?'phone':/iPad|Android|Tablet/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))?'tablet':'computer'}${lbJoined()?'':' (not joined)'}`,true);if(!lbJoined())setTimeout(()=>afterIntro(()=>lbJoin()),400)}
 else{const lb=$('lbb');if(lb)lb.title='The class board is live from your class link'}
 
 window.__T={LB,lbScore,parSec,K,get AC(){return AC},get G(){return G},act,finish,tick,P,newJob,checklist,dirty,reach,fast:false};
-RES0=jobLoad();newJob();JOBINIT=true;requestAnimationFrame(loop);if(RES0&&!$('levels').hidden)lvOpen();pgStart();
+RES0=jobLoad();newJob();JOBINIT=true;requestAnimationFrame(loop);if(RES0&&!$('levels').hidden)lvOpen();pgStart();introFirst();
