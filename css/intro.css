@@ -83,7 +83,7 @@ body.ride>*:not(#ride):not(script){display:none!important}
 @media(min-width:900px) and (min-height:561px){#rnav{flex-wrap:nowrap}#rnav>#rctl,#rnav>#rspd{flex:3 1 0;order:0;min-width:0}#rnav #rspd button{min-height:44px}#rnav:has(#rctl:not([hidden]),#rspd:not([hidden])) .dots{flex:1 0 auto}}
 @media(max-height:560px) and (orientation:landscape){#rnav>#rctl,#rnav>#rspd{order:-2}#rnext{flex:1 1 auto}}
 /* short phones on their side: everything fits without scrolling */
-@media(max-height:345px) and (orientation:landscape){#rcap{padding:7px 10px;gap:5px}#rcap p{font-size:16px;line-height:1.26}#rcap h2{font-size:21px;margin:0 0 2px}#rnav{gap:6px 8px}#rnav #rctl{flex-direction:row}#rnav #rctl button{padding:6px 4px;font-size:14px}}
+@media(max-height:345px) and (orientation:landscape),(max-height:420px) and (max-width:620px) and (orientation:landscape){#rcap{padding:7px 10px;gap:5px}#rcap p{font-size:16px;line-height:1.26}#rcap h2{font-size:21px;margin:0 0 2px}#rnav{gap:6px 8px}#rnav #rctl{flex-direction:row}#rnav #rctl button{padding:6px 4px;font-size:14px}}
 @media(max-width:340px) and (orientation:portrait){#rsum small{display:none}#rnav{gap:8px}#rtz,#rauto{padding-inline:8px!important;font-size:15px!important}}
 /* big screens: the words, buttons and side panels grow with the window (the picture always does) */
 @media(min-width:1500px) and (min-height:760px){#ride{--u:1.2}}@media(min-width:1850px) and (min-height:880px){#ride{--u:1.4}}@media(min-width:2400px) and (min-height:1150px){#ride{--u:1.8}}
@@ -103,4 +103,4 @@ body.ride>*:not(#ride):not(script){display:none!important}
 #rctl button{padding-inline:8px!important}#ride #rctl button{background:#1C2023;color:#eef1f2;border:2px solid #8a949a}#ride #rctl button[aria-pressed=true]{background:#f2c230;color:#1C2023;border-color:#f2c230}
 @media(min-width:900px){#rcap{min-height:196px}}
 /* the shortest phones on their side: the three hold buttons fit the narrow column, and the dots make room for them */
-@media(max-height:345px) and (orientation:landscape){#ride #rctl{gap:5px}#ride #rctl button{flex:1 1 0;padding-inline:4px!important;font-size:14px}#ride #rctl button+button{flex:0 0 auto}#rnav:has(#rctl:not([hidden])) .dots{display:none}}
+@media(max-height:345px) and (orientation:landscape),(max-height:420px) and (max-width:620px) and (orientation:landscape){#ride #rctl{gap:5px}#ride #rctl button{flex:1 1 0;padding-inline:4px!important;font-size:14px}#ride #rctl button+button{flex:0 0 auto}#rnav:has(#rctl:not([hidden])) .dots{display:none}}
