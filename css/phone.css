@@ -88,12 +88,10 @@ body.php #dock .dkt{max-height:30vh}
 body.php #coach:not([hidden]){max-height:30vh}
 body.php .tray{flex-wrap:nowrap;align-items:stretch}
 body.php .tray .tg-tools{flex-wrap:wrap}
-body.php .tray .tiles{grid-template-columns:repeat(5,minmax(0,1fr));flex:1}
+body.php .tray .tiles{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex:1}
 body.php .tray #timeb{display:flex;flex-direction:column;align-items:center;justify-content:center;height:64px;min-height:0;padding:2px;font-size:12px;gap:2px}
 body.php .tray .tile{height:64px}
 body.php .tray .tile img{width:100%;height:40px}
-/* v16.48: "Micron gauge" takes two lines, so its picture is shorter and the label stays inside the tile */
-body.php .tray .tile[data-t="gauge"] img{height:31px}
 body.php #phacts{position:fixed;z-index:3;right:calc(104px + env(safe-area-inset-right));top:calc(3px + env(safe-area-inset-top));gap:4px}
 body.php #phacts button{flex:none;height:40px;min-height:40px;padding:0 8px;font-size:13px;max-width:110px;color:#eef1f2;border-color:#8a949a;white-space:nowrap}
 body.php #phacts button:not(.g){color:#fff}
@@ -133,9 +131,9 @@ body.nofs.php #phacts{right:calc(58px + env(safe-area-inset-right))}
 /* v16.49: holding or tapping the bench quickly doesn't bring up the iPhone's callout, magnifier or gray flash */
 #bench,.tray,.purgeb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 /* v16.49: sideways with the browser's bars showing, most phones have 280 to 350 px of height, not the full 390. The step's own words come first:
-   the message strip gives up its room once hoses are listed, and on the shortest screens the four tools share one row */
+   the message strip gives up its room once hoses are listed, and on the shortest screens the tools share one low row */
 @media(max-height:400px){body.phl #sdmid:has(.tray .chip) .strip{display:none}}
-@media(max-height:375px){body.phl .tray .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-height:375px){
  body.phl .tray .tile{flex-direction:column;justify-content:center;gap:1px;height:52px;padding:2px 1px;font-size:11px;line-height:1;text-align:center}
  body.phl .tray .tile img{width:100%;height:25px}body.phl .tray .chip{min-height:32px;padding:2px 7px}
  body.phl #dock:not([hidden]){padding:4px 9px}body.phl #dock.ask .dka button{min-height:34px;font-size:13px}}
@@ -145,6 +143,5 @@ body.nofs.php #phacts{right:calc(58px + env(safe-area-inset-right))}
 @media(max-height:310px){body.phl #side:not([hidden]),body.phl #sdmid{gap:4px}body.phl #sdtop button,body.phl #phacts button{height:32px;min-height:32px;padding-block:0}
  body.phl .tray .tile{height:44px}body.phl .tray .tile img{height:19px}body.phl .tray .chip,body.phl .tray .purgeb{min-height:28px;padding-block:0}body.phl #dock.ask .dka{gap:4px}body.phl #dock.ask .dka button{min-height:32px;line-height:1.1}}
 /* v16.49: big phones sideways (376 to 440 px) go to one row of tools while the purge button shows, so the step's words stay whole */
-@media(max-height:440px){body.phl #sdmid:has(#purge) .strip{display:none}body.phl .tray:has(#purge) .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
- body.phl .tray:has(#purge) .tile{flex-direction:column;justify-content:center;gap:1px;height:52px;padding:2px 1px;font-size:11px;line-height:1;text-align:center}body.phl .tray:has(#purge) .tile img{width:100%;height:25px}}
+@media(max-height:440px){body.phl #sdmid:has(#purge) .strip{display:none} body.phl .tray:has(#purge) .tile{flex-direction:column;justify-content:center;gap:1px;height:52px;padding:2px 1px;font-size:11px;line-height:1;text-align:center}body.phl .tray:has(#purge) .tile img{width:100%;height:25px}}
 @media(max-height:310px){body.phl .tray:has(#purge) .tile{height:44px}body.phl .tray:has(#purge) .tile img{height:19px}}

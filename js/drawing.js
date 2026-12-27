@@ -247,7 +247,7 @@ function micronArt(){const v=G.gDisp,on=!!G.gauge;const txt=!on?'':v>25000?'- - 
   [[-11,61],[11,61],[-11,115],[11,115]].forEach(([dx,d])=>g+=`<circle cx="${cx+dx}" cy="${Y(d)}" r="5.5" fill="#f0a94a" stroke="#9a6a1f"/>`);
   const dt=R(71,34);g+=`<rect x="${cx-18}" y="${dt}" width="36" height="34" rx="2.5" fill="#f4f5f0" stroke="#111" stroke-width="2"/><text x="${cx}" y="${dt+21}" font-size="14.5" font-weight="700" text-anchor="middle" fill="#1c2023" font-family="Barlow Condensed">${txt}</text><text x="${cx}" y="${dt+30}" font-size="5.5" text-anchor="middle" fill="#1c2023" font-family="Barlow">${on?'Microns':''}</text>`;
   return g};
- if(!G.gauge)return mv('gauge',hit('ungaugeSpot','',`<g transform="rotate(-90 700 600)">${unit(700,664,-1)}</g>`,'Micron gauge on the bench. Tap to pick it up.')+T(700,635,'Micron gauge',11,600));
+ if(!G.gauge)return mv('gauge',hit('ungaugeSpot','',`<g transform="rotate(-90 700 600)">${unit(700,664,-1)}</g>`,'Micron gauge on the bench')+T(700,635,'Micron gauge',11,600));
  const [x,y]=pt(G.gauge),down=DIR[G.gauge][1]>0;
  if(G.gauge==='p14'&&G.pump==='jb')return hit('gauge',G.gauge,`<g transform="rotate(32 ${x} ${y}) translate(${x} ${y}) scale(.62) translate(${-x} ${-y})">${unit(x,y,-1)}</g>`,'Micron gauge. Tap to take it off.');
  return hit('gauge',G.gauge,unit(x,y,down?1:-1),'Micron gauge. Tap to take it off.')}
@@ -279,15 +279,13 @@ function draw(){
  ids.forEach(id=>{const [x,y]=pt(id),busy=hoseAt(id)||G.gauge===id;const s2=/^(sys|side)/.test(id)?id.slice(-1):null;
   const tgt=(a,xx,lab)=>hit(a,xx,(G.pump==='vp'&&/^p(A|B|14)$/.test(id)?`<rect x="${x-11}" y="${y-26}" width="22" height="50" fill="transparent"/>`:`<circle cx="${x}" cy="${y}" r="24" fill="transparent"/>`)+`<circle cx="${x}" cy="${y}" r="16" fill="var(--blue)" opacity=".35" class="pulse"/><circle cx="${x}" cy="${y}" r="7" fill="var(--blue)"/>`,lab);
   if(id.startsWith('side')&&!G.port[s2].tool)return;
-  if(id.startsWith('side')&&G.port[s2].sideOpen&&!busy&&!Pn&&TL!=='gauge'){g+=hit('menu',id,`<circle cx="${x}" cy="${y}" r="16" fill="var(--bad)" opacity=".3" class="pulse"/><circle cx="${x}" cy="${y}" r="6" fill="var(--bad)"/>`,`Open side port: tap to cap it or put the gauge on`);return}
+  if(id.startsWith('side')&&G.port[s2].sideOpen&&!busy&&!Pn){g+=hit('menu',id,`<circle cx="${x}" cy="${y}" r="16" fill="var(--bad)" opacity=".3" class="pulse"/><circle cx="${x}" cy="${y}" r="6" fill="var(--bad)"/>`,`Open side port: tap to cap it or put the gauge on`);return}
   if(Pn&&!busy&&id!=='p14')g+=tgt('port',id,pnm(id));
   else if(TL==='coretool'&&id.startsWith('sys')&&!busy)g+=tgt('tp','coretool:'+s2,`Core tool on or off: ${pnm(id)}`);
-  else if(TL==='core'&&id.startsWith('sys')&&G.port[s2].tool&&!G.port[s2].anim)g+=tgt('tp','core:'+s2,`Pull core: ${pnm(id)}`);
-  else if(TL==='shaft:'+s2&&id.startsWith('sys')&&G.port[s2].tool&&!G.port[s2].anim)g+=tgt('tp','shaft:'+s2,`Put the shaft back on: ${pnm(id)}`);
-  else if(TL==='gauge'&&(id.startsWith('side')||id==='p14')&&!busy)g+=tgt('tp','gauge:'+id,`Micron gauge on: ${pnm(id)}`)});
+  else if(TL==='shaft:'+s2&&id.startsWith('sys')&&G.port[s2].tool&&!G.port[s2].anim)g+=tgt('tp','shaft:'+s2,`Put the shaft back on: ${pnm(id)}`)});
  if(!Pn&&!TL&&G.jt!=='tour'){ids.forEach(id=>{if(G.gauge===id)return;const s2=/^(sys|side)/.test(id)?id.slice(-1):null;if(id.startsWith('side')&&(!G.port[s2].tool||(G.port[s2].sideOpen&&!hoseAt(id))))return;if(id==='sysH'||id==='sysL'){if(sv()&&!G.port[s2].tool&&!hoseAt(id)){}}
-   const [x,y]=pt(id);g+=hit('menu',id,G.pump==='vp'&&/^p(A|B|14)$/.test(id)?`<rect x="${x-11}" y="${y-24}" width="22" height="44" fill="transparent" class="hl" stroke="none"/>`:`<circle cx="${x}" cy="${y}" r="${id.startsWith('side')?15:id==='p14'&&G.pump==='jb'?14:19}" fill="transparent" class="hl" stroke="none"/>`,`${pnm(id)}: tap for what you can do here`)});
-  ['H','L'].forEach(s=>{if(G.port[s].tool){const x=ap(s),y=portY(s);g+=hit('menu','sys'+s,`<rect x="${x}" y="${y-10}" width="35" height="20" fill="transparent"/>`,`${SETUP[G.ps][s]} core tool: tap for what you can do here`)}})}
+   const [x,y]=pt(id);g+=hit('menu',id,/^sys/.test(id)&&G.port[s2].tool&&shOf(s2)==='tool'&&!hoseAt(id)?`<rect x="${x-10}" y="${y-15}" width="64" height="30" rx="5" fill="transparent" class="hl" stroke="none"/>`:G.pump==='vp'&&/^p(A|B|14)$/.test(id)?`<rect x="${x-11}" y="${y-24}" width="22" height="44" fill="transparent" class="hl" stroke="none"/>`:`<circle cx="${x}" cy="${y}" r="${id.startsWith('side')?15:id==='p14'&&G.pump==='jb'?14:19}" fill="transparent" class="hl" stroke="none"/>`+(id.startsWith('side')?`<rect class="box" x="${x-7}" y="${y-(DIR[id][1]<0?8:12)}" width="14" height="20" fill="none"/>`:''),`${pnm(id)}: tap for what you can do here`)});
+  ['H','L'].forEach(s=>{if(G.port[s].tool){const x=ap(s),y=portY(s);g+=hit('menu','body'+s,`<rect x="${x}" y="${y-10}" width="35" height="20" fill="transparent"/>`,`${SETUP[G.ps][s]} core tool: tap for what you can do here`)}})}
  g+=micronArt();
  if(G.names&&G.jt!=='tour'){const fs=nameFs(),lab=(x,y,t)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="var(--blue2)" stroke="var(--bench)" stroke-width="${Math.round(fs/3)}" paint-order="stroke" font-family="Barlow" pointer-events="none">${esc(t)}</text>`;
   ['H','L'].forEach(s0=>{const [x,y]=pt('sys'+s0),S=SETUP[G.ps][s0];if(G.port[s0].tool){g+=upP(s0)?lab(x+62,y+4,`${S} core tool`).replace('text-anchor="middle"','text-anchor="start"'):lab(x-24,y+14+fs,`${S} core tool`);const [a,b]=pt('side'+s0);g+=lab(a,b+(upP(s0)?-14:14+fs),'side port')}else g+=lab(x,y+(upP(s0)?-26:24+fs),`${S} port`)});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evacuation Bench Game v17.57</title>
+<title>Evacuation Bench Game v17.58</title>
 <meta name="claude:search" content="An HVAC/R training game: a virtual evacuation bench with a refrigeration trainer, vacuum pump, micron gauge, core tools and a nitrogen cylinder. Students hook up, pull a vacuum, break with nitrogen and run a decay test, then get a graded debrief. Drawn in a flat illustrated style with a shop-yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 </head>
 <body>
 <header>
-<h1>Evacuation Bench<small>v17.57</small></h1>
+<h1>Evacuation Bench<small>v17.58</small></h1>
 <span id="sum"></span>
 <button id="lvb">Levels</button><button id="lbb">Board</button><button id="hlp" class="g">How to play</button><button id="sgb" class="g">Study guide</button>
 <button id="setb">Job setup</button>
@@ -27,10 +27,10 @@
 <div class="row"><button id="wgo">Start Level 1</button><button class="g" id="wlv">See all levels</button></div>
 <details id="wmore"><summary>More about how to play</summary>
 <ul style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px">
-<li><b>Tap any port, core tool or the pump</b> to see what you can do there. Tap valves, the pump switch, the gas ballast, the oil window, the cylinder and the regulator to use them. The tray under the bench has the same hoses and tools.</li>
+<li><b>Tap any port, core tool or the pump</b> to see what you can do there. Tap valves, the pump switch, the gas ballast, the oil window, the cylinder and the regulator to use them. Tap a core tool's <b>shaft</b> to pull the core, and its <b>side port</b> for the micron gauge.</li>
 <li><b>With coach</b> (Guided) shows the next step and lights up the part to tap and dims the rest of the screen. On a phone or tablet the next step is in the bar at the bottom of the screen. <b>Undo</b> takes back your last move. Practice gives hints only when you ask; Checkoff gives no help (change it in Job setup).</li>
 <li><b>The Valves tab</b> beside the job panel lists every valve and whether it's open, and you can tap one there to work it. It's handy on a phone. It's hidden in Checkoff.</li>
-<li><b>Pick your vacuum hoses</b> before you hook up: tap <b>Hoses</b> in the tray. What you pick shows up on the graph.</li>
+<li><b>Pick your vacuum hoses</b>: tap the end of a core tool and choose <b>Vacuum hose</b>. What you pick shows up on the graph.</li>
 <li><b>Purging the refrigerant hose:</b> press and hold the purge button for a few seconds, then let go. <b>Start at</b> in Job setup lets you skip ahead to a decision, like a stalled first pull.</li>
 <li><b>The clock starts on your first move.</b> Auto speed runs time fast while you wait and slows down when you need to decide something. Pause any time.</li>
 <li>When you're done, tap <b>Finish and grade this job</b> for your debrief.</li>
@@ -221,7 +221,8 @@
    <li>Every part of the bench (each side of the trainer, each access fitting, each core tool body, each hose, the pump inlet, the evacuation manifold and the nitrogen regulator outlet) holds its own gas. Each open path lets gas flow from high to low pressure. Flow gets easier at higher pressure, so the pull is fast at first and slow near the bottom. Each hose is split into 3 sections. Volumes are estimates: about 200 cubic inches for the trainer, 3.6 per 3/8" hose. The vacuum hoses are modeled as 3/8" inside diameter (Appion MegaFlow) and drawn at about 1/2" outside diameter.</li>
    <li>Time: Auto speed (on by default) runs the job 20 times faster while the student is only waiting (pump pulling, nitrogen sitting, hold running) and drops to real time at each decision point: about 3,000 microns with the ballast open, a stall, below 300, the hold passing or failing, the nitrogen at 5 minutes. In Checkoff it runs at 10x and never slows or speaks. Turning Auto speed off brings back Speed 1x/5x. Skip 5, 10 and 15 minutes stay in the tray. Every option runs the model second by second, so stalls, oil, leaks and the hold are tracked the same way.</li>
    <li>Help levels (Job setup): Guided shows a Next step card and highlights the part to tap, and pauses on a serious mistake with Undo or Keep going. Practice has a checklist and a Show the next step button (counted as a hint). Checkoff has no help, no checklist and no undo. The score report shows the help level, hints and undos.</li>
-   <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v17.57 is the 17th major version and the 57th overall. v15.43 was called v43 before.</li>
+   <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v17.58 is the 17th major version and the 58th overall. v15.43 was called v43 before.</li>
+   <li>v17.58: the core tool has three places to tap: the shaft or hose end (pull the core, vacuum hose), the side port (micron gauge, refrigerant hose) and the body (ball valve, take it off). The micron gauge goes on only from a port's menu, and the core is pulled only from the shaft, so their tray buttons are gone. The hose size is picked when the first vacuum hose goes on. Bench menus use short labels.</li>
    <li>v17.57: the oil bottle matches the real quart of JB Black Gold (DVO-12): black cap, offset neck, and white and gray label.</li>
    <li>v17.56: vapor billows out of the pump exhaust, and its amount still follows the gas load and the open ballast. The oil change pours from a black quart bottle of Black Gold, and the stream and the oil level move with the bottle. Fresh oil stops between MIN and MAX.</li>
    <li>v17.55: technical corrections to the X-Ray intro. The pull runs until the reading levels off before the ball valves close, and the dry hold is that same system. The wet hold levels off above 1,000 microns. The water boils away by about 4,600 microns, and only a damp film is left below that. A dry system shows hardly any moisture. The pump has an exhaust valve.</li>
