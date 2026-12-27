@@ -63,12 +63,12 @@ function lbAfter(){const el=$('lbline');if(!G||!G.res||G.lbDone)return;G.lbDone=
  lbEv('finish',`Finished ${lbWhat()} · ${lbMode()}: ${ok} of ${its.length} right${elig?`, board score ${s.score}`:''}, ${clock(r.sec)}`,true);
  if(!el)return;
  if(G.mode==='checkoff'){if(!lbOnline()){el.innerHTML='';return}
-  if(!lbJoined()){LB.pending=r;el.innerHTML='<div class="lbl small">Checkoffs never post to the class board, but your instructor can see them in the sheet once you join your class. <div class="row" style="margin-top:6px"><button id="lbjp">Join my class and save this Checkoff</button></div></div>';$('lbjp').onclick=()=>lbJoin(()=>{lbCheckoff(LB.pending);LB.pending=null});return}
+  if(!lbJoined()){LB.pending=r;el.innerHTML='<div class="lbl small">Join your class so your instructor gets this Checkoff. <div class="row" style="margin-top:6px"><button id="lbjp">Join and save</button></div></div>';$('lbjp').onclick=()=>lbJoin(()=>{lbCheckoff(LB.pending);LB.pending=null});return}
   lbCheckoff(r);return}
  const head=`<b>Board score ${s.score}</b> <span class="small">out of 100</span><div class="small">${esc(lbBreak(r,s))}</div>`;
  if(!elig){el.innerHTML=`<div class="lbl">${head}<div class="small">Only Levels 2 to 10 post to the class board. Tap Levels to play one.</div></div>`;return}
  if(!lbOnline()){el.innerHTML=`<div class="lbl">${head}<div class="small">The class board is live only when you open the game from your class link.</div></div>`;return}
- if(!lbJoined()){LB.pending=r;el.innerHTML=`<div class="lbl">${head}<div class="row" style="margin-top:6px"><button id="lbjp">Join the class board and post this</button></div></div>`;$('lbjp').onclick=()=>lbJoin(()=>{lbPost(LB.pending);LB.pending=null});return}
+ if(!lbJoined()){LB.pending=r;el.innerHTML=`<div class="lbl">${head}<div class="row" style="margin-top:6px"><button id="lbjp">Join and post</button></div></div>`;$('lbjp').onclick=()=>lbJoin(()=>{lbPost(LB.pending);LB.pending=null});return}
  lbPost(r)}
 function lbPost(r){const el=$('lbline');if(!r)return;r.name=lbName();r.cls=lbCls();const s=lbScore(r),head=`<b>Board score ${s.score}</b> <span class="small">out of 100</span><div class="small">${esc(lbBreak(r,s))}</div>`;
  if(el)el.innerHTML=`<div class="lbl">${head}<div class="small" id="lbps">Posting to the ${esc(r.cls)} board…</div></div>`;
@@ -84,7 +84,7 @@ function lbWho(){const w=$('lbwho');if(w)w.textContent=lbJoined()?`Playing as ${
 /* ---------- the board ---------- */
 function lbOpen(tab){$('board').hidden=false;LB.tab=tab!=null?tab:LB.tab;if(!LB.cls)LB.cls=lbCls();lbWho();lbEv('board','',false);lbInstUI();lbLoad();clearInterval(LB.timer);LB.timer=setInterval(()=>{if($('board').hidden){clearInterval(LB.timer);return}lbLoad(true)},30000)}
 function lbLoad(quiet){const m=$('lbmsg');$('lbj2').hidden=!lbOnline();
- if(!lbOnline()){LB.b=null;m.innerHTML='<b>The class board is offline here.</b> It works when you open the game from the class link your instructor gave you. Your scores in this copy aren\'t posted anywhere.';lbDraw();return}
+ if(!lbOnline()){LB.b=null;m.innerHTML='<b>The class board is offline here.</b> Open the game from your class link to use it.';lbDraw();return}
  const cls=LB.cls||lbCls();if(!cls){LB.b=null;m.innerHTML='Join your class to see the board. <button id="lbj1">Join</button>';$('lbj1').onclick=()=>lbJoin(()=>{LB.cls=lbCls();lbLoad()});lbDraw();return}
  if(!quiet)m.textContent='Loading the board…';
  lbCall('getBoard',[cls],b=>{if(!b||!b.ok){m.textContent=b&&b.msg||'The board did not load.';return}LB.b=b;if(b.par)PAR_MIN=Object.assign(PAR_MIN,b.par);if(b.rules)LBRULES=Object.assign(LBRULES,b.rules);m.textContent=`Class ${b.code} · updated ${new Date(b.updated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;lbDraw()},e=>{m.textContent='No connection to the board. Check your internet, then tap Refresh.'})}
@@ -96,7 +96,7 @@ function lbDraw(){$('lbtabs').innerHTML=lbTabs();const b=LB.b,me=nkey(lbName()),
  const bar=(v,max)=>`<span class="lbbar"><i style="width:${Math.max(2,Math.round(100*v/max))}%"></i></span>`;
  const dt=ms=>ms?new Date(ms).toLocaleDateString([],{month:'short',day:'numeric'}):'';
  const x=k=>inst?`<td><button class="lbx" data-hide="${esc(k)}" aria-label="Hide this entry">✕</button></td>`:'';
- if(LB.tab===0){const L=b.overall||[];sub.textContent=`Each student's best score on every level added up (out of ${LBLV.length*100}), then total time. Levels 2 to 10 count; Level 1 and Checkoff don't.`;
+ if(LB.tab===0){const L=b.overall||[];sub.textContent=`Each student's best scores for Levels 2 to 10 added up (out of ${LBLV.length*100}), then total time.`;
   pod.innerHTML=lbPod(L.slice(0,3).map(e=>[e.name,`${e.total} / ${LBLV.length*100} · ${clock(e.sec)}`]));
   tb.innerHTML=L.length?`<table class="lbtab"><thead><tr><th>Rank</th><th>Name</th><th>Total</th><th class="nar">Total time</th><th>Levels</th>${inst?'<th></th>':''}</tr></thead><tbody>${L.map((e,i)=>`<tr class="${mine&&e.key===me?'me':''}"><td class="rk">${i+1}</td><td>${esc(e.name)}${tag(e)}</td><td class="sc"><b>${e.total}</b>${bar(e.total,LBLV.length*100)}</td><td class="nar">${clock(e.sec)}</td><td>${e.n} of ${LBLV.length}</td>${x(e.key)}</tr>`).join('')}</tbody></table>`:'<p>No runs posted yet. Finish any level from 2 to 10 to get on the board.</p>';
   const mm=mine&&L.findIndex(e=>e.key===me);

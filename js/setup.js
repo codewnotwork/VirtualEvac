@@ -42,6 +42,8 @@ const HOSES={V1:{c:'#2b3135',n:'Vacuum hose 1',sz:'3/8',short:'Vac 1'},V2:{c:'#2
 const hasBv=k=>!!HOSES[k].bv;
 const PORTS={gaugeBench:'Micron gauge on the bench',sysH:'High side core tool',sysL:'Low side core tool',sideH:'High side core tool side port',sideL:'Low side core tool side port',pA:'Pump 3/8" port (left)',pB:'Pump 3/8" port (right)',p14:'Pump 1/4" port',m1:'Evacuation manifold, left hose port',m2:'Evacuation manifold, right hose port',reg:'Nitrogen regulator outlet'};
 const FAULTS={gasket:'The gasket in a vacuum hose end is torn, so air leaks in at the core tool.',sensor:'The micron gauge sensor is contaminated, so it reads high and slow.',oil:'The pump oil is contaminated, so the pump can\'t pull a deep vacuum.',ballast:'The gas ballast is open, so the pump can\'t go deep.',coreGauge:'A core is still in the port under the micron gauge, so the gauge reads the hoses and pump, not the system.',hoseLeak:'A flare fitting at the pump end of a vacuum hose is loose and leaking air in.',bv:'One core tool ball valve is closed, so only one side of the system is being pulled.',gaugePump:'The micron gauge is on the pump, so it reads the pump, not the system.'};
+// The answer buttons on a find-the-fault job. The debrief uses the full sentences above.
+const FAULTBTN={gasket:'Torn vacuum hose gasket',sensor:'Contaminated gauge sensor',oil:'Contaminated pump oil',ballast:'Gas ballast left open',coreGauge:'Core left in under the micron gauge',hoseLeak:'Loose flare fitting at the pump',bv:'One core tool ball valve closed',gaugePump:'Micron gauge connected at the pump'};
 const JOBKEY='evb_job';let JOBINIT=false,JOBT=0;
 function jobSave(force){if(!G||!JOBINIT)return;if(!G.started||G.done||G.jt==='tour'||G.jt==='hook')return;const now=Date.now();if(!force&&now-JOBT<1500)return;JOBT=now;
  try{localStorage.setItem(JOBKEY,JSON.stringify({v:VER,at:now,g:G},(k,v)=>typeof v==='number'&&!isFinite(v)?(v>0?'__inf':'__ninf'):v))}catch(e){}}
@@ -63,8 +65,8 @@ const portY=s=>s==='L'?(G.ps==='C'?420:320):(G.ps==='A'?412:G.ps==='C'?345:230);
 // the upper of the two ports: its core tool's side port points up, the lower one's points down
 const upP=s=>portY(s)<portY(s==='H'?'L':'H');
 const sv=()=>SETUP[G.ps].sv;
-function story(p0,lk){if(lk)return`Before you got here: the system was repaired and pressure tested with dry nitrogen at 150 psig. The tech watched an analog gauge for 10 minutes and saw no drop. The nitrogen was let down`+(p0>0?`, but about ${p0} psig is still in the system.`:' to 0 psig.');if(p0>0)return Math.random()<.4?`Before you got here: the system was repaired, swept with dry nitrogen and pressure tested. The cylinder was shut off with about ${p0} psig of nitrogen still in the system.`:`Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop. The nitrogen was let down, but about ${p0} psig is still in the system.`;
- return 'Before you got here: the system was repaired and pressure tested with dry nitrogen. It held with no drop, and the nitrogen was let down to 0 psig.'}
+// v56: every job uses the same words, so the tag can't give away a leak
+function story(p0){return'Before you got here: the system was repaired and pressure tested with dry nitrogen at 150 psig. An analog gauge showed no drop in 10 minutes. '+(p0>0?`About ${p0} psig is still in the system.`:'The system is at 0 psig.')}
 function pressurize(){if(!(G.p0>0))return;const Pp=ATMU*(14.696+G.p0)/14.696;['SH','SL'].forEach(k=>G.N[k].n=Pp*G.N[k].V);G.gDisp=Pp}
 function newJob(LV){LV=LV||null;lbQuit();if($('rpdlg'))$('rpdlg').hidden=true;if(JOBINIT){RES0=null;jobClear()}
  const ps=LV&&LV.ps||$('ps').value;let pump=LV&&LV.pump||$('pp').value;if(pump==='rnd')pump=pick(['vp','jb']);
@@ -83,14 +85,14 @@ function newJob(LV){LV=LV||null;lbQuit();if($('rpdlg'))$('rpdlg').hidden=true;if
   fault:null,diag:null,diag1:null,done:false,leaks:{},bursts:[],stat:{},sk:{ctx:null,t:0,shown:false,dismissed:false}};
  G.vhPick=(jt==='full'||jt==='hook')&&!SA;setVh(G.vhPick?null:'38');
  if(SA)G.pm.oil=0;G.oil0=G.pm.oil;G.hoseLen=pick([36,60,72]);G.hoses.N.air=1;buildNodes();
- G.p0=jt==='fault'||jt==='tour'||SA?0:jt==='hook'&&!(LV&&LV.p0!=null)?Math.round(rnd(2,5)*2)/2:LV&&LV.p0!=null?(LV.p0==='pos'?Math.round(rnd(2,5)*2)/2:LV.p0):Math.random()<.5?Math.round(rnd(2,5)*2)/2:0;G.story=story(G.p0,G.lk>0);if($('skip'))$('skip').hidden=true;
+ G.p0=jt==='fault'||jt==='tour'||SA?0:jt==='hook'&&!(LV&&LV.p0!=null)?Math.round(rnd(2,5)*2)/2:LV&&LV.p0!=null?(LV.p0==='pos'?Math.round(rnd(2,5)*2)/2:LV.p0):Math.random()<.5?Math.round(rnd(2,5)*2)/2:0;G.story=story(G.p0);if($('skip'))$('skip').hidden=true;
  if(jt==='tour')setupTour();
  if(jt==='fault'){G.forceFault=LV&&LV.fault;setupFault()}
  if(LV&&LV.same){G.tf=LV.tfSame||null;Object.assign(G,LV.same.g);G.pm.oil=LV.same.oil;G.oil0=LV.same.oil}
  {const tf=LV&&LV.tf?LV.tf:(G.toolCheck?'maybe':null);G.tf=G.faultTf?G.faultTf:LV&&LV.same?LV.tfSame:tf==='pick'?pick(Object.keys(TF)):tf==='maybe'?(Math.random()<.25?pick(Object.keys(TF)):null):null;G.tfFixed=false;G.tfK=LV&&LV.same&&LV.tfKSame?LV.tfKSame:pick(['V1','V2'])}
  pressurize();
  G.init={sa:SA,tf:G.tf,tfK:G.tfK,cond,ps,pump,jt,md:mv,level:LV?LV.id:null,fault:G.fault,g:{m:G.m,peq2:G.peq2,n2T:G.n2T,lk:G.lk,p0:G.p0,story:G.story},oil:G.pm.oil};
- log(jt==='fault'?'A classmate set up this evacuation and something is wrong. Start the pump, watch the micron gauge, prove the problem with a test and name the fault. Then fix it and finish the job: below 300, valve off, a 10-minute hold and your call.':`New job. ${G.story} Read the job tag, check the pump, hook up, and evacuate it.`,'g');
+ log(jt==='fault'?'Something is wrong with this setup. Find the fault, prove it with a test, fix it, and finish the job.':'New job. Read the job tag first.','g');
  if(jt==='tour'){G.log=[];log('The rig is hooked up and the system is at 0 psig.')}
  $('res').hidden=true;payUI();render();warnsUI();if(SA)setupStart(SA)}
 const VH14={c:2.5,e:8};
@@ -104,9 +106,9 @@ function openVh(at){if(!G||G.done)return;const d=$('vhdlg'),g=d.querySelector('.
  const art={'38':'<path d="M8 28 C50 4 110 4 152 28" fill="none" stroke="#2b3135" stroke-width="12"/><path d="M8 34 C50 10 110 10 152 34" fill="none" stroke="#2b3135" stroke-width="12" opacity=".7"/>','14':'<path d="M4 30 C40 2 120 2 156 30" fill="none" stroke="#c62828" stroke-width="6"/><path d="M4 36 C40 8 120 8 156 36" fill="none" stroke="#1f5fd1" stroke-width="6"/>',N:'<path d="M6 32 C46 4 114 4 154 32" fill="none" stroke="#e3b81f" stroke-width="7"/><rect x="140" y="24" width="12" height="10" rx="2" fill="#c9a23f" stroke="#6b5a2e"/>'};
  const card=(attr,k,b,sp,dis)=>`<button class="vhc" ${attr} ${dis?'disabled':''}><svg viewBox="0 0 160 40" aria-hidden="true">${art[k]}</svg><b>${b}</b><span>${sp}</span></button>`;
  const left=2-vOn.length-['V1','V2'].filter(held).length;
- g.innerHTML=sizes.map(v=>card(`data-vh="${v}"`,v,v==='38'?'3/8" vacuum hose':'1/4" refrigerant hose (red or blue)',(v==='38'?'3 ft, black, vacuum-rated. No core depressors. From the evacuation kit.':'5 ft, from your manifold gauge set. Core depressors on one end.')+` ${left>0?`${left} of 2 left.`:'Both are out.'}`,!free)).join('')
-  +(at?'':card('data-hp="N"','N','Refrigerant hose (yellow, ball valve)',on('N')?'Already on.':'For nitrogen: the plain end on the regulator, the ball-valve end on a core tool side port.',on('N')||held('N')));
- $('vhnote').textContent=at?'Pick the vacuum hose size.':G.vhPick&&!G.vh?'Pick the vacuum hose size first. After that, each tap on Hoses hands you the next hose; tap the ports for its ends.':'Pick a hose to pick it up, then tap the ports for its ends.';
+ g.innerHTML=sizes.map(v=>card(`data-vh="${v}"`,v,v==='38'?'3/8" vacuum hose':'1/4" refrigerant hose (red or blue)',(v==='38'?'3 ft, vacuum-rated. No core depressors.':'5 ft, from a gauge set. Core depressors on one end.')+` ${left>0?`${left} of 2 left.`:'Both are out.'}`,!free)).join('')
+  +(at?'':card('data-hp="N"','N','Refrigerant hose (yellow, ball valve)',on('N')?'Already on.':'For nitrogen. The plain end goes on the regulator.',on('N')||held('N')));
+ $('vhnote').textContent=at?'Pick the vacuum hose size.':G.vhPick&&!G.vh?'Pick a vacuum hose size, then tap the ports for its ends.':'Pick a hose, then tap the ports for its ends.';
  g.querySelectorAll('[data-vh]').forEach(b=>b.onclick=()=>{wake();const v=b.dataset.vh;if(G.vhPick&&G.vh!==v){act('vh',v);d.hidden=true;const k=at&&vacFor(at);if(k){act('hose',k);act('port',at)}render();return}if(G.vh===v){const k=['V1','V2'].find(k=>!on(k)&&!held(k));if(k)act('hose',k)}d.hidden=true;render()});
  g.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{wake();act('hose','N');d.hidden=true;render()});
  d.hidden=false;render()}
@@ -122,6 +124,6 @@ function setupStart(sa){const a=act,f=G.f,pp=pumpPorts();G.prefill=true;G.tagRea
  if(sa==='hold'){a('tv','H');a('tv','L');a('power');for(let i=0;i<40;i++)tick(1,true)}
  G.prefill=false;SNAP=[];G.saT=G.t;f.prePull=f.pulls.reduce((s,p)=>s+(p.dur||0),0);G.pm.wasOn=G.pm.on;G.pm.offChecked=false;G.started=true;G.slowUntil=performance.now()+2500;
  const pl=f.pulls[f.pulls.length-1],rd=Math.round(G.gDisp).toLocaleString();G.log=[];
- log(`Start at: ${SATXT[sa]}. The game hooked up, ${sv()?'cracked the service valves off the backseat':'pulled the cores'}${G.pump==='jb'?', opened the manifold valve':''}, opened the gas ballast, started the pump and opened the core tool ball valves for you, and closed the ballast near 3,000 microns. `+(sa==='stall'?`The first pull has stalled at about ${(pl&&pl.stall||Math.round(G.gDisp)).toLocaleString()} microns. What does the lab rule say to do next?`:sa==='below'?`The system is at ${rd} microns and still dropping. Let it pull until the graph levels off, then valve off at the core tools (leave the pump running) and prove it holds.`:`It was valved off at the core tools at about ${Math.round(f.holds.length?f.holds[f.holds.length-1].start:G.gDisp).toLocaleString()} microns. Watch the full 10-minute hold, then make your call. Only your read is graded.`)+' Only what you do from here is scored.','g');
+ log(`Start at: ${SATXT[sa]}. The game did the hook-up and the first pull for you. `+(sa==='stall'?`The first pull has stalled at about ${(pl&&pl.stall||Math.round(G.gDisp)).toLocaleString()} microns. What does the lab rule say to do next?`:sa==='below'?`The system is at ${rd} microns and still dropping. Let it pull until the graph levels off, then valve off at the core tools (leave the pump running) and prove it holds.`:`The system was valved off at about ${Math.round(f.holds.length?f.holds[f.holds.length-1].start:G.gDisp).toLocaleString()} microns. Watch the 10-minute hold, then make your call.`)+' Only what you do from here is scored.','g');
  dirty();render()}
 

@@ -85,7 +85,7 @@ function tagArt(){const x=352,y=24,w=250,h=158,P0=G.p0>0,rd=G.tagRead;
  +`<rect x="${x+14}" y="${y+112}" width="${w-28}" height="32" rx="16" fill="${rd?'#e7eef7':'#1f6fd1'}" stroke="#1f6fd1" stroke-width="2"/>`
  +t(x+w/2,y+134,rd?'Read it again':'Tap to read the tag',17,700,rd?'#1f6fd1':'#ffffff'),'Job tag: what was done to the system before you got here. Tap to read it.')}
 function tagShow(){const c=$('tagcard');if(!G||!c)return;const P0=G.p0>0;
- c.innerHTML=`<div class="tagh">JOB TAG</div><p class="tagl">Before you got here:</p><p class="tagb">${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(G.story.replace(/^Before you got here: /,'')))}</p><p class="tagn ${P0?'pos':''}">${P0?`Now: about ${G.p0} psig of nitrogen is still in the system.`:'Now: 0 psig. No nitrogen pressure is left in the system.'}</p>${G.mode!=='checkoff'&&P0?`<p class="tagp">Plan: open the gas ballast and start the pump first. Then open the core tool ball valves, so the nitrogen goes out through the running pump and no air gets in.</p>`:''}<div class="row"><button id="tagok">Got it</button></div>`;
+ c.innerHTML=`<div class="tagh">JOB TAG</div><p class="tagl">Before you got here:</p><p class="tagb">${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(G.story.replace(/^Before you got here: /,'')))}</p><p class="tagn ${P0?'pos':''}">${P0?`Now: about ${G.p0} psig of nitrogen`:'Now: 0 psig'}</p>${G.mode!=='checkoff'&&P0?`<p class="tagp">Plan: open the gas ballast, start the pump, then open the core tool ball valves.</p>`:''}<div class="row"><button id="tagok">Got it</button></div>`;
  c.hidden=false;$('tagok').onclick=()=>{c.hidden=true};$('tagok').focus()}
 function sysArt(){
  const yH=portY('H'),yL=portY('L');let g=KIT_DEFS;

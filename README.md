@@ -1,4 +1,4 @@
-# Virtual Evac: Evacuation Bench
+# Virtual Evacuation
 
 An interactive vacuum evacuation trainer for HVAC/R students (GRCC). Students hook up a vacuum rig, pull a system down, read the micron gauge, run holds and nitrogen breaks, and get graded against industry best practice.
 

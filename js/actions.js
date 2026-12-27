@@ -2,20 +2,20 @@
 const FAST=()=>!!((window.__T&&window.__T.fast)||(G&&G.prefill));
 function act(a,x){act0(a,x);if(G&&G.readDone&&!G.done)finish();jobSave(true)}
 function act0(a,x){
- if(!G||G.done||G.payoff)return;if(a==='tag'){const fst=!G.tagRead;G.tagRead=true;if(fst)log(G.story+(G.p0>0?` It is at about ${G.p0} psig now.`:''),'g');render();tagShow();return}if($('tagcard'))$('tagcard').hidden=true;if(G.mode!=='checkoff'&&!G.paused&&!['seltool','flip','sw','call','hose','tp','grab','purgestop'].includes(a)){try{const c=structuredClone(G);c.log=G.log.slice();SNAP.push(c);if(SNAP.length>12)SNAP.shift()}catch(e){}}if(G.paused){log('The job is paused. Tap Resume to keep working.','w');return}if(G.jt==='hook'&&!G.rt0)G.rt0=performance.now();if(!G.started){G.started=true;lbStart()}G.slowUntil=Math.max(G.slowUntil===Infinity?0:(G.slowUntil||0),performance.now()+1500);const m=G.pm;
+ if(!G||G.done||G.payoff)return;if(a==='tag'){const fst=!G.tagRead;G.tagRead=true;if(fst)log(G.story,'g');render();tagShow();return}if($('tagcard'))$('tagcard').hidden=true;if(G.mode!=='checkoff'&&!G.paused&&!['seltool','flip','sw','call','hose','tp','grab','purgestop'].includes(a)){try{const c=structuredClone(G);c.log=G.log.slice();SNAP.push(c);if(SNAP.length>12)SNAP.shift()}catch(e){}}if(G.paused){log('The job is paused. Tap Resume to keep working.','w');return}if(G.jt==='hook'&&!G.rt0)G.rt0=performance.now();if(!G.started){G.started=true;lbStart()}G.slowUntil=Math.max(G.slowUntil===Infinity?0:(G.slowUntil||0),performance.now()+1500);const m=G.pm;
  switch(a){
  case 'tool':{const p=G.port[x];if(hoseAt('sys'+x)||(G.gauge==='side'+x)||hoseAt('side'+x)){log('Take the hose and gauge off the core tool before you take it off.','w');break}
   if(p.anim)break;if(p.tool&&!sv()&&!p.core&&P('S'+x)<25000)log('You took the core tool off with the core out, and the system is in a vacuum. Air rushed in.','w');
   p.tool=!p.tool;if(!p.tool)p.tv=false;p.sh=p.tool?'tool':undefined;p.shCore=false;G.N['F_'+x]=node(.6);G.N['U_'+x]=node(.5);
   log(p.tool?`Core tool on the ${SETUP[G.ps][x].toLowerCase()} port. Ball valve closed.`:'Core tool removed.');break}
- case 'core':{const p=G.port[x];if(!p.tool||p.anim)break;if(sv()){log('This service valve gauge port has no core to pull. The core tool works here as a valve with a side port.','w');break}
-  if(hoseAt('sys'+x)){log('The hose is on the core tool where the shaft goes, so the core can\'t be reached. Take the hose off first.','w');break}
-  if(!p.core){log('That core is already out. To put it back, grab the shaft from the top of the compressor.','w');break}
+ case 'core':{const p=G.port[x];if(!p.tool||p.anim)break;if(sv()){log('This service valve port has no core to pull.','w');break}
+  if(hoseAt('sys'+x)){log('The hose is in the way of the shaft. Take the hose off first.','w');break}
+  if(!p.core){log('That core is already out. It is on the shaft on top of the compressor.','w');break}
   if(shOf(x)!=='tool'){log('The shaft is off this core tool. Grab it from the top of the compressor and put it back on first.','w');break}
   p.sh='tool';if(FAST()){coreOutDone(x);p.sh='park'}else{p.anim={kind:'out',t0:performance.now()};log('Pulling the core: valve open, shaft in, unthread, pull back, valve closed.')}break}
  case 'grab':{const p=G.port[x];if(p.anim||shOf(x)!=='park')break;if(G.pending&&G.pending.placed){log('Finish placing the hose first.','w');break}G.pending=null;G.tool=G.tool==='shaft:'+x?null:'shaft:'+x;break}
  case 'shaftin':{const p=G.port[x];if(!p.tool||p.anim||shOf(x)!=='park')break;
-  if(hoseAt('sys'+x)){log('The hose is on the core tool where the shaft goes. Take the hose off first.','w');break}
+  if(hoseAt('sys'+x)){log('The hose is in the way of the shaft. Take the hose off first.','w');break}
   p.shCore=shCoreOf(x);p.sh='park';G.tool=null;if(FAST()){if(p.shCore){p.core=true;p.shCore=false}p.sh='tool';p.tv=false}else{p.anim={kind:'in',t0:performance.now()};log(p.shCore?'Putting the core back: shaft on, valve open, thread the core in, pull back, valve closed.':'Shaft going back on the core tool.')}break}
  case 'tv':{const p=G.port[x];if(!p.tool)break;if(G.tool==='shaft:'+x){act('shaftin',x);return}if(p.anim)break;p.tv=!p.tv;
   p.tvT=p.tv&&m.on&&P('F_'+x)>ATMU*1.03&&reach('U_'+x).has('PI')?G.t:null;log(`${SETUP[G.ps][x]} core tool ball valve ${p.tvT!=null?'opening slowly. Listen to the pump load up':p.tv?'opened':'closed'}.`);break}
@@ -31,10 +31,10 @@ function act0(a,x){
   G.oilAnim={t0:performance.now(),pump:G.pump,old:m.oil,step:-1};log(G.pump==='vp'?'Oil change: watch the steps. This pump can keep running.':'Oil change: watch the steps.','g');break}
  case 'purge':{const h=G.hoses.N,onReg=h.a==='reg'||h.b==='reg';if(G.purge)break;
   if(!onReg){log('Put one end of the refrigerant hose on the nitrogen regulator first.','w');break}
-  if(!G.n2.cyl||G.n2.set<=0){log('Open the nitrogen cylinder and set the regulator to a few psig first. The purge uses nitrogen to push the air out of the hose.','w');break}
+  if(!G.n2.cyl||G.n2.set<=0){log('Open the nitrogen cylinder and set the regulator first.','w');break}
   if(h.purged){log(h.airIn?'Too late to purge: the air in the hose already went into the system.':'The hose is already purged.');break}
   if(FAST()){h.air=0;donePurge();return}
-  if(h.air==null)h.air=1;G.purge={t0:performance.now(),held:0};if(!G.f.purgeMsg){G.f.purgeMsg=true;log('Purging the refrigerant hose: the far fitting is cracked loose, and nitrogen is pushing the air out ahead of it. Let go to snug it back up.')}break}
+  if(h.air==null)h.air=1;G.purge={t0:performance.now(),held:0};if(!G.f.purgeMsg){G.f.purgeMsg=true;log('Purging: nitrogen is pushing the air out of the loose far fitting. Let go to tighten it.')}break}
  case 'purgestop':{if(G.purge)endPurge();return}
  case 'cyl':G.n2.cyl=!G.n2.cyl;log(`Nitrogen cylinder valve ${G.n2.cyl?'opened':'closed'}.`);break;
  case 'reg':{const d=+x,s0=G.n2.set;G.n2.set=Math.max(0,Math.min(30,d>0?(s0<5?s0+1:s0+5):(s0<=5?s0-1:s0-5)));break}
@@ -47,11 +47,11 @@ function act0(a,x){
   if(pt0.startsWith('side')&&!G.port[pt0.slice(4)].tool){log('Put a core tool on first. The side port is on the core tool.','w');break}
   G.gauge=pt0;if(pt0.startsWith('side'))G.port[pt0.slice(4)].sideOpen=false;G.gDisp=P(fit(pt0));G.tool=null;log(`Micron gauge on the ${PORTS[pt0].toLowerCase()}.`);break}
  case 'cap':{const p=G.port[x];p.sideOpen=false;log(`Cap back on the ${SETUP[G.ps][x].toLowerCase()} core tool side port.`);break}
- case 'vh':{if(['V1','V2'].some(k=>G.hoses[k].a||G.hoses[k].b)){log('Take the vacuum hoses off before you swap them.','w');break}setVh(x);$('vhdlg').hidden=true;log(x==='38'?'You grabbed the two 3/8" vacuum hoses: short, black, vacuum-rated.':'You grabbed a red and a blue 1/4" refrigerant hose from the gauge set.');break}
+ case 'vh':{if(['V1','V2'].some(k=>G.hoses[k].a||G.hoses[k].b)){log('Take the vacuum hoses off before you swap them.','w');break}setVh(x);$('vhdlg').hidden=true;log(x==='38'?'You picked the 3/8" vacuum hoses.':'You picked the 1/4" refrigerant hoses.');break}
  case 'hose':{if((x==='V1'||x==='V2')&&needVh()){openVh();return}G.tool=null;if(G.pending&&G.pending.k===x){if(G.pending.placed)break;G.pending=null;break}
-  if(G.pending&&G.pending.placed){log('Finish placing the other hose first.','w');break}G.pending={k:x,first:'a',placed:false};log(hasBv(x)?`${HOSES[x].n}: tap a port for one end. The ball-valve end goes on the system side, the plain end on the regulator.`:`${HOSES[x].n}: tap the port for one end.`);break}
+  if(G.pending&&G.pending.placed){log('Finish placing the other hose first.','w');break}G.pending={k:x,first:'a',placed:false};log(`${HOSES[x].n}: tap a port for one end.`);break}
  case 'flip':if(G.pending&&!G.pending.placed){G.pending.first=G.pending.first==='a'?'b':'a';log(`Now placing the ${G.pending.first==='a'?'ball-valve':'plain'} end first.`)}break;
- case 'unhose':{const h=G.hoses[x];['a','b'].forEach(e=>{const p=h[e];if(p&&(e==='b'||h.bv||!hasBv(x))){const fn=fit(p);if(fn&&P(fn)<25000&&reach(fn).has('SL')&&!G.f.msg.unhoseSys){G.f.msg.unhoseSys=true;log('That hose was still open to the system in a vacuum. Air rushed in when it came off. Close the core tool ball valve before you take a hose off.','w')}}});
+ case 'unhose':{const h=G.hoses[x];['a','b'].forEach(e=>{const p=h[e];if(p&&(e==='b'||h.bv||!hasBv(x))){const fn=fit(p);if(fn&&P(fn)<25000&&reach(fn).has('SL')&&!G.f.msg.unhoseSys){G.f.msg.unhoseSys=true;log('Air rushed in when that hose came off. Close the core tool ball valve first.','w')}}});
   ['a','b'].forEach(e=>{if(h[e]&&h[e].startsWith('side'))G.port[h[e].slice(4)].sideOpen=true});
   ['a','b'].forEach(e=>{const p=h[e];if(p&&/^sys/.test(p)){const s2=p.slice(3),pp=G.port[s2];if(pp.tool&&!pp.tv)G.N['U_'+s2].n=ATMU*G.N['U_'+s2].V}});
   HC(x).forEach(c=>G.N[c].n=ATMU*G.N[c].V);h.a=h.b=null;h.bv=false;h.purged=false;h.airIn=false;h.pt=0;h.air=1;if(x==='N')G.purge=null;if(G.pending&&G.pending.k===x)G.pending=null;log(`${HOSES[x].n} taken off.`);break}
@@ -61,7 +61,7 @@ function act0(a,x){
   if(!ok){log(HOSES[Pn.k].sz==='3/8'?'A vacuum hose goes from a core tool to the pump.':'The 1/4" refrigerant hose goes from the nitrogen regulator to a core tool or its side port.','w');break}
   if(x.startsWith('side')&&!G.port[x.slice(4)].tool){log('Put a core tool on first. The side port is on the core tool.','w');break}
   const h=G.hoses[Pn.k];
-  if(x==='sysH'||x==='sysL'){const s3=x.slice(3),pp=G.port[s3];if(pp.anim){log('Wait for the core tool shaft.','w');break}if(pp.tool&&shOf(s3)==='tool'){pp.sh='park';pp.shCore=false;log('Core tool shaft unscrewed and parked on the compressor by its magnet, to make room for the hose.')}}
+  if(x==='sysH'||x==='sysL'){const s3=x.slice(3),pp=G.port[s3];if(pp.anim){log('Wait for the core tool shaft.','w');break}if(pp.tool&&shOf(s3)==='tool'){pp.sh='park';pp.shCore=false;log('Shaft parked on the compressor to make room for the hose.')}}
   if(x.startsWith('side'))G.port[x.slice(4)].sideOpen=false;
   if(!Pn.placed){h[Pn.first]=x;Pn.placed=true;log(hasBv(Pn.k)?`${PORTS[x]}: ${Pn.first==='a'?'ball-valve':'plain'} end on. Tap the port for the other end.`:`${PORTS[x]}: one end on. Tap the port for the other end.`)}
   else{const e2=Pn.first==='a'?'b':'a';if(h[Pn.first]===x)break;h[e2]=x;G.pending=null;if(!hasBv(Pn.k))h.bv=true;log(hasBv(Pn.k)?`${HOSES[Pn.k].n}: ball valve at ${PORTS[h.a]}, plain end at ${PORTS[h.b]}.`:`${HOSES[Pn.k].n}: ${PORTS[h.a]} to ${PORTS[h.b]}.`)}break}
@@ -71,7 +71,7 @@ function act0(a,x){
  dirty();render()}
 function offSide(pt0,what){const s=pt0.startsWith('side')?pt0.slice(4):null;
  if(!s){log(`${what} taken off.`);return}G.port[s].sideOpen=true;const pv=P('F_'+s);
- const pg=psig(pv);log(pv<25000?`${what} off the side port while the system is in a vacuum. Room air is leaking in: a Schrader core doesn't seal reliably under a vacuum. Tap the port to cap it.`:pg>1?`${what} off the side port. A short puff of nitrogen came out before the Schrader core seated. Tap the port to put the cap back on.`:`${what} off the side port. Tap the port to put the cap back on.`,pv<25000?'w':'')}
+ const pg=psig(pv);log(pv<25000?'Room air is leaking in at the side port. A Schrader core doesn\'t seal reliably under a vacuum, so tap the port to cap it.':pg>1?`${what} off, with a short puff of nitrogen. Tap the port to cap it.`:`${what} off. Tap the port to cap it.`,pv<25000?'w':'')}
 /* ---------- oil change (watch only) ---------- */
 // Steps follow the Fieldpiece VP87 manual (RunQuick, pump can run) and common practice for a standard drain-plug pump.
 const OILSTEPS={vp:[[0,2.5,'Set an empty container under the drain valve.'],[2.5,4,'Open the drain ball valve: turn the handle in line with the drain.'],[4,10,'The old oil drains out, and solids and sludge with it. The pump keeps running and keeps its vacuum.'],[10,11.5,'Close the drain valve: turn the handle across the drain.'],[11.5,13,'Unscrew the fill cap a quarter turn counterclockwise.'],[13,14.5,'Open the vacuum pump oil.'],[14.5,20,'Pour in fresh oil until the level is between MIN and MAX.'],[20,21.5,'Put the fill cap back on.'],[21.5,24,'Clear oil between MIN and MAX. The old oil goes for proper disposal.']],
@@ -96,15 +96,15 @@ function oilView(){const a=G.oilAnim,m=G.pm;if(!a)return{L:1,c:oilCol(m.oil),jug
  // p: seconds into the pour (negative while the bottle is being opened), d: how long the pour step lasts
  const showB=pt>=-1.5&&pt<pd+.4;
  return{L,c,jug,jugFill,old,fresh,cap,bottle:showB?{p:pt,d:pd}:null,drain:t>=S[dr][0]&&t<S[dr][1]?{u:ph(dr),p:t-S[dr][0]}:null,valve}}
-function donePurge(){const h=G.hoses.N;G.purge=null;h.purged=true;G.f.purgedOk=true;log('Hose purged and tightened. It is full of nitrogen, so no room air goes into the system with it.','g');dirty();render()}
+function donePurge(){const h=G.hoses.N;G.purge=null;h.purged=true;G.f.purgedOk=true;log('Hose purged. It is full of nitrogen now, not room air.','g');dirty();render()}
 // v37: a 60" hose purges in about 3 s at 2 psig, 2 s at 5 psig and about 1 s at 15 psig (3 time constants)
 const purgeTau=()=>.6*Math.sqrt(5/Math.max(.5,G.n2.set))*(G.hoseLen||60)/60;
 function purgeStep(dt){const h=G.hoses.N,pg=G.purge;if(!pg)return;if(!G.n2.cyl||G.n2.set<=0||!(h.a==='reg'||h.b==='reg')){endPurge();return}pg.held+=dt;h.air=(h.air==null?1:h.air)*Math.exp(-dt/purgeTau());G.f.purgeT=(G.f.purgeT||0)+dt;
- if(G.f.purgeT>20&&!G.f.msg.longPurge&&G.mode!=='checkoff'){G.f.msg.longPurge=true;log('The hose was full of nitrogen a while ago. A few seconds of good flow is all a purge needs; past that you are just spending nitrogen.')}}
+ if(G.f.purgeT>20&&!G.f.msg.longPurge&&G.mode!=='checkoff'){G.f.msg.longPurge=true;log('The hose is already full of nitrogen. You can let go.')}}
 function endPurge(){const h=G.hoses.N,pg=G.purge;G.purge=null;if(!pg)return;const s=r1(pg.held);
  if(h.air<.05){donePurge();return}
- if(G.mode==='checkoff')log(`Fitting snugged up after ${s} s.`);else log(`You let go after ${s} s. About ${Math.round(h.air*100)}% of the air is still in the hose. Hold it longer: at ${G.n2.set} psig a ${G.hoseLen}" hose needs about ${r1(3*purgeTau())} s.`,'w');dirty();render()}
-function coreOutDone(s){const p=G.port[s];p.core=false;p.tv=false;p.shCore=true;dirty();log('Core pulled back through the ball valve, and the valve is closed. The shaft comes off with the core on its tip.')}
+ if(G.mode==='checkoff')log(`Fitting snugged up after ${s} s.`);else log(`About ${Math.round(h.air*100)}% of the air is still in the hose. Hold it for about ${r1(3*purgeTau())} seconds.`,'w');dirty();render()}
+function coreOutDone(s){const p=G.port[s];p.core=false;p.tv=false;p.shCore=true;dirty();log('Core out, ball valve closed. The core stays on the tip of the shaft.')}
 function animStep(now){if(!G)return false;let any=false;['H','L'].forEach(s=>{const p=G.port[s],a=p.anim;if(!a)return;any=true;const el=(now-a.t0)/1000;
   if(a.kind==='out'){if(el>=3&&!a.d1){a.d1=true;coreOutDone(s);render()}if(el>=4.6){p.sh='park';p.anim=null;render()}}
   else{if(el>=3.7&&!a.d1){a.d1=true;if(p.shCore){p.core=true;p.shCore=false;dirty();log('Core threaded back into the port.','g')}}

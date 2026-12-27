@@ -85,8 +85,8 @@ function pgTake(x,s0){const now=pgNow(),s1=pgSig(now),m=pgMerge(now,x);pgPut(m);
  if(s1!==s0)PG.again=true;if(pgSig(m)!==s1&&!$('levels').hidden)lvOpen()}
 /* the one line in Levels that says where progress is kept */
 function pgLine(){const e=$('lvsave');if(!e)return;const tok=pgGet('evb_pgkey');let t='Your progress is saved in this browser.',b='';
- if(lbOnline()&&PG.on!==false){if(tok)t=PG.fail?'Not saved to your class yet: no answer from the class Sheet. Your levels are safe in this browser, and it will keep trying.':PG.busy||pgDirty()?'Saving to your class…':`Saved to your class as ${pgGet('evb_pgnm')}.`;
-  else if(PG.on){t='Saved in this browser only.';b=lbJoined()?'Save it to my class':'Join my class to save it there too'}}
+ if(lbOnline()&&PG.on!==false){if(tok)t=PG.fail?'Not saved to your class yet. Your levels are safe in this browser, and the game will keep trying.':PG.busy||pgDirty()?'Saving to your class…':`Saved to your class as ${pgGet('evb_pgnm')}.`;
+  else if(PG.on){t='Saved in this browser only.';b=lbJoined()?'Save it to my class':'Join my class'}}
  const h=esc((PG.note?PG.note+' ':'')+t)+(b?` <button class="g sm" id="pgon">${b}</button>`:'');if(e._h===h)return;e._h=h;e.innerHTML=h;if(b)$('pgon').onclick=()=>lbJoin()}
 
 /* ---------- joining ---------- */

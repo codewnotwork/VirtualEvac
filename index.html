@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evacuation Bench Game v17.58</title>
+<title>Virtual Evacuation v17.58</title>
 <meta name="claude:search" content="An HVAC/R training game: a virtual evacuation bench with a refrigeration trainer, vacuum pump, micron gauge, core tools and a nitrogen cylinder. Students hook up, pull a vacuum, break with nitrogen and run a decay test, then get a graded debrief. Drawn in a flat illustrated style with a shop-yellow header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 </head>
 <body>
 <header>
-<h1>Evacuation Bench<small>v17.58</small></h1>
+<h1>Virtual Evacuation<small>v17.58</small></h1>
 <span id="sum"></span>
 <button id="lvb">Levels</button><button id="lbb">Board</button><button id="hlp" class="g">How to play</button><button id="sgb" class="g">Study guide</button>
 <button id="setb">Job setup</button>
@@ -21,49 +21,49 @@
 </header>
 
 <div class="dlg" id="welcome" hidden><div role="dialog" aria-label="How to play">
-<h2>Evacuation Bench</h2>
+<h2>Virtual Evacuation</h2>
 <p style="margin:0">Pull a refrigeration trainer below 300 microns, valve it off, and prove it holds for 10 minutes.</p>
 <p style="margin:0">The coach shows each step until you're ready to go on your own.</p>
 <div class="row"><button id="wgo">Start Level 1</button><button class="g" id="wlv">See all levels</button></div>
 <details id="wmore"><summary>More about how to play</summary>
 <ul style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px">
-<li><b>Tap any port, core tool or the pump</b> to see what you can do there. Tap valves, the pump switch, the gas ballast, the oil window, the cylinder and the regulator to use them. Tap a core tool's <b>shaft</b> to pull the core, and its <b>side port</b> for the micron gauge.</li>
-<li><b>With coach</b> (Guided) shows the next step and lights up the part to tap and dims the rest of the screen. On a phone or tablet the next step is in the bar at the bottom of the screen. <b>Undo</b> takes back your last move. Practice gives hints only when you ask; Checkoff gives no help (change it in Job setup).</li>
-<li><b>The Valves tab</b> beside the job panel lists every valve and whether it's open, and you can tap one there to work it. It's handy on a phone. It's hidden in Checkoff.</li>
+<li><b>Tap any part of the bench</b> to use it or to see what you can do there. Tap a core tool's <b>shaft</b> to pull the core, and its <b>side port</b> for the micron gauge.</li>
+<li><b>With coach</b> (Guided) shows the next step. Practice gives hints only when you ask. Checkoff gives no help. <b>Undo</b> takes back your last move.</li>
+<li><b>The Valves tab</b> lists every valve. Tap one to open or close it. On a phone, tap <b>Graph</b> to find it.</li>
 <li><b>Pick your vacuum hoses</b>: tap the end of a core tool and choose <b>Vacuum hose</b>. What you pick shows up on the graph.</li>
 <li><b>Purging the refrigerant hose:</b> press and hold the purge button for a few seconds, then let go. <b>Start at</b> in Job setup lets you skip ahead to a decision, like a stalled first pull.</li>
-<li><b>The clock starts on your first move.</b> Auto speed runs time fast while you wait and slows down when you need to decide something. Pause any time.</li>
-<li>When you're done, tap <b>Finish and grade this job</b> for your debrief.</li>
-<li><b>Board</b> shows your class leaderboard. When you open the game from your class link, each finished level from 2 to 10 posts your best score there.</li>
+<li><b>The clock starts on your first move.</b> Auto speed runs fast while you wait. Pause any time.</li>
+<li>When you're done, tap <b>Finish and grade</b> for your debrief.</li>
+<li><b>Board</b> shows your class leaderboard. Levels 2 to 10 post there when you open the game from your class link.</li>
 </ul>
 </details>
 </div></div>
 <div class="dlg" id="levels" hidden><div role="dialog" aria-label="Levels" class="sg">
 <div class="row" style="justify-content:space-between"><h2>Levels</h2><button id="lvx" class="g">Close</button></div>
-<p class="small expl" style="margin:4px 0 10px">Each level teaches one part of the job and takes a few minutes. Pass a level to open the next one.</p>
+<p class="small expl" style="margin:4px 0 10px">Pass a level to open the next one.</p>
 <p class="small" id="lvsave" style="margin:0 0 10px" aria-live="polite">Your progress is saved in this browser.</p>
 <div class="row" style="margin:0 0 10px"><button class="g" id="lvintro">Watch the X-Ray intro</button></div>
 <div class="today"><h3 style="margin:0">Today</h3><div id="lvres"></div><div id="lvcont"></div>
 <p class="small" style="margin:8px 0 0"><b>Job of the day.</b> <span id="lvday"></span></p><div class="qd"><button data-day="1" id="daygo">Play today's job</button></div>
 <div id="lvweak"></div><p class="small" id="lvreads" style="margin:8px 0 0"></p>
-<details class="qdd" style="margin-top:8px"><summary class="small"><b>Quick drills</b> (3)</summary><p class="small expl" style="margin:4px 0 0">About 2 minutes each, in Practice. The game hooks up and runs the first pull, then you make the decisions. They don't post to the board.</p><div class="qd" id="lvqd"></div></details></div>
+<details class="qdd" style="margin-top:8px"><summary class="small"><b>Quick drills</b> (3)</summary><p class="small expl" style="margin:4px 0 0">About 2 minutes each. The game does the first pull, then you make the decisions.</p><div class="qd" id="lvqd"></div></details></div>
 <h3 style="margin:14px 0 6px">All levels</h3>
 <div id="lvgrid" class="lvgrid"></div>
-<details style="margin-top:12px"><summary>Move my progress to another device</summary><p class="small" style="margin:6px 0">Copy your progress code and load it on the other device. It brings your name, class and levels (or keep it somewhere safe in case this browser gets cleared).</p><div class="row"><button class="g" id="pcget">Show my progress code</button><button class="g" id="pcload">Load a code</button><button class="g" id="lcard">Print a lab card</button></div><textarea id="pctxt" rows="3" style="width:100%;margin-top:6px;font:16px/1.3 ui-monospace,monospace" placeholder="Paste a progress code here, then tap Load a code" aria-label="Progress code"></textarea><span class="small" id="pcmsg" aria-live="polite"></span></details>
+<details style="margin-top:12px"><summary>Move my progress to another device</summary><p class="small" style="margin:6px 0">Copy your progress code and load it on the other device.</p><div class="row"><button class="g" id="pcget">Show my progress code</button><button class="g" id="pcload">Load a code</button><button class="g" id="lcard">Print a lab card</button></div><textarea id="pctxt" rows="3" style="width:100%;margin-top:6px;font:16px/1.3 ui-monospace,monospace" placeholder="Paste a progress code here, then tap Load a code" aria-label="Progress code"></textarea><span class="small" id="pcmsg" aria-live="polite"></span></details>
 <input type="checkbox" id="lvguide" hidden>
-<p class="small expl" style="margin:8px 0 0">Want to set up your own job instead? Close this and use <b>Job setup</b>.</p>
+<p class="small expl" style="margin:8px 0 0">To set up your own job, use <b>Job setup</b>.</p>
 </div></div>
-<div class="dlg" id="vhdlg" hidden><div role="dialog" aria-label="Hoses"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Hoses</h2><button class="g" id="vhx">Close</button></div><p class="small" style="margin:0" id="vhnote">Pick a hose to pick it up, then tap the ports for its ends.</p><div class="vhgrid"></div></div></div>
+<div class="dlg" id="vhdlg" hidden><div role="dialog" aria-label="Hoses"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Hoses</h2><button class="g" id="vhx">Close</button></div><p class="small" style="margin:0" id="vhnote">Pick a hose, then tap the ports for its ends.</p><div class="vhgrid"></div></div></div>
 <div class="dlg" id="namedlg" hidden><div role="dialog" aria-label="Your name"><h2>Your name</h2><p class="small" style="margin:0">A Checkoff job ends in a score report for your instructor, so it needs your name.</p><label>Your name<input id="nm2" type="text" autocomplete="name"></label><p id="nmerr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p><div class="row"><button id="nmgo">Start Checkoff</button><button id="nmx" class="g">Cancel</button></div></div></div>
 <div class="dlg" id="setup" hidden><div role="dialog" aria-label="Job setup">
 <h2>Job setup</h2>
-<p class="small" style="margin:0">One evacuation job on a virtual bench. The trainer has been repaired and pressure tested. Some jobs start with a little nitrogen still in it, so read the job tag. Every hose, valve, core and fitting holds its own vacuum, so mistakes play out the way they would in the lab. Readings come from a simplified model. Always check your own pump's manual.</p>
+<p class="small" style="margin:0">Some jobs start with nitrogen still in the system, so read the job tag. Readings come from a simplified model.</p>
 <label>Vacuum pump<select id="pp"><option value="vp">Fieldpiece VP87, two 3/8" hoses</option><option value="jb">JB DV-6 with a Yellow Jacket evacuation manifold</option><option value="rnd">Either one, picked at random</option></select></label>
 <label>Port setup<select id="ps"><option value="A">A: liquid line + suction Schrader ports</option><option value="B">B: discharge + suction Schrader ports</option><option value="C">C: king valve + suction service valve</option></select></label>
 <label>Job<select id="jt"><option value="full">Full evacuation job</option><option value="hook">Hook-up drill (timed, keeps your best time)</option><option value="fault">Find the fault</option></select></label>
-<label>Start at<select id="sa"><option value="beg">The beginning</option><option value="stall">First pull stalled: decide what's next</option><option value="below">Below 300 and still dropping: valve off and prove it</option><option value="hold">Valved off and holding: read the hold</option></select></label><p class="small" style="margin:-6px 0 0">Start at works on a Full evacuation job in Guided or Practice. It skips the hook-up and the first pull so you can drill the decisions. Only what you do from there is scored.</p>
-<label>Tool checks<select id="tc"><option value="off">Off</option><option value="on">On: test the pump and the rig first (1 job in 4 has a bad tool)</option></select></label>
-<label>Mode<select id="md"><option value="guided">Guided (next-step coach, undo, pauses on big mistakes)</option><option value="practice">Practice (checklist, labels, hints)</option><option value="checkoff">Checkoff (no help)</option></select></label>
+<label>Start at<select id="sa"><option value="beg">The beginning</option><option value="stall">First pull stalled: decide what's next</option><option value="below">Below 300 and still dropping: valve off and prove it</option><option value="hold">Valved off and holding: read the hold</option></select></label><p class="small" style="margin:-6px 0 0">For full jobs in Guided or Practice. The game does the hook-up and first pull, and only what you do from there is scored.</p>
+<label>Tool checks<select id="tc"><option value="off">Off</option><option value="on">On (1 job in 4 has a bad tool)</option></select></label>
+<label>Mode<select id="md"><option value="guided">Guided (coach shows each step)</option><option value="practice">Practice (checklist, labels, hints)</option><option value="checkoff">Checkoff (no help)</option></select></label>
 <label>Your name (goes on the score report)<input id="nm" type="text" autocomplete="name"></label><p id="sterr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p>
 <div class="row"><button id="newb">Start new job</button><button id="setx" class="g">Close</button></div>
 </div></div>
@@ -92,18 +92,18 @@
 <ul>
 <li>Look at the oil before every job. It should be clear and between the MIN and MAX lines. Milky or dark oil can't pull a deep vacuum. Change it. Tap the pump's oil window or sight glass to watch an oil change.</li>
 <li>Change oil warm, right after a job, so the dirt and moisture are still mixed in and drain out with it. Fieldpiece also says to drain the VP87 after every job and store it empty.</li>
-<li>The gas ballast helps the pump get rid of moisture on a wet system. Open it for the first part of the pull. Close it when the micron gauge reads about 3,000. Go by the gauge, not the sound: with the ballast open the pump keeps its loaded sound, and it won't reliably pull below about 1,000.</li>
+<li>The gas ballast helps the pump get rid of moisture. Open it for the first part of the pull, and close it when the micron gauge reads about 3,000. With the gas ballast open, the pump won't reliably pull below about 1,000.</li>
 <li><b>Pump test.</b> Put the micron gauge right on the pump (the VP87's 1/4" port, or the 1/4" port on the JB's intake) with nothing else open to it, and run the pump. A healthy pump with clean oil should go below 50 microns. If it can't, change the oil and test again before you hook up.</li>
-<li><b>Rig test.</b> Leave the gauge on the pump. Put both vacuum hoses on the core tools with the ball valves closed, so only your hoses and core tools are on the pump. The reading should come down close to the pump test (the game allows 120 microns more). If it doesn't, the leak is in your rig: check the hose gaskets, snug the flare nuts (don't crank them), and test again.</li>
+<li><b>Rig test.</b> Leave the gauge on the pump. Connect both vacuum hoses to the core tools with the ball valves closed. The reading should come close to the pump test. If it doesn't, the leak is in your rig: check the hose gaskets, snug the flare nuts, and test again.</li>
 <li><b>Gauge check.</b> If the gauge reads high and slow on a pump you just proved, the sensor may be dirty (oil gets on it). Clean it the way the gauge's manual says and check it again.</li>
-<li>Why bother: when a system won't pull down, you need to know it's the system and not your tools. Five minutes of testing saves an hour of chasing a leak that isn't there.</li>
+<li>Testing first tells you that a bad reading comes from the system, not from your tools.</li>
 </ul>
 
 <h3 id="sg4">4. Hook up</h3>
 <ol>
 <li>Put a core tool on both the high and low side ports, and <b>pull both cores</b>. Cores are the biggest restriction in the whole setup.</li>
 <li>Put the micron gauge on a core tool's <b>side port</b>. That puts it at the system, not at the pump.</li>
-<li>Run a 3/8" vacuum hose from each core tool to the pump. Evacuate both sides of the system. Use short, large vacuum hoses, not the 1/4" hoses from your gauge set: those are for charging. Their small bore and extra length make the pull take several times longer.</li>
+<li>Run a short 3/8" vacuum hose from each core tool to the pump, so both sides are evacuated. The 1/4" hoses from your gauge set are for charging, and they make the pull take several times longer.</li>
 <li>Read the job tag: was the system let down to 0 psig, or is there still nitrogen in it from the pressure test or a sweep?</li>
 <li>Open the gas ballast and <b>start the pump</b>. Then open the core tool ball valves. Any nitrogen still in the system goes out through the running pump. Opened to a stopped pump, it vents out through the pump, and then room air can work back in the same way.</li>
 </ol>
@@ -122,7 +122,7 @@
 <p style="margin:6px 0 2px"><b>Purge the hose first</b></p>
 <ol>
 <li>Put the refrigerant hose (the yellow one with the ball valve) on the nitrogen regulator. Open the cylinder and set the regulator: 10 to 15 psig for a break, 5 to 10 psig for a sweep.</li>
-<li>Press and hold <b>Hold to purge ref hose</b>. While you hold, the far fitting is cracked loose and nitrogen pushes the room air out ahead of it. Let go to snug it up. Nitrogen gives you nothing to see, so go by time and flow: a few seconds of steady flow does it. Lower regulator pressure and a longer hose take longer (about 2 seconds for a 60" hose at 5 psig, about 1 second at 15 psig). A hose that isn't fully purged pushes room air into the system.</li>
+<li>Press and hold the purge button for a few seconds. Nitrogen pushes the room air out of the loose far fitting. Let go to tighten the fitting. A longer hose or a lower regulator pressure takes longer.</li>
 </ol>
 <p style="margin:6px 0 2px"><b>Break</b></p>
 <ol>
@@ -139,17 +139,17 @@
 <li>Close both core tool ball valves, and take the vacuum hose off the far core tool.</li>
 <li>Set the regulator to <b>5 to 10 psig</b> and feed nitrogen into the other core tool until the system is above 0 psig. Then take the micron gauge off.</li>
 <li>Open the far core tool's ball valve. Nitrogen flows through the system and out that core tool, and carries moisture out with it. Keep it flowing for <b>at least 30 seconds</b>.</li>
-<li>Close the venting core tool first, then the nitrogen. That leaves the system slightly above 0 psig, so no air gets back in.</li>
+<li>Close the venting core tool first, then the nitrogen, so the system stays above 0 psig.</li>
 <li>Put the hose and gauge back on, and ease the ball valves open to the running pump.</li>
 </ol>
 
 <h3 id="sg7">7. The 10-minute hold (decay test)</h3>
 <ul>
-<li>Valve off at the core tools: close both core tool ball valves. The micron gauge on the side port still reads the system. The pump and hoses are out of the test. Leave the pump running while it is isolated, so it isn't sitting with vacuum on its hoses. One catch: if a core tool ball valve doesn't seal fully, the running pump keeps pulling through it and can hide a leak, so make sure both valves are fully closed.</li>
+<li>Valve off: close both core tool ball valves fully. The micron gauge still reads the system. Leave the pump running, because a stopped pump can let air and oil back into the hoses. A valve that isn't fully closed lets the running pump hide a leak.</li>
 <li>Start a timer. A small rise that levels off is normal.</li>
 <li><b>Read the graph</b> beside the bench. A pull that is still working slopes down. A stall goes flat. Moisture during a hold curves up and bends over flat. A leak climbs in a straight ramp.</li>
 <li><b>Moisture:</b> the reading rises, then slows down and levels off. Pull again, with another nitrogen break if the lab rule calls for it.</li>
-<li><b>Read the hold on a straight scale.</b> The log graph bends every rise into a curve. The small straight-scale graph that appears during a hold, and the rise in the last minute, show the shape: moisture slows down minute by minute; a leak rises about the same every minute. A very wet system can keep rising a long time, because free water keeps boiling until the vapor reaches water's boiling pressure (about 19,000 microns at 70°F). That's why the lab rule decides wet or dry by where the first pull stalls.</li>
+<li>Use the small straight-scale graph to read the hold. With moisture, the rise slows down each minute. With a leak, it stays about the same every minute. A very wet system can keep rising for a long time, so the lab rule goes by where the first pull stalls.</li>
 <li><b>Leak:</b> the reading keeps climbing at a steady rate and doesn't level off. Stop, break the vacuum with dry nitrogen, and find the leak under pressure.</li>
 </ul>
 
@@ -201,10 +201,10 @@
    <div class="meter"><b id="mh">--:--</b><span>Valved off</span></div>
   </div>
   <div class="tabbar" role="tablist"><button role="tab" data-tab="job" aria-selected="true">Job</button><button role="tab" data-tab="chk" aria-selected="false">Checklist</button><button role="tab" data-tab="ctl" aria-selected="false" id="vtab">Valves</button><button role="tab" data-tab="log" aria-selected="false">Log</button></div>
-  <div class="card" data-pane="job"><div id="job"></div><div id="act"></div><h3 style="margin-top:14px">Latest messages</h3><div class="log" id="log5"></div><button class="g" id="finside" style="margin-top:12px;width:100%">Finish and grade this job</button><button class="g" id="leave" style="margin-top:6px;width:100%">Leave this job (not graded)</button></div>
+  <div class="card" data-pane="job"><div id="job"></div><div id="act"></div><h3 style="margin-top:14px">Latest messages</h3><div class="log" id="log5"></div><button class="g" id="finside" style="margin-top:12px;width:100%">Finish and grade</button><button class="g" id="leave" style="margin-top:6px;width:100%">Leave (not graded)</button></div>
   <div class="card" data-pane="chk" hidden><div id="chk"></div></div>
   <div class="card" data-pane="log" hidden><div class="log" id="log" style="max-height:60vh"></div></div>
-  <div class="card" data-pane="ctl" hidden><p class="small" style="margin:0 0 6px">Every valve on the bench and where it stands. Tap one to work it.</p><div id="ctl"></div></div>
+  <div class="card" data-pane="ctl" hidden><p class="small" style="margin:0 0 6px">Tap a valve to open or close it.</p><div id="ctl"></div></div>
  </aside>
 </div>
 
@@ -303,7 +303,7 @@
 <li>Only each student's best run on each level shows, ranked by score, then by time. Level 1 and Checkoff never post.</li></ol></details>
 <details class="lbd" id="lbinst"><summary>Instructor tools</summary><div id="lbinb"></div></details>
 </div></div>
-<div class="dlg" id="joindlg" hidden><div role="dialog" aria-label="Join the class board"><h2>Join the class board</h2><p class="small" style="margin:0">Your scores post to the class board, and your levels are saved. Use your real name or a screen name. Your instructor has the class code.</p><label>Name on the board<input id="jnm" type="text" maxlength="24" autocomplete="nickname"></label><label>Class code<input id="jcl" type="text" maxlength="20" autocapitalize="characters" placeholder="Like BENCH-01"></label><p id="jerr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p><div class="row"><button id="jgo">Join</button><button id="jx" class="g">Not now</button></div><p class="small" style="margin:0">This device remembers you. To change it later, tap Board, then Change name or class. A new name starts with its own levels.</p></div></div>
+<div class="dlg" id="joindlg" hidden><div role="dialog" aria-label="Join the class board"><h2>Join the class board</h2><p class="small" style="margin:0">Use your real name or a screen name. Your instructor has the class code.</p><label>Name on the board<input id="jnm" type="text" maxlength="24" autocomplete="nickname"></label><label>Class code<input id="jcl" type="text" maxlength="20" autocapitalize="characters" placeholder="Like BENCH-01"></label><p id="jerr" class="small" style="margin:0;color:var(--bad)" aria-live="polite"></p><div class="row"><button id="jgo">Join</button><button id="jx" class="g">Not now</button></div><p class="small" style="margin:0">To change this later, tap Board, then Change name or class.</p></div></div>
 <div id="ride" hidden tabindex="-1" role="application" aria-label="Evacuation intro">
 <div id="rstage"><svg id="rsvg" role="img" aria-label="The evacuation bench: a refrigeration trainer joined to a vacuum pump by two hoses, seen normally and then through X-Ray with the air and moisture inside"></svg><canvas id="rdimc" aria-hidden="true"></canvas><canvas id="rlitc" aria-hidden="true"></canvas><canvas id="rspk" aria-hidden="true"></canvas><canvas id="rgas" aria-hidden="true"></canvas><canvas id="rwarm" aria-hidden="true"></canvas><svg id="rsvg2" aria-hidden="true"></svg>
 <div id="rtop"><button type="button" class="g" id="rskip">Skip</button><button type="button" class="g ic" id="rsnd"></button><button type="button" class="g ic" id="rpause"></button></div>
