@@ -117,30 +117,27 @@
 <li>If it stalls well above 1,000 microns, look for a problem with the rig or the system before you break the vacuum: a loose fitting, a closed valve, dirty oil, the gas ballast left open, or a leak.</li>
 </ul>
 
-<h3 id="sg6">6. Nitrogen: purge the hose, then break or sweep</h3>
+<h3 id="sg6">6. Nitrogen: purge the hose, break the vacuum, purge the system</h3>
 <p class="small" style="margin:4px 0">Use dry nitrogen only. Never use air, and never open a system in a vacuum to the room.</p>
 <p style="margin:6px 0 2px"><b>Purge the hose first</b></p>
 <ol>
-<li>Put the refrigerant hose (the yellow one with the ball valve) on the nitrogen regulator. Open the cylinder and set the regulator: 10 to 15 psig for a break, 5 to 10 psig for a sweep.</li>
+<li>Put the refrigerant hose (the yellow one with the ball valve) on the nitrogen regulator. Open the cylinder and set the regulator to 10 to 15 psig.</li>
 <li>Press and hold <b>Hold to purge ref hose</b>. While you hold, the far fitting is cracked loose and nitrogen pushes the room air out ahead of it. Let go to snug it up. Nitrogen gives you nothing to see, so go by time and flow: a few seconds of steady flow does it. Lower regulator pressure and a longer hose take longer (about 2 seconds for a 60" hose at 5 psig, about 1 second at 15 psig). A hose that isn't fully purged pushes room air into the system.</li>
 </ol>
-<p style="margin:6px 0 2px"><b>Break</b></p>
+<p style="margin:6px 0 2px"><b>Break the vacuum</b></p>
 <ol>
-<li>Close both core tool ball valves. That isolates the pump and hoses.</li>
-<li>With the hose on the free core tool side port, open the hose valve and bring the system <b>up to 10 to 15 psig</b>.</li>
-<li>Leave it at least <b>5 minutes</b>. The dry nitrogen picks up moisture.</li>
+<li>Close both core tool ball valves, then take <b>both vacuum hoses off</b>. One button does both. On the DV-6 it also closes the evacuation manifold valve.</li>
+<li>Connect the refrigerant hose to the end of the core tool <b>on the micron gauge side</b>. Open the hose valve and that core tool, and bring the system <b>up to 10 to 15 psig</b>.</li>
 <li>Take the micron gauge off. The system is above 0 psig, so no air gets in.</li>
-<li>Take the vacuum hose off the far core tool (on the DV-6, close the evacuation manifold valve first), turn the regulator down to 5 psig, and open that ball valve. <b>Sweep the system down to about 5 psig</b>, about 30 seconds.</li>
-<li>Close that ball valve, then the nitrogen. Put the hose and the micron gauge back on.</li>
-<li>With the pump running, <b>ease the core tool ball valves open over 3 to 5 seconds</b>. The pump gets louder as it takes the nitrogen.</li>
+<li>Leave the nitrogen in for at least <b>5 minutes</b>. The dry nitrogen picks up moisture.</li>
 </ol>
-<p style="margin:6px 0 2px"><b>Sweep</b></p>
+<p style="margin:6px 0 2px"><b>Purge from both sides</b></p>
 <ol>
-<li>Close both core tool ball valves, and take the vacuum hose off the far core tool.</li>
-<li>Set the regulator to <b>5 to 10 psig</b> and feed nitrogen into the other core tool until the system is above 0 psig. Then take the micron gauge off.</li>
-<li>Open the far core tool's ball valve. Nitrogen flows through the system and out that core tool, and carries moisture out with it. Keep it flowing for <b>at least 30 seconds</b>.</li>
-<li>Close the venting core tool first, then the nitrogen. That leaves the system slightly above 0 psig, so no air gets back in.</li>
-<li>Put the hose and gauge back on, and ease the ball valves open to the running pump.</li>
+<li>Turn the regulator down to <b>5 psig</b>. Open the other core tool. Nitrogen flows in on the gauge side and out the other side, and carries moisture out with it. Keep it flowing for <b>at least 30 seconds</b>.</li>
+<li>Close the outlet core tool first, then the inlet. That leaves the system slightly above 0 psig, so no air gets back in.</li>
+<li>Move the refrigerant hose to the other core tool, and purge back the other way for at least 30 seconds.</li>
+<li>Close both core tools, outlet first. Put both vacuum hoses and the micron gauge back on.</li>
+<li>With the pump running, <b>ease the core tool ball valves open over 3 to 5 seconds</b>. The pump gets louder as it takes the nitrogen.</li>
 </ol>
 
 <h3 id="sg7">7. The 10-minute hold (decay test)</h3>
@@ -222,6 +219,7 @@
    <li>Time: Auto speed (on by default) runs the job 20 times faster while the student is only waiting (pump pulling, nitrogen sitting, hold running) and drops to real time at each decision point: about 3,000 microns with the ballast open, a stall, below 300, the hold passing or failing, the nitrogen at 5 minutes. In Checkoff it runs at 10x and never slows or speaks. Turning Auto speed off brings back Speed 1x/5x. Skip 5, 10 and 15 minutes stay in the tray. Every option runs the model second by second, so stalls, oil, leaks and the hold are tracked the same way.</li>
    <li>Help levels (Job setup): Guided shows a Next step card and highlights the part to tap, and pauses on a serious mistake with Undo or Keep going. Practice has a checklist and a Show the next step button (counted as a hint). Checkoff has no help, no checklist and no undo. The score report shows the help level, hints and undos.</li>
    <li>Version numbers: the first number counts major versions and the second counts every version ever made, so v17.58 is the 17th major version and the 58th overall. v15.43 was called v43 before.</li>
+   <li>Next version (nitrogen purge): both vacuum hoses come off for a nitrogen break, and nitrogen goes in at the core tool on the micron gauge side. At 10 psig the gauge comes off. After the 5-minute soak, nitrogen is purged in from that side and out the other core tool for 30 seconds, then the refrigerant hose moves and it is purged back the other way. New buttons in the tools area: Take both vacuum hoses off, Put both vacuum hoses back on, and Move ref hose. On the DV-6 the hose buttons also close and reopen the evacuation manifold valve. The refrigerant hose stays on the regulator, purged, for the next break. The Best practice item now asks for 30 seconds or more from each side, gauge off, and 7.5 psig or less when the system is opened to the pump.</li>
    <li>v17.58: the core tool has three places to tap: the shaft or hose end (pull the core, vacuum hose), the side port (micron gauge, refrigerant hose) and the body (ball valve, take it off). The micron gauge goes on only from a port's menu, and the core is pulled only from the shaft, so their tray buttons are gone. The hose size is picked when the first vacuum hose goes on. Bench menus use short labels.</li>
    <li>v17.57: the oil bottle matches the real quart of JB Black Gold (DVO-12): black cap, offset neck, and white and gray label.</li>
    <li>v17.56: vapor billows out of the pump exhaust, and its amount still follows the gas load and the open ballast. The oil change pours from a black quart bottle of Black Gold, and the stream and the oil level move with the bottle. Fresh oil stops between MIN and MAX.</li>
@@ -269,7 +267,7 @@
    <li>Find the fault: dirty pump oil, gas ballast left open, a core still in under the micron gauge, a loose flare at the pump end of a hose, a core tool ball valve closed, the micron gauge on the pump (VP87 only), a bad hose gasket, or a dirty gauge sensor. A wrong guess removes that choice and asks for another test. After the right answer the student picks what showed it (for example, "the rig test read high"), and that is graded.</li>
    <li>Evacuation manifold (JB only): an upright brass column on the pump intake with a hose port on each side of a tee head, and one quarter-turn valve between the pump and the tee. Closing the valve isolates the pump from both hoses.</li>
    <li>Nitrogen fill: once nitrogen is open to the system, the far side of the trainer comes up to 0 psig in 2 to 5 seconds. The time is picked at random for each job. The log says when both sides are at 0 psig.</li>
-   <li>Nitrogen sweep: with the far vacuum hose off, nitrogen fed into one core tool flows through the trainer and vents out the other core tool once its ball valve is open. The bench shows the venting. A sweep of 30 seconds or more with the regulator at 5 to 10 psig counts the same as a break in the checklist and the debrief (time at other settings doesn't count). Opening the venting core tool while the system is still in a vacuum pulls room air in, and that is counted.</li>
+   <li>Nitrogen purge: with the vacuum hoses off, nitrogen fed into one core tool flows through the trainer and vents out the other core tool once its ball valve is open. The bench shows the venting. The seconds are counted for each side the nitrogen goes in, with the regulator at 5 to 10 psig (time at other settings doesn't count). A total of 30 seconds or more counts the same as the 5-minute break in the checklist and the debrief. 30 seconds from each side passes the Best practice item. Opening the venting core tool while the system is still in a vacuum pulls room air in, and that is counted.</li>
    <li>Hose purge: the refrigerant hose starts full of room air. "Hold to purge ref hose" (v9.24: press and hold; hose on the regulator, cylinder open, regulator above 0). The air left in the hose falls off exponentially while it is held, with a time constant of 0.6 s × √(5 / regulator psig) × (hose length / 60"). It counts as purged at under 5% air left, which takes about 2.8 s for a 60" hose at 2 psig, 1.8 s at 5 psig and 1 s at 15 psig. The hose length (36", 60" or 72") is picked for each job and shown on the button. Guided and Practice show the seconds held and an air-left bar, and say how much air is left if the student lets go early. Checkoff shows only the seconds. Nitrogen blowing out of an open hose end purges it the same way. A hose opened to the system with air still in it adds that share of 1.5 cubic inches of air to "No air let into the system".</li>
    <li>Regulator: the delivery gauge reads 0 to 30 psig and the setting is capped at 30 psig. The + and − buttons step 1 psig up to 5 psig, then 5 psig at a time (5, 10, 15 and up), so a break setting is a few taps away. Practice mode also shows the delivery pressure as a number. Checkoff shows the gauge only.</li>
    <li>Drawings are look-alikes made from product photos, without brand logos.</li>
