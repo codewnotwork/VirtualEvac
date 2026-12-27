@@ -74,7 +74,7 @@ function offSide(pt0,what){const s=pt0.startsWith('side')?pt0.slice(4):null;
  const pg=psig(pv);log(pv<25000?`${what} off the side port while the system is in a vacuum. Room air is leaking in: a Schrader core doesn't seal reliably under a vacuum. Tap the port to cap it.`:pg>1?`${what} off the side port. A short puff of nitrogen came out before the Schrader core seated. Tap the port to put the cap back on.`:`${what} off the side port. Tap the port to put the cap back on.`,pv<25000?'w':'')}
 /* ---------- oil change (watch only) ---------- */
 // Steps follow the Fieldpiece VP87 manual (RunQuick, pump can run) and common practice for a standard drain-plug pump.
-const OILSTEPS={vp:[[0,2.5,'Set an empty container under the drain valve.'],[2.5,4,'Open the drain ball valve: turn the handle in line with the drain.'],[4,10,'The old oil drains out, and solids and sludge with it. The pump keeps running and keeps its vacuum.'],[10,11.5,'Close the drain valve: turn the handle across the drain.'],[11.5,13,'Unscrew the fill cap a quarter turn counterclockwise.'],[13,14.5,'Open a new 8 oz bottle of vacuum pump oil.'],[14.5,20,'Pour in the whole bottle. The level comes up between MIN and MAX.'],[20,21.5,'Put the fill cap back on.'],[21.5,24,'Clear oil between MIN and MAX. The old oil goes for proper disposal.']],
+const OILSTEPS={vp:[[0,2.5,'Set an empty container under the drain valve.'],[2.5,4,'Open the drain ball valve: turn the handle in line with the drain.'],[4,10,'The old oil drains out, and solids and sludge with it. The pump keeps running and keeps its vacuum.'],[10,11.5,'Close the drain valve: turn the handle across the drain.'],[11.5,13,'Unscrew the fill cap a quarter turn counterclockwise.'],[13,14.5,'Open the vacuum pump oil.'],[14.5,20,'Pour in fresh oil until the level is between MIN and MAX.'],[20,21.5,'Put the fill cap back on.'],[21.5,24,'Clear oil between MIN and MAX. The old oil goes for proper disposal.']],
  jb:[[0,2.5,'The pump is isolated and off. Change the oil while the pump is still warm, so the dirt is still mixed in.'],[2.5,4.5,'Set a container under the drain.'],[4.5,6,'Take off the drain cap.'],[6,12.5,'Let it drain all the way. Tip the pump toward the drain to get the last of it.'],[12.5,14,'Drain cap back on.'],[14,15.5,'Take off the fill cap on top.'],[15.5,21.5,'Pour in fresh vacuum pump oil up to the line on the sight glass. Don\'t overfill.'],[21.5,23,'Fill cap back on.'],[23,26,'Run the pump and check the level again once it is warm.']]};
 const oilT=()=>G.oilAnim?(performance.now()-G.oilAnim.t0)/1000:0;
 function oilCaption(){const a=G.oilAnim;if(!a)return null;const t=oilT(),st=OILSTEPS[a.pump];for(let i=0;i<st.length;i++)if(t<st[i][1])return{i,txt:st[i][2]};return null}
@@ -82,17 +82,20 @@ function oilAnimStep(){const a=G.oilAnim;if(!a)return;const c=oilCaption();if(!c
 // v41: fresh oil after an oil stall gives the same pull a clean start, so the stall is judged again
 function oilRestart(){const f=G.f,n=f.pulls.length,pl=f.pulls[n-1],br=f.breaks[f.breaks.length-1];if(!oilStall(pl)||(br&&br.t0>pl.t0))return;pullRestart();f.oilT=G.t}
 function finishOil(was){oilRestart();if(G.f.oilC)G.f.oilC='ok';G.pm.oil=0;G.oilAnim=null;log(was>.3?'Oil changed. The old oil was milky. Fresh oil is in, between MIN and MAX.':was>.1?'Oil changed. The old oil was cloudy with moisture. Fresh oil is in, between MIN and MAX.':'Oil changed. The old oil already looked clean, but fresh oil pulls deepest.','g');render()}
+// The pour, in seconds. The bottle tips for POUR.on before oil reaches its lip, the oil takes POUR.fall to reach the pump, and the bottle tips back
+// for the last POUR.off. The stream and the level in the pump both run off these, so they stay in step with the bottle (v56).
+const POUR={on:.9,fall:.16,off:.9};
 // oil level (0 empty, 1 normal) and colour during the change
-function oilView(){const a=G.oilAnim,m=G.pm;if(!a)return{L:1,c:oilCol(m.oil),jug:0,stream:null,cap:0,bottle:null,valve:0};const t=oilT(),vp=a.pump==='vp',S=OILSTEPS[a.pump];
+function oilView(){const a=G.oilAnim,m=G.pm;if(!a)return{L:1,c:oilCol(m.oil),jug:0,cap:0,bottle:null,drain:null,valve:0};const t=oilT(),vp=a.pump==='vp',S=OILSTEPS[a.pump];
  const ph=i=>Math.max(0,Math.min(1,(t-S[i][0])/(S[i][1]-S[i][0])));const old=oilCol(a.old),fresh=oilCol(0);
  const dr=vp?2:3,po=vp?6:6,capOff=vp?4:5,capOn=vp?7:7,open=vp?1:2,close=vp?3:4;
- let L=1,c=old;if(t>=S[dr][0])L=1-ph(dr);if(t>=S[dr][1])L=0;if(t>=S[po][0]){L=ph(po);c=fresh}
+ let L=1,c=old;if(t>=S[dr][0])L=1-ph(dr);if(t>=S[dr][1])L=0;const pt=t-S[po][0],pd=S[po][1]-S[po][0];if(t>=S[po][0]){L=Math.max(0,Math.min(1,(pt-POUR.on-POUR.fall)/(pd-POUR.off-POUR.on)));c=fresh}
  const jug=(t<S[0][1]?ph(0):1)*(t>S[S.length-1][0]?1-ph(S.length-1):1),jugFill=t>=S[dr][0]?Math.min(1,ph(dr)):0;
  const valve=t>=S[open][0]&&t<S[close][1]?(t<S[open][1]?ph(open):t>=S[close][0]?1-ph(close):1):0;
- const stream=t>=S[dr][0]&&t<S[dr][1]?'drain':t>=S[po][0]&&t<S[po][1]?'pour':null;
  const cap=t>=S[capOff][0]&&t<S[capOn][1]?(t<S[capOff][1]?ph(capOff):t>=S[capOn][0]?1-ph(capOn):1):0;
- const showB=t>=(vp?S[5][0]:S[6][0]-1)&&t<S[po][1]+.4;
- return{L,c,jug,jugFill,old,stream,cap,bottle:showB?{tilt:t>=S[po][0]?Math.min(1,ph(po)*4):0}:null,valve}}
+ // p: seconds into the pour (negative while the bottle is being opened), d: how long the pour step lasts
+ const showB=pt>=-1.5&&pt<pd+.4;
+ return{L,c,jug,jugFill,old,fresh,cap,bottle:showB?{p:pt,d:pd}:null,drain:t>=S[dr][0]&&t<S[dr][1]?{u:ph(dr),p:t-S[dr][0]}:null,valve}}
 function donePurge(){const h=G.hoses.N;G.purge=null;h.purged=true;G.f.purgedOk=true;log('Hose purged and tightened. It is full of nitrogen, so no room air goes into the system with it.','g');dirty();render()}
 // v37: a 60" hose purges in about 3 s at 2 psig, 2 s at 5 psig and about 1 s at 15 psig (3 time constants)
 const purgeTau=()=>.6*Math.sqrt(5/Math.max(.5,G.n2.set))*(G.hoseLen||60)/60;

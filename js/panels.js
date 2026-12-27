@@ -125,7 +125,7 @@ function nextStep(){if(G.payoff)return{t:'All hooked up. Watch it pull down.',se
  if(f.opening){const s=['H','L'].find(s=>hoseAt('sys'+s)&&!g.port[s].tv);if(s)return T(`Open the ${side(s)} core tool ball valve.`,`[data-a="tv"][data-x="${s}"]`,'Open both sides to the pump.')}
  if(f.pulls.length===0){
   if(!G.tagRead&&G.jt!=='fault')return T('Read the job tag on the trainer first. Tap it.','[data-a="tag"]','It tells you what was done to the system before you got here, and whether nitrogen is still in it.');
-  // v17.56: the hose size is picked when the first vacuum hose goes on, not at the start of the job
+  // v17.57: the hose size is picked when the first vacuum hose goes on, not at the start of the job
   if(needVh()&&!$('vhdlg').hidden)return T('Pick the 3/8" vacuum hoses.','#vhdlg [data-vh="38"]','Bigger and shorter pulls faster. 1/4" hoses are for charging, not for pulling a vacuum.');
   if(g.toolCheck&&!(f.rigTest&&f.rigTest.ok&&f.rigTest.pre)){const pT=f.pumpTest,okP=pT&&pT.ok,gp=G.gauge==='p14',hoN=['V1','V2'].filter(k=>G.hoses[k].a||G.hoses[k].b).length;
    if(g.pm.oil>.3&&!g.oilAnim)return T(`The pump oil looks milky. Tap the ${pt} and choose Change oil.`,'[data-a="oil"],#menu [data-mi="oilchange"]');
@@ -456,6 +456,6 @@ let PCARM=0;$('pcload').onclick=()=>{const t=$('pctxt').value.trim().replace(/\s
 $('hlp')&&($('hlp').onclick=()=>{$('wmore').open=true;$('wgo').textContent='Got it';$('wgo').dataset.close='1';$('wlv').hidden=true;$('welcome').hidden=false});
 const instr=()=>{$('inst').hidden=location.hash!=='#instructor'};addEventListener('hashchange',instr);instr();
 let acc=0,acc2=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G&&!G.done&&G.started&&!G.paused&&!introOn()){oilAnimStep();if(G.purge)purgeStep(dt);if(animStep(performance.now()))drawShafts(performance.now());tick(dt);acc+=dt;acc2+=dt;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G&&!introOn())vapStep(dt);if(G&&!G.done&&G.started&&!G.paused&&!introOn()){oilAnimStep();if(G.oilAnim)drawOil();if(G.purge)purgeStep(dt);if(animStep(performance.now()))drawShafts(performance.now());tick(dt);acc+=dt;acc2+=dt;
  if(acc>.1){acc=0;flowMarks();draw();sounds()}if(acc2>.5){acc2=0;live();jobSave()}}requestAnimationFrame(loop)}
 function flowMarks(){G.flowing={};const pon=G.pm.on;Object.keys(G.hoses).forEach(k=>{const c=HC(k)[1];if(pon&&reach(c).has('PI')&&P(c)>2000)G.flowing[k]=true;if(k==='N'&&G.stat.n2>1)G.flowing[k]=true})}

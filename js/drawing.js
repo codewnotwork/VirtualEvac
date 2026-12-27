@@ -121,13 +121,37 @@ function sysArt(){
   g+=`<g transform="translate(259 ${y}) scale(.25) translate(0 -32)">${KIT_PORT}</g><g transform="${off?`translate(${272+i*26} 379) scale(.36)`:`translate(275 ${y}) rotate(90) scale(.26)`} translate(-32 -57)">${KIT_CAP}</g>`});
  return g}
 function oilCol(o){const a=[[201,150,60],[226,214,188]],q=Math.max(0,Math.min(1,(o-.12)/.1)),k=Math.min(1,o*.8+.45*q),c=a[0].map((v,i)=>Math.round(v+(a[1][i]-v)*k));return`rgb(${c.join(',')})`}
-function oilExtras(o,ov){let g='';const jc=o.jx+17,fx=o.fx,fy=o.fy;
+// where oil goes in and out of each pump: jug (jx, jy), drain (dx, dy), fill hole (fx, fy)
+const OILAT={vp:{jx:400,jy:556,dx:436,dy:508,fx:459,fy:441},jb:{jx:634,jy:556,dx:632,dy:552,fx:607,fy:475,cap:'url(#brass)'}};
+// which side the oil bottle is held on: -1 left, 1 right. The JB has its manifold on the left; on an upright phone the VP87 sits against the left edge.
+const oilSide=()=>G.pump==='vp'&&!TALL?-1:1;
+// a quart of Black Gold: black oil container with square shoulders and the neck off to the side nearer the pump (sd), gold label.
+// The middle of its lip is at 0,0 and the container hangs below it, so it can turn about its lip.
+const OILQT=sd=>`<g transform="scale(${-sd} 1)"><path d="M-7 10 V13 Q-7 16 -10 18 Q-13 20 -13 25 V86 Q-13 92 -7 92 H24 Q30 92 30 86 V36 Q30 31 26 28.5 L11 18 Q7 15.5 7 13 V10Z" fill="#17191b" stroke="#59616a" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 21.5 L23.5 30" stroke="#fff" stroke-opacity=".38" stroke-width="1.8" stroke-linecap="round"/><path d="M-10.6 26V86" stroke="#fff" stroke-opacity=".24" stroke-width="1.6" stroke-linecap="round"/><rect x="-5.6" y="0" width="11.2" height="10" rx="1" fill="#22272a" stroke="#59616a"/><path d="M-5.6 3.2H5.6M-5.6 6H5.6" stroke="#6b757b" stroke-width=".9"/><rect x="-8.5" y="8.6" width="17" height="3" rx="1.2" fill="#22272a" stroke="#59616a" stroke-width=".8"/></g>
+<g transform="translate(${-sd*8.5} 0)"><rect x="-18" y="37" width="36" height="49" rx="2" fill="#e0b23a" stroke="#8a6a22" stroke-width=".8"/><rect x="-18" y="41" width="36" height="28" fill="#15191c"/><g text-anchor="middle" font-family="'Barlow Condensed',Barlow" font-weight="700"><text y="53.5" font-size="13" textLength="32" lengthAdjust="spacingAndGlyphs" fill="#f2c94c">BLACK</text><text y="66" font-size="13" textLength="30" lengthAdjust="spacingAndGlyphs" fill="#f2c94c">GOLD</text><text y="76" font-size="6.2" textLength="31" lengthAdjust="spacingAndGlyphs" fill="#15191c">VACUUM PUMP</text><text y="83" font-size="6.2" fill="#15191c">OIL</text></g></g>`;
+const OILQTCAP='<rect x="-7" y="-3" width="14" height="11" rx="2" fill="#e0b23a" stroke="#8a6a22"/><path d="M-4 -2V7M0 -2V7M4 -2V7" stroke="#8a6a22" stroke-width=".9"/>';
+// v56: the bottle and the running oil have their own layer, redrawn every frame. The bench is redrawn only 10 times a second, which restarted the flow each time.
+function drawOil(){const el=$('oil');if(!el)return;if(!G||!G.oilAnim){if(el.firstChild)el.textContent='';return}
+ const ov=oilView(),o=OILAT[G.oilAnim.pump],sd=oilSide(),f1=v=>v.toFixed(1),B=ov.bottle,D=ov.drain;let g='';
+ // running oil: a solid stream with brighter streaks moving down it
+ const run=(d,c,w,s)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="${f1(w*.35)}" stroke-linecap="round" stroke-dasharray="7 11" stroke-dashoffset="${VAPR.matches?0:f1(-s*70%18)}"/>`;
+ if(D){const jc=o.jx+17,y1=o.jy+44-40*ov.jugFill,k=Math.min(1,D.p/.25),ye=o.dy+(y1-o.dy)*k;g+=run(`M${o.dx} ${o.dy} Q${jc} ${o.dy} ${jc} ${f1(Math.max(o.dy+2,ye))}`,ov.old,D.u>.8?1.4+3*(1-D.u)/.2:4.4,D.p)}
+ if(B){const p=B.p,e=B.d-POUR.off,HOLD=100,END=128;let a,m;
+  // a = tilt, m = 0 beside the pump, 1 with the lip over the fill hole. It keeps tipping as it empties.
+  if(p<0){a=0;m=0}else if(p<POUR.on){a=HOLD*ez(p/POUR.on);m=ez(Math.min(1,p/POUR.on*1.25))}else if(p<e){a=HOLD+(END-HOLD)*(p-POUR.on)/(e-POUR.on);m=1}else{const q=Math.min(1,(p-e)/(POUR.off-.1));a=END*(1-ez(q));m=1-ez(Math.max(0,q*1.25-.25))}
+  const lx=o.fx+sd*(46-41*m),ly=o.fy-(G.pump==='vp'?66:70)+(G.pump==='vp'?42:46)*m,op=Math.min(1,(p+1.5)/.3,(B.d+.4-p)/.3);
+  // the stream leaves the low side of the lip and drops into the fill hole
+  if(p>=POUR.on&&p<e+POUR.fall){const r=a*Math.PI/180,x0=lx-sd*5*Math.cos(r),yl=ly+5*Math.sin(r),y2=o.fy-1,h=Math.min(1,(p-POUR.on)/POUR.fall),t0=p>e?(p-e)/POUR.fall:0,x2=o.fx,Y=q=>yl+(y2-yl)*q;
+   g+=run(`M${f1(t0?x2:x0)} ${f1(Y(t0))} Q${f1(x2)} ${f1(Y(t0+(h-t0)*.3))} ${f1(x2)} ${f1(Y(h))}`,ov.fresh,3.8,p)}
+  const cu=Math.max(0,Math.min(1,(p+1.1)/.9));
+  g+=`<g opacity="${f1(op*10)/10}" transform="translate(${f1(lx)} ${f1(ly)}) rotate(${f1(-sd*a)})">${OILQT(sd)}${cu<1?`<g opacity="${f1(Math.min(1,(1-cu)*3))}" transform="translate(${f1(sd*10*cu*cu)} ${f1(-16*cu)}) rotate(${f1(sd*50*cu*cu)})">${OILQTCAP}</g>`:''}</g>`}
+ const [dx,dy]=off('pump');el.innerHTML=`<g transform="translate(${dx} ${dy})">${g}</g>`}
+function oilExtras(o,ov){let g='';const jc=o.jx+17,fx=o.fx,fy=o.fy,lift=Math.max(0,ov.cap*2-1);
  if(ov.jug>0)g+=`<g opacity="${ov.jug}"><path d="M${o.jx} ${o.jy} h34 l-3 44 h-28z" fill="#e8eaeb" fill-opacity=".85" stroke="#59616a"/><rect x="${o.jx+3}" y="${o.jy+44-40*ov.jugFill}" width="28" height="${40*ov.jugFill}" fill="${ov.old}" opacity=".9"/><text x="${jc}" y="${o.jy+56}" font-size="7" text-anchor="middle" fill="var(--mute)" font-family="Barlow">used oil</text></g>`;
- if(ov.stream==='drain')g+=`<path d="M${o.dx} ${o.dy} Q${(o.dx+jc)/2} ${o.dy-3} ${jc} ${o.jy+30}" fill="none" stroke="${ov.old}" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 3" class="flow"/>`;
- if(ov.bottle){const tl=-120*ov.bottle.tilt;g+=`<g transform="translate(${fx+8} ${fy-34}) rotate(${tl} 0 18)"><rect x="-9" y="-6" width="18" height="30" rx="4" fill="#f4f5f2" stroke="#59616a"/><rect x="-9" y="6" width="18" height="12" fill="#1f5fa8"/><text x="0" y="14.5" font-size="5" text-anchor="middle" fill="#fff" font-family="Barlow" font-weight="700">VAC OIL</text><rect x="-4" y="-12" width="8" height="7" rx="1.5" fill="#e9ecee" stroke="#59616a"/></g>`;
-  if(ov.stream==='pour')g+=`<path d="M${fx+18} ${fy-30} Q${fx+4} ${fy-20} ${fx} ${fy-4}" fill="none" stroke="${oilCol(0)}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 3" class="flow"/>`}
- // fill cap: lifts and turns while off
- g+=`<g transform="translate(0 ${-16*ov.cap}) rotate(${-90*ov.cap} ${fx} ${fy})"><rect x="${fx-8}" y="${fy-5}" width="16" height="10" rx="3" fill="${o.cap||'#15191c'}" stroke="${o.cap?'#6b5a2e':'#000'}"/><line x1="${fx-5}" y1="${fy-5}" x2="${fx-5}" y2="${fy+5}" stroke="${o.cap?'#8a6a22':'#3b444a'}"/><line x1="${fx+5}" y1="${fy-5}" x2="${fx+5}" y2="${fy+5}" stroke="${o.cap?'#8a6a22':'#3b444a'}"/></g>`;
+ // the open fill hole shows while the cap is off
+ if(ov.cap>0)g+=`<rect x="${fx-6}" y="${fy-2}" width="12" height="9" rx="1.5" fill="#3b444a" stroke="#15191c"/><ellipse cx="${fx}" cy="${fy-2}" rx="6" ry="2" fill="#0b0d0e" stroke="#7f878d" stroke-width=".8"/>`;
+ // fill cap: lifts, turns and moves aside, away from the oil going in
+ g+=`<g transform="translate(${(-14*oilSide()*lift).toFixed(1)} ${((G.pump==='vp'?-8:-28)*Math.min(1,ov.cap*2)).toFixed(1)}) rotate(${-90*ov.cap} ${fx} ${fy})"><rect x="${fx-8}" y="${fy-5}" width="16" height="10" rx="3" fill="${o.cap||'#15191c'}" stroke="${o.cap?'#6b5a2e':'#000'}"/><line x1="${fx-5}" y1="${fy-5}" x2="${fx-5}" y2="${fy+5}" stroke="${o.cap?'#8a6a22':'#3b444a'}"/><line x1="${fx+5}" y1="${fy-5}" x2="${fx+5}" y2="${fy+5}" stroke="${o.cap?'#8a6a22':'#3b444a'}"/></g>`;
  return g}
 const PAD=(x,y,r=24)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="transparent" stroke="none"/>`;
 const plab=(x,y,t,an='middle')=>showNum()?`<text x="${x}" y="${y}" font-size="8" font-weight="600" text-anchor="${an}" fill="var(--mute)" font-family="Barlow">${t}</text>`:'';
@@ -143,7 +167,7 @@ function pumpArt(){const m=G.pm;let g='';const ov=oilView(),oc=ov.c;
   [[530,'1/4','p14'],[552,'3/8','pA'],[574,'3/8','pB'],[596,'1/2',null]].forEach(([x,lb,id])=>{const used=id&&(hoseAt(id)||G.gauge===id);g+=`<rect x="${x-6}" y="432" width="12" height="15" fill="url(#brass)" stroke="#6b5a2e"/>`+(used?'':`<rect x="${x-8}" y="424" width="16" height="10" rx="3" fill="#15191c"/>`)+T(x,464,lb,7,700,'middle','#1C2023')});
   // front panel
   g+=`<rect x="478" y="470" width="92" height="52" rx="5" fill="#1c2023" stroke="#000"/>`;
-  g+=`<rect x="484" y="476" width="36" height="40" rx="3" fill="#0f1418"/><rect x="484" y="${516-34*ov.L}" width="36" height="${34*ov.L}" rx="2" fill="${oc}"/><rect x="484" y="476" width="36" height="40" rx="3" fill="url(#led)" opacity=".6"/><line x1="482" y1="486" x2="522" y2="486" stroke="#fff" stroke-width="1"/><line x1="482" y1="507" x2="522" y2="507" stroke="#fff" stroke-width="1"/><text x="524" y="488" font-size="5" fill="#fff" font-family="Barlow">MAX</text><text x="524" y="509" font-size="5" fill="#fff" font-family="Barlow">MIN</text>`;
+  g+=`<rect x="484" y="476" width="36" height="40" rx="3" fill="#0f1418"/><rect x="484" y="${516-22*ov.L}" width="36" height="${22*ov.L}" rx="2" fill="${oc}"/><rect x="484" y="476" width="36" height="40" rx="3" fill="url(#led)" opacity=".6"/><line x1="482" y1="486" x2="522" y2="486" stroke="#fff" stroke-width="1"/><line x1="482" y1="507" x2="522" y2="507" stroke="#fff" stroke-width="1"/><text x="524" y="488" font-size="5" fill="#fff" font-family="Barlow">MAX</text><text x="524" y="509" font-size="5" fill="#fff" font-family="Barlow">MIN</text>`;
   g+=hit('oil','',`<rect x="480" y="472" width="44" height="48" rx="4" fill="transparent" class="hl" stroke="none"/>`,'Oil window. Tap to look at the oil or change it.');
   // gas ballast: quarter-turn knob and its light (yellow when open)
   g+=hit('ballast','',`<rect x="536" y="472" width="34" height="50" fill="transparent"/>${m.ballast?'<circle cx="553" cy="481" r="9" fill="#ffd21f" opacity=".35"/>':''}<circle cx="553" cy="481" r="4.5" fill="${m.ballast?'#ffd21f':'#3b3b2a'}" stroke="#000"/><circle cx="553" cy="501" r="10" fill="#3b444a" stroke="#000" class="hl"/><g transform="rotate(${m.ballast?90:0} 553 501)"><rect x="550" y="492" width="6" height="18" rx="2.5" fill="#c4cace" stroke="#333"/></g>`,`Gas ballast ${m.ballast?'open, light on':'closed, light off'}`);
@@ -153,7 +177,7 @@ function pumpArt(){const m=G.pm;let g='';const ov=oilView(),oc=ov.c;
   [0,1].forEach(i=>{const x=482+i*62;g+=`<rect x="${x}" y="530" width="54" height="30" rx="6" fill="#f4f5f2" stroke="#8a6d00"/><rect x="${x+7}" y="539" width="28" height="12" rx="2" fill="#f2c230" opacity=".75"/><rect x="${x+43}" y="540" width="11" height="10" rx="2" fill="#e2e4e0" stroke="#8d959b"/>`});
   // drain ball valve on the left end. The drain runs sideways, so the handle in line with it (horizontal) is open and across it (vertical) is closed (v37: was backwards)
   g+=`<rect x="436" y="500" width="12" height="9" fill="url(#brass)" stroke="#6b5a2e"/><g transform="rotate(${-90*(1-ov.valve)} 441 504.5)"><rect x="430" y="502" width="20" height="5" rx="2.5" fill="#c0392b"/></g>`;
-  g+=oilExtras({jx:400,jy:556,dx:436,dy:508,fx:459,fy:441},ov);
+  g+=oilExtras(OILAT.vp,ov);
   g+=plab(430,496,'drain','end')+plab(459,428,'fill cap');
   g+=T(526,600,'Vacuum pump (VP87)',13,700);
  }else{
@@ -172,8 +196,8 @@ function pumpArt(){const m=G.pm;let g='';const ov=oilView(),oc=ov.c;
   // intake: one vertical port with a 1/4" side port
   g+=`<rect x="550" y="438" width="12" height="44" fill="url(#brass)" stroke="#6b5a2e"/><rect x="562" y="442" width="9" height="7" fill="url(#brass)" stroke="#6b5a2e"/><rect x="570" y="440" width="6" height="11" rx="1.5" fill="url(#brass)" stroke="#6b5a2e"/>`;
   // oil sight glass
-  g+=`<clipPath id="jbsg"><circle cx="590" cy="527" r="11"/></clipPath><circle cx="590" cy="527" r="15.5" fill="#7f878d" stroke="#3b444a"/><circle cx="590" cy="527" r="11" fill="#2a2f33"/><rect x="577" y="${538-17*ov.L}" width="26" height="${17*ov.L}" fill="${oc}" clip-path="url(#jbsg)"/><line x1="579" y1="523" x2="601" y2="523" stroke="#fff" stroke-width=".8"/>`+T(590,507,'OIL LEVEL',5.5,700,'middle','#3b444a');
-  g+=`<rect x="617" y="545" width="7" height="9" fill="url(#brass)" stroke="#6b5a2e"/><g transform="translate(${ov.valve*10} ${ov.valve*6})"><rect x="623" y="543" width="8" height="13" rx="2" fill="url(#brass)" stroke="#6b5a2e"/></g>`+oilExtras({jx:634,jy:556,dx:632,dy:552,fx:607,fy:475,cap:'url(#brass)'},ov);
+  g+=`<clipPath id="jbsg"><circle cx="590" cy="527" r="11"/></clipPath><circle cx="590" cy="527" r="15.5" fill="#7f878d" stroke="#3b444a"/><circle cx="590" cy="527" r="11" fill="#2a2f33"/><rect x="577" y="${538-15*ov.L}" width="26" height="${15*ov.L}" fill="${oc}" clip-path="url(#jbsg)"/><line x1="579" y1="523" x2="601" y2="523" stroke="#fff" stroke-width=".8"/>`+T(590,507,'OIL LEVEL',5.5,700,'middle','#3b444a');
+  g+=`<rect x="617" y="545" width="7" height="9" fill="url(#brass)" stroke="#6b5a2e"/><g transform="translate(${ov.valve*10} ${ov.valve*6})"><rect x="623" y="543" width="8" height="13" rx="2" fill="url(#brass)" stroke="#6b5a2e"/></g>`+oilExtras(OILAT.jb,ov);
   g+=hit('oil','',PAD(590,527,20)+`<circle cx="590" cy="527" r="16" fill="transparent" class="hl" stroke="none"/>`,'Oil sight glass. Tap to look at the oil or change it.');
   // gas ballast knob: pointer across the pump = closed, in line = open
   g+=hit('ballast','',PAD(586,468,16)+`<rect x="581" y="472" width="10" height="9" fill="url(#brass)" stroke="#6b5a2e"/><g transform="translate(0 ${m.ballast?-4:0})">${m.ballast?'<rect x="583" y="470" width="6" height="7" fill="#8d959b" stroke="#59616a" stroke-width=".7"/>':''}<rect x="574" y="462" width="24" height="10" rx="3.5" fill="#15191c" stroke="#000" class="hl"/><path d="M578 463V471M582 463V471M586 463V471M590 463V471M594 463V471" stroke="#4d565c" stroke-width="1.2"/><rect x="580" y="457.5" width="12" height="5" rx="2" fill="#23292d" stroke="#000" stroke-width=".8"/></g>`,`Gas ballast ${m.ballast?'open':'closed'}`);
@@ -269,7 +293,7 @@ function draw(){
  // v37: the bench is redrawn 10 times a second. Keep every pulse in step with one clock, and put the hover outline back on the part under the pointer,
  // so neither restarts (that restart was the rapid flashing)
  document.documentElement.style.setProperty('--ph',-(performance.now()%2600).toFixed(0)+'ms');
- s.innerHTML=g;hovApply();coachHi();fx()}
+ s.innerHTML=g;hovApply();coachHi();drawOil();fx()}
 let HOV='';
 function hovKey(e){const h=e&&e.closest&&e.closest('.hit');return h?h.dataset.a+'|'+h.dataset.x:''}
 function hovApply(){if(!HOV)return;const [a,x]=HOV.split('|'),e=[...$('scene').querySelectorAll('.hit')].find(h=>h.dataset.a===a&&h.dataset.x===x);if(e)e.classList.add('hov')}
@@ -279,19 +303,32 @@ const FX={};
 function fxPoint(loc){if(loc.port){const [x,y]=pt(loc.port);const d=DIR[loc.port]||[0,-1];return{x,y,ang:Math.atan2(d[1],d[0])*180/Math.PI}}
  if(loc.pumpback){const [dx,dy]=off('pump');return{x:556+dx,y:432+dy,ang:-90}}
  const h=G.hoses[loc.hose],p=h&&h[loc.end];if(p){const [x,y]=pt(p);return{x,y,ang:-90}}const d=G.dang&&G.dang[loc.hose];return d?{x:d[0],y:d[1],ang:90}:null}
-// exhaust vapor: more puffs, and bigger ones, as the load L goes from 0 to 1. The puffs stay in place, so it swells and thins smoothly.
-const VAPN=20,BALVAP=.25;
-function vapSet(g,L){const k=Math.round(L*50);if(g._k===k)return;g._k=k;[...g.children].forEach((c,i)=>{c.style.opacity=Math.max(0,Math.min(1,L*VAPN-i)).toFixed(2);c.style.transform=`scale(${(.45+.75*L).toFixed(2)})`})}
+// v56: exhaust vapor billows out of the exhaust. Each puff leaves the opening small and fast, then slows, swells, rolls and thins as it drifts off.
+// A puff keeps the load L (0 to 1) it left with, so the plume builds from the pump up when the load rises and drifts away when it stops.
+const BALVAP=.25,VAPN=44,VAPR=matchMedia('(prefers-reduced-motion:reduce)'),VAP={L:0,x:0,y:0,lean:0,on:null,k:'',q:[],due:0,t:0};
+function vapSet(L,x,y,lean){const k=[x,y,lean].join();if(VAP.on!==G||(L>0&&VAP.k&&VAP.k!==k))vapClear();VAP.on=G;VAP.L=L;if(L>0){Object.assign(VAP,{x,y,lean,k})}if(VAPR.matches)vapStill()}
+function vapClear(){VAP.q=[];VAP.k='';VAP.due=0;const e=$('vapor');if(e)e.textContent=''}
+function vapInit(e){const st=(o,c,a)=>`<stop offset="${o}" style="stop-color:${c};stop-opacity:${a}"/>`;
+ e.innerHTML=`<defs><radialGradient id="vpB">${st(0,'var(--vap)',.8)+st(.6,'var(--vap)',.66)+st(.85,'var(--vap)',.25)+st(1,'var(--vap)',0)}</radialGradient><radialGradient id="vpH">${st(0,'#fff',.6)+st(.5,'#fff',.32)+st(1,'#fff',0)}</radialGradient></defs>`+'<g class="vp" opacity="0"><circle r="1" fill="url(#vpB)"/><circle cx="-.2" cy="-.26" r=".66" fill="url(#vpH)"/></g>'.repeat(VAPN);VAP.el=[...e.querySelectorAll('.vp')]}
+const vapNew=()=>{const L=VAP.L,w=Math.sin(VAP.t*2.3)*.55+Math.sin(VAP.t*5.1+1)*.3;return{a:0,life:rnd(1.8,2.6),L,sx:w+rnd(-.6,.6),h:rnd(.8,1.15),r:rnd(.8,1.2),w:rnd(2,3.6),f:rnd(0,6.3)}};
+function vapDraw(p,e){const u=p.a/p.life,L=p.L,H=(32+92*L)*p.h,y=-H*(1-(1-u)*(1-u)),x=p.sx*(5+37*L)*Math.pow(u,.75)+VAP.lean*(8+30*L)*u*u+Math.sin(p.w*p.a+p.f)*(2+6*L)*u,r=3+(8+20*L)*Math.pow(u,.6)*p.r;
+ e.setAttribute('transform',`translate(${(VAP.x+x).toFixed(1)} ${(VAP.y+y).toFixed(1)}) scale(${r.toFixed(2)})`);e.setAttribute('opacity',(Math.min(1,u/.04)*Math.pow(1-u,1.1)*(.3+.6*L)).toFixed(3))}
+function vapStep(dt){if(G.done||!G.pm.on)VAP.L=0;if(!VAP.q.length&&!VAP.L||VAPR.matches)return;const e=$('vapor');if(!e.firstChild)vapInit(e);VAP.t+=dt;
+ VAP.q=VAP.q.filter(p=>{p.a+=dt;if(p.a<p.life)return true;p.e.setAttribute('opacity',0);return false});
+ if(VAP.L>0){VAP.due+=dt*19;while(VAP.due>=1){VAP.due--;const u=new Set(VAP.q.map(p=>p.e)),el=VAP.el.find(x=>!u.has(x));if(!el)break;const p=vapNew();p.e=el;p.a=VAP.due/19;VAP.q.push(p)}}
+ VAP.q.forEach(p=>vapDraw(p,p.e))}
+// reduced motion: the same plume, held still
+function vapStill(){const e=$('vapor');if(!VAP.L){if(e.firstChild)vapClear();return}if(!e.firstChild){vapInit(e);VAP.q=VAP.el.map((el,i)=>{VAP.t=i/19;const p=vapNew();p.e=el;p.a=p.life*(i+.5)/VAPN;return p})}VAP.q.forEach(p=>{p.L=VAP.L;vapDraw(p,p.e)})}
 function fx(){
  const want=[];const pbOpen=G.N&&reach('PI').has('SL');Object.entries(G.leaks||{}).forEach(([k,L])=>{const p=fxPoint(L.loc);if(!p)return;if(L.loc.pumpback){if(pbOpen&&L.inn>40)want.push({k,...p,kind:'faint'});return}if(L.out>2000)want.push({k,...p,kind:'out',label:'nitrogen venting'});else if(L.inn>(L.loc.faint||L.loc.seep?40:200))want.push({k,...p,kind:L.loc.faint||L.loc.seep?'faint':'in'})});
  // v15.45: exhaust vapor follows the pump's note: heavy while it pulls air, nitrogen or a lot of moisture, thinning to nothing as the gas load drops
  // v15.46: an open gas ballast keeps feeding the pump air, so a light vapor stays until it is closed
- {const L=G.pm.on&&G.N&&!G.done?Math.max(pumpLoad(),G.pm.ballast?BALVAP:0):0;if(L>0){const [dx,dy]=off('pump'),q=G.pump==='vp'?[459,434]:[607,464];want.push({k:'vap',x:q[0]+dx,y:q[1]+dy,ang:-90,kind:'vap',L})}}
+ {const L=G.pm.on&&G.N&&!G.done?Math.max(pumpLoad(),G.pm.ballast?BALVAP:0):0;const [dx,dy]=off('pump'),q=G.pump==='vp'?[459,437]:[607,471];vapSet(L,q[0]+dx,q[1]+dy,G.pump==='vp'?(TALL?.5:-1):1)}
  if(G.purge){const h=G.hoses.N,e=h.a==='reg'?'b':'a',p=fxPoint({hose:'N',end:e});if(p){const pp=h[e]?DIR[h[e]]:[0,1];want.push({k:'purge',x:p.x,y:p.y,ang:Math.atan2(pp[1],pp[0])*180/Math.PI+(h[e]?90:0),kind:'out',label:'purging the hose'})}}
  const keys=new Set(want.map(w=>w.k));
  Object.keys(FX).forEach(k=>{if(!keys.has(k)){FX[k].remove();delete FX[k]}});
- want.forEach(w=>{const id=w.kind+Math.round(w.x)+Math.round(w.y)+(w.label||'');if(FX[w.k]&&FX[w.k].dataset.id===id){if(w.kind==='vap')vapSet(FX[w.k],w.L);return}if(FX[w.k])FX[w.k].remove();
-  const NS='http://www.w3.org/2000/svg',gg=document.createElementNS(NS,'g');gg.dataset.id=id;let h='';if(w.kind==='vap'){for(let i=0;i<VAPN;i++)h+=`<g style="transform-origin:${w.x}px ${w.y}px"><circle class="vp" cx="${(w.x+rnd(-5,5)).toFixed(1)}" cy="${w.y}" r="${rnd(5,8).toFixed(1)}" style="--dx:${rnd(-32,16).toFixed(1)}px;--dy:${rnd(-95,-55).toFixed(1)}px;animation-delay:${(-(i*7%VAPN)*2.4/VAPN).toFixed(2)}s"/></g>`;gg.innerHTML=h;$('fx').appendChild(gg);FX[w.k]=gg;vapSet(gg,w.L);return}
+ want.forEach(w=>{const id=w.kind+Math.round(w.x)+Math.round(w.y)+(w.label||'');if(FX[w.k]&&FX[w.k].dataset.id===id)return;if(FX[w.k])FX[w.k].remove();
+  const NS='http://www.w3.org/2000/svg',gg=document.createElementNS(NS,'g');gg.dataset.id=id;let h='';
   const nn=w.kind==='faint'?5:w.kind==='out'?20:14,ar=w.ang*Math.PI/180;
   for(let i=0;i<nn;i++){const a=(w.ang+rnd(-38,38))*Math.PI/180,d=w.kind==='out'?rnd(55,125):rnd(w.kind==='faint'?18:40,w.kind==='faint'?34:90),dx=Math.cos(a)*d,dy=Math.sin(a)*d,del=rnd(0,.75).toFixed(2);
    h+=w.kind==='out'?`<circle class="po" cx="${w.x}" cy="${w.y}" r="${rnd(4,9).toFixed(1)}" fill="#bfe3f5" fill-opacity=".6" stroke="#3f8fb5" stroke-width="1.3" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;animation-delay:${del}s"/>`
