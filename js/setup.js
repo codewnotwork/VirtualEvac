@@ -1,4 +1,4 @@
-const VER='v17.55'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
+const VER='v17.56'; // major.iteration: the second number goes up every release and never resets; a major release raises the first one too
 const SRC={
  hose:['HVAC School, Which Hose Do I Use? (1/4" hoses are for charging, not evacuation; evacuation hoses should be large and short, about 3 feet; use core removal tools, not core depressors); ACCA, Hey Ed, What\'s the Deal With Big Hoses? (doubling the hose diameter cuts evacuation time many times over)','https://hvacrschool.com/which-hose-do-i-use/'],
  labp:['Lab practice: start the pump with the gas ballast open before you open the system to it, so any nitrogen left from the pressure test or sweep goes out through a running pump',''],
@@ -49,7 +49,7 @@ function jobClear(){try{localStorage.removeItem(JOBKEY)}catch(e){}}
 function jobLoad(){try{const o=JSON.parse(localStorage.getItem(JOBKEY)||'null',(k,v)=>v==='__inf'?Infinity:v==='__ninf'?-Infinity:v);if(!o||!o.g||o.v!==VER||Date.now()-o.at>3*864e5||o.g.done)return null;return o}catch(e){return null}}
 let RES0=null;
 function jobWhat(g){return g.level?`Level ${g.level}, ${LEVELS[g.level-1].t}`:g.day?'Job of the day':g.sa?SATXT[g.sa]:g.jt==='fault'?'Find the fault':g.jt==='hook'?'Hook-up drill':'Full job'}
-function jobResume(){const o=RES0;if(!o)return;RES0=null;closeMenu();G=o.g;const f=G.f;f.calls.forEach(c=>{if(c.hold)c.hold=f.holds.find(h=>h.t0===c.hold.t0)||c.hold});
+function jobResume(){const o=RES0;if(!o)return;RES0=null;closeMenu();G=o.g;if(/^(core|gauge)$/.test(G.tool))G.tool=null;const f=G.f;f.calls.forEach(c=>{if(c.hold)c.hold=f.holds.find(h=>h.t0===c.hold.t0)||c.hold});
  // v42: animation clocks belong to the page that saved them, so an oil change or a core pull starts its steps over here
  {const now=performance.now();if(G.oilAnim)Object.assign(G.oilAnim,{t0:now,step:-1});['H','L'].forEach(s=>{const a=G.port[s].anim;if(a)a.t0=now})}
  SNAP=[];dirty();CTLH='';SHSIG='';G.slowUntil=0;G.paused=false;G.menu=null;G.purge=null;{const N=G.N;G.N=null;setVh(G.vh);G.N=N}$('levels').hidden=true;$('res').hidden=true;
@@ -98,15 +98,16 @@ function needVh(){return!!(G&&G.vhPick&&!G.vh&&!G.done)}
 function setVh(v){G.vh=v;const sm=v==='14';Object.assign(HOSES.V1,{c:sm?'#c62828':'#2b3135',n:sm?'Red 1/4" hose':'Vacuum hose 1',short:sm?'Red 1/4"':'Vac 1'});Object.assign(HOSES.V2,{c:sm?'#1f5fd1':'#2b3135',n:sm?'Blue 1/4" hose':'Vacuum hose 2',short:sm?'Blue 1/4"':'Vac 2'});
  if(G.N)['V1','V2'].forEach(k=>HC(k).forEach(c=>{G.N[c]=node(sm?.57:1.2)}));dirty()}
 // v37: one Hoses picker. Vacuum hoses (pick the size once; each pick hands you the next free one) and the refrigerant hose for nitrogen.
-function openVh(){if(!G||G.done)return;const d=$('vhdlg'),g=d.querySelector('.vhgrid'),on=k=>!!(G.hoses[k].a||G.hoses[k].b),held=k=>!!(G.pending&&G.pending.k===k),vOn=['V1','V2'].filter(on),free=['V1','V2'].find(k=>!on(k)&&!held(k));
+// at = the port whose menu asked for a vacuum hose: the size picked goes straight on there
+function openVh(at){if(!G||G.done)return;const d=$('vhdlg'),g=d.querySelector('.vhgrid'),on=k=>!!(G.hoses[k].a||G.hoses[k].b),held=k=>!!(G.pending&&G.pending.k===k),vOn=['V1','V2'].filter(on),free=['V1','V2'].find(k=>!on(k)&&!held(k));
  const sizes=!G.vhPick?['38']:G.vh&&(vOn.length||['V1','V2'].some(held))?[G.vh]:['38','14'];
  const art={'38':'<path d="M8 28 C50 4 110 4 152 28" fill="none" stroke="#2b3135" stroke-width="12"/><path d="M8 34 C50 10 110 10 152 34" fill="none" stroke="#2b3135" stroke-width="12" opacity=".7"/>','14':'<path d="M4 30 C40 2 120 2 156 30" fill="none" stroke="#c62828" stroke-width="6"/><path d="M4 36 C40 8 120 8 156 36" fill="none" stroke="#1f5fd1" stroke-width="6"/>',N:'<path d="M6 32 C46 4 114 4 154 32" fill="none" stroke="#e3b81f" stroke-width="7"/><rect x="140" y="24" width="12" height="10" rx="2" fill="#c9a23f" stroke="#6b5a2e"/>'};
  const card=(attr,k,b,sp,dis)=>`<button class="vhc" ${attr} ${dis?'disabled':''}><svg viewBox="0 0 160 40" aria-hidden="true">${art[k]}</svg><b>${b}</b><span>${sp}</span></button>`;
  const left=2-vOn.length-['V1','V2'].filter(held).length;
  g.innerHTML=sizes.map(v=>card(`data-vh="${v}"`,v,v==='38'?'3/8" vacuum hose':'1/4" refrigerant hose (red or blue)',(v==='38'?'3 ft, black, vacuum-rated. No core depressors. From the evacuation kit.':'5 ft, from your manifold gauge set. Core depressors on one end.')+` ${left>0?`${left} of 2 left.`:'Both are out.'}`,!free)).join('')
-  +card('data-hp="N"','N','Refrigerant hose (yellow, ball valve)',on('N')?'Already on.':'For nitrogen: the plain end on the regulator, the ball-valve end on a core tool side port.',on('N')||held('N'));
- $('vhnote').textContent=G.vhPick&&!G.vh?'Pick the vacuum hose size first. After that, each tap on Hoses hands you the next hose; tap the ports for its ends.':'Pick a hose to pick it up, then tap the ports for its ends.';
- g.querySelectorAll('[data-vh]').forEach(b=>b.onclick=()=>{wake();const v=b.dataset.vh;if(G.vhPick&&G.vh!==v){act('vh',v);d.hidden=true;render();return}if(G.vh===v){const k=['V1','V2'].find(k=>!on(k)&&!held(k));if(k)act('hose',k)}d.hidden=true;render()});
+  +(at?'':card('data-hp="N"','N','Refrigerant hose (yellow, ball valve)',on('N')?'Already on.':'For nitrogen: the plain end on the regulator, the ball-valve end on a core tool side port.',on('N')||held('N')));
+ $('vhnote').textContent=at?'Pick the vacuum hose size.':G.vhPick&&!G.vh?'Pick the vacuum hose size first. After that, each tap on Hoses hands you the next hose; tap the ports for its ends.':'Pick a hose to pick it up, then tap the ports for its ends.';
+ g.querySelectorAll('[data-vh]').forEach(b=>b.onclick=()=>{wake();const v=b.dataset.vh;if(G.vhPick&&G.vh!==v){act('vh',v);d.hidden=true;const k=at&&vacFor(at);if(k){act('hose',k);act('port',at)}render();return}if(G.vh===v){const k=['V1','V2'].find(k=>!on(k)&&!held(k));if(k)act('hose',k)}d.hidden=true;render()});
  g.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{wake();act('hose','N');d.hidden=true;render()});
  d.hidden=false;render()}
 const SATXT={stall:'First pull stalled: decide what\'s next',below:'Below 300: decide when to valve off, then prove it',hold:'Valved off and holding: read the hold'};
