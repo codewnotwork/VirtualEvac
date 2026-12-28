@@ -50,7 +50,7 @@ function script(){
   if(u.pathname==='/exec'){let b='';q.on('data',d=>b+=d).on('end',()=>setTimeout(()=>{const r=JSON.parse(b);calls.push(r.fn);if(mode==='down'){s.writeHead(500);return s.end('<html>Service unavailable')}const o=G.ctx.doPost({postData:{contents:b}}).getContent();
    if(mode==='lost'&&r.fn==='joinClass'){mode='ok';s.writeHead(500);return s.end('oops')}s.writeHead(200,{'content-type':'application/json'});s.end(o)},delay));return}
   const f=path.join(ROOT,u.pathname==='/'?'index.html':u.pathname);if(!f.startsWith(ROOT)||!fs.existsSync(f)){s.writeHead(404);return s.end()}
-  let d=fs.readFileSync(f);if(f.endsWith('leaderboard.js')){d=String(d).replace(/const LB_URL='[^']*';/,"const LB_URL='/exec';");if(/script\.google\.com/.test(d))throw new Error('live LB_URL')}
+  let d=fs.readFileSync(f);if(f.endsWith('leaderboard.js'))d=require('./safe.js').board('/exec',ROOT);
   s.writeHead(200,{'content-type':{'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'}[path.extname(f)]||'application/octet-stream'});s.end(d)});
  await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/';
  const br=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{}),errs=[];

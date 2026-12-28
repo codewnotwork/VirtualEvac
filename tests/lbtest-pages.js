@@ -28,8 +28,7 @@ async function bot(p,limit=200){const t0=Date.now();while(Date.now()-t0<limit*10
   const out=GAS.ctx.doPost({postData:{contents:q.postData(),type:ct}}).getContent();const id=++nid;pend[id]=out;
   r.fulfill({status:302,headers:{location:'http://127.0.0.1:'+PORT+'/macros/echo?user_content_key='+id}})});
  // The page and Apps Script's redirect target are served from a local server (Chrome only lets routing catch the first hop of a redirect).
- const LBJS=fs.readFileSync(ROOT+'/js/leaderboard.js','utf8');if(!/const LB_URL='[^']*';/.test(LBJS))throw new Error('LB_URL line not found in js/leaderboard.js');
- const withUrl=u=>LBJS.replace(/const LB_URL='[^']*';/,"const LB_URL='"+u+"';");
+ const withUrl=u=>require('./safe.js').board(u,ROOT);
  const TYPES={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
  const srv=require('http').createServer((q,s)=>{const u=new URL(q.url,'http://x');
   if(u.pathname==='/macros/echo'){gets++;const id=u.searchParams.get('user_content_key'),bd=pend[id];delete pend[id];s.writeHead(200,{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*'});return s.end(bd||'{"error":"gone"}')}
