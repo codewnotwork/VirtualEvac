@@ -1,6 +1,7 @@
 /* ================= shared kit art =================
  * Built by tools/import_kit_art.py from the hvac-bench-art kit. Do not edit by hand:
  * change the kit, then rerun the script.
+ * seal: 7437e26b1b6cabb9
  *   A: kit/system-trainer.svg (from recovery/system-trainer__liquid-line-above.svg)
  *   B: kit/system-trainer__discharge-port.svg (from evacuation/system-trainer__discharge-port.svg)
  *   port and cap: kit/schrader-port.svg and kit/service-port-cap.svg, placed by js/drawing.js

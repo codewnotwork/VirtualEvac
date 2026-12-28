@@ -1,0 +1,15 @@
+{
+  "name": "virtualevac",
+  "private": true,
+  "description": "Checks for the evacuation game. The game itself needs no build and no packages.",
+  "scripts": {
+    "check": "node --test tests/rules.test.js && eslint . && node tests/types.js",
+    "play": "node tests/play.js",
+    "test": "npm run check && npm run play"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0",
+    "playwright": "1.63.0",
+    "typescript": "6.0.3"
+  }
+}

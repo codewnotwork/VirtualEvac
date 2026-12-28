@@ -1,12 +1,11 @@
 // Plays the X-Ray intro with real taps: the first visit into Level 1, Skip into the welcome window, a replay from the Levels screen, and a job left waiting behind it.
 //   node tests/intro-test.js [size ...]      sizes like 390x663; a few phones and a computer by default. Needs Playwright.
 // The leaderboard address is blanked and every web request is blocked, so nothing is sent.
-const {chromium}=require(process.env.PW||'playwright'),fs=require('fs'),path=require('path');const ROOT=path.resolve(__dirname,'..');
+const {chromium}=require(process.env.PW||'playwright'),path=require('path'),{offline}=require('./safe.js');const ROOT=path.resolve(__dirname,'..');
 const SIZES=process.argv.slice(2);if(!SIZES.length)SIZES.push('375x553','360x732','667x331','640x300','1440x860');
 (async()=>{const b=await chromium.launch();
 await Promise.all(SIZES.map(async z=>{const[W,H]=z.split('x').map(Number),phone=Math.min(W,H)<600,as=(c,m)=>{console.log(z,c?'ok  ':'FAIL',m);if(!c)process.exitCode=1};
- const c=await b.newContext({viewport:{width:W,height:H},hasTouch:phone,isMobile:phone});let net=0;await c.route(/^https?:/,r=>{if(!/fonts\.g/.test(r.request().url()))net++;r.abort()});
- await c.route(/js\/leaderboard\.js$/,r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(ROOT+'/js/leaderboard.js','utf8').replace(/const LB_URL='[^']*';/,"const LB_URL='';")}));
+ const c=await b.newContext({viewport:{width:W,height:H},hasTouch:phone,isMobile:phone});let net=0;await offline(c,u=>{if(!/fonts\.g/.test(u))net++});
  const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const tap=s=>phone?p.tap(s):p.click(s),on=()=>p.isVisible('#ride'),H1=()=>p.textContent('#rh'),url='file://'+ROOT+'/index.html',wait=ms=>p.waitForTimeout(ms);
  const fits=()=>p.evaluate(()=>[...document.querySelectorAll('#ride button,#rh,#rp')].filter(e=>e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1}));
  // first visit

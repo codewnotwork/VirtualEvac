@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /* Build js/intro-data.js, the X-Ray intro's bench picture and readings, from the game itself.
 
-     node tools/make_intro_data.js
+     node tools/make_intro_data.js            writes js/intro-data.js
+     node tools/make_intro_data.js --check    changes nothing, and fails if js/intro-data.js is out of date
 
    Rerun it when the setup A trainer, the VP87, the core tools or the vacuum model change, so the intro still matches the game.
    The picture is setup A with the VP87 hooked up, light colors. The readings are the game's model at 70°F with 3/8" hoses:
    one 7-minute pull on a wet system, which levels off, and three 10-minute holds. The dry hold is that same system. The wet one still holds
    enough water to level off above 1,000 microns (HWET), where the published guides put moisture. The leak is a third system. Needs Playwright. The leaderboard address is blanked, so nothing is sent. */
-const{chromium}=require('playwright'),fs=require('fs'),path=require('path');const ROOT=path.resolve(__dirname,'..'),OUT=ROOT+'/js/intro-data.js',WATER=.6,PULL=420,HWET=.23;
+const{chromium}=require('playwright'),fs=require('fs'),path=require('path'),{offline}=require('../tests/safe.js');const ROOT=path.resolve(__dirname,'..'),OUT=ROOT+'/js/intro-data.js',WATER=.6,PULL=420,HWET=.23;
 (async()=>{const b=await chromium.launch(),errs=[];
-const page=async()=>{const c=await b.newContext({viewport:{width:1400,height:950},colorScheme:'light'});await c.route(/^https?:/,r=>r.abort());
- await c.route(/js\/leaderboard\.js$/,r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(ROOT+'/js/leaderboard.js','utf8').replace(/const LB_URL='[^']*';/,"const LB_URL='';")}));
+const page=async()=>{const c=await b.newContext({viewport:{width:1400,height:950},colorScheme:'light'});await offline(c);
  await c.addInitScript(()=>{try{localStorage.setItem('evb_welcome','1')}catch(e){}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+ROOT+'/index.html');return p};
 /* ---------- the picture ---------- */
 const art=async()=>{const p=await page();return p.evaluate(()=>{document.querySelectorAll('.dlg').forEach(d=>d.hidden=true);newJob({id:1,ps:'A',pump:'vp',jt:'tour',md:'guided'});G.started=true;G.paused=true;G.mode='checkoff';G.names=false;G.pm.on=false;G.guided=false;draw();
@@ -34,4 +34,4 @@ const H=r=>r.hold.map(a=>a.slice(0,6)),out={defs,art:s,psat:wetPull.psat,m0:WATE
 const js=`/* Made by tools/make_intro_data.js. Don't edit it by hand. The bench is the game's own drawing: port setup A, VP87, hooked up.
    Readings are the game's own model at 70°F. Each row: [seconds, low side microns, high side microns, water left, water vapor share, micron gauge, gas ballast open]. */
 const EVD=${JSON.stringify(out)};\n`;
-const was=fs.existsSync(OUT)?fs.readFileSync(OUT,'utf8'):'';fs.writeFileSync(OUT,js);console.log(was===js?'js/intro-data.js: no change':'js/intro-data.js written, '+Math.round(js.length/1024)+' KB')})().catch(e=>{console.error(e);process.exit(1)});
+const was=fs.existsSync(OUT)?fs.readFileSync(OUT,'utf8'):'';if(process.argv.includes('--check')){if(was!==js)throw new Error('FAIL js/intro-data.js no longer matches the game. Run node tools/make_intro_data.js');return console.log('ok   js/intro-data.js matches the game')}fs.writeFileSync(OUT,js);console.log(was===js?'js/intro-data.js: no change':'js/intro-data.js written, '+Math.round(js.length/1024)+' KB')})().catch(e=>{console.error(e);process.exit(1)});

@@ -11,7 +11,7 @@ on top (Recovery's core tools, parked shafts and labels). Text colors that
 should follow the page theme go back to the game's CSS variables.
 Standard library only. Rerun it whenever the kit changes.
 """
-import json, re, sys, pathlib
+import hashlib, json, re, sys, pathlib
 
 KIT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '../hvac-bench-art/kit')
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'js' / 'art.js'
@@ -118,8 +118,11 @@ def main():
             f" *   B: kit/system-trainer__discharge-port.svg (from {src.get('system-trainer__discharge-port.svg')})\n"
             ' *   port and cap: kit/schrader-port.svg and kit/service-port-cap.svg, placed by js/drawing.js\n'
             ' * Setup C needs no file: the kit\'s setup C trainer is the game\'s own drawing. */\n')
-    OUT.write_text(head + 'const KIT_TRAINER=' + json.dumps(art, ensure_ascii=False) + ';\n'
+    text = (head + 'const KIT_TRAINER=' + json.dumps(art, ensure_ascii=False) + ';\n'
                    + ''.join(f'const {k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in (('KIT_DEFS', defs), ('KIT_PORT', port), ('KIT_CAP', cap))))
+    # The seal lets tests/rules.test.js tell when this file was edited by hand.
+    seal = hashlib.sha256(text.encode()).hexdigest()[:16]
+    OUT.write_text(text.replace(' * change the kit, then rerun the script.\n', f' * change the kit, then rerun the script.\n * seal: {seal}\n', 1), newline='\n')
     print(f'wrote {OUT} ({OUT.stat().st_size:,} bytes)')
 
 
