@@ -5,7 +5,7 @@
 const LB_URL='https://script.google.com/macros/s/AKfycbyYa0PK0GxDCgXgl2mp7VFsdKftCvM-hH7Qh3XCABrxN-umFRDhHLm9KszhqIo9-UuI8w/exec';
 const LBLV=[2,3,4,5,6,7,8,9,10];
 const LBSHORT={2:'Hook-up drill',3:'Dry pull',4:'Oil and ballast',5:'Double evac',6:'Triple evac',7:'Moisture or leak',8:'Test your tools',9:'Find the fault',10:'Full job'};
-/* Keep in step with PAR_MIN in Code.gs. The sheet's numbers are the official ones. */
+/* The sheet's numbers are the official ones. */
 let PAR_MIN={2:3,3:20,4:23,5:35,6:50,7:{leak:20,double:35},8:25,9:20,10:{dry:25,leak:25,double:40,triple:55}};
 let LBRULES={critCap:70,guidedCap:90,helpCost:2,maxPen:10};
 function parSec(lv,cond){const p=PAR_MIN[lv];let m=p;if(p&&typeof p==='object'){m=p[cond];if(!m)m=Math.max(...Object.values(p))}return Math.round((m||20)*60)}
